@@ -10,6 +10,8 @@ import { loadProvenance } from '../../scripts/public-catalog-fixture/served-prov
 // @ts-expect-error: plain ESM helper without type declarations
 import { createResponseBinder } from '../../scripts/public-catalog-fixture/response-binding.mjs';
 // @ts-expect-error: plain ESM helper without type declarations
+import { catalogFailureAdmission } from '../../scripts/public-catalog-fixture/catalog-failure.mjs';
+// @ts-expect-error: plain ESM helper without type declarations
 import { check } from '../../scripts/public-catalog-fixture/failed-check.mjs';
 
 export type FixtureCourse = { id: string; title: string; category: string; estimated_hours: number | null; duration: number | null; published: boolean; status: string; created_at: string; visibility: string };
@@ -70,7 +72,7 @@ const boundaryTest = base.extend<{ boundary: Boundary }, { egressProxy: EgressPr
 /** There is one tier. The egress boundary (resolver, allowlist proxy with loopback forced through, route/WebSocket filter,
  *  redirect and service-worker observation) PREVENTS every foreign request, and every attempt FAILS the test, including the
  *  product's cdn.gpteng.co script and i.pravatar.cc avatars. There is no tolerated-third-party list. */
-type Fixtures = { net: { requests: string[]; offOrigin: string[]; courseResponses: Response[]; unbound: string[] } };
+type Fixtures = { net: { requests: string[]; offOrigin: string[]; courseResponses: Response[]; unbound: string[]; rejectCatalogChunkOnce: () => Promise<void> } };
 
 /** Every response the browser actually receives from the app origin must be bound to the reviewed hermetic provenance:
  *  a pinned manifest file hashes to its pin, an SPA route or `/` hashes to the served index, anything else is UNBOUND. */
@@ -94,7 +96,22 @@ export const test = boundaryTest.extend<Fixtures>({
     const allowed = new Set([new URL(baseURL!).origin, API_ORIGIN]);
     const prov = provenance();
     const appOrigin = new URL(baseURL!).origin;
-    const net = { requests: [] as string[], offOrigin: [] as string[], courseResponses: [] as Response[], unbound: [] as string[] };
+    let admission: ReturnType<typeof catalogFailureAdmission> | undefined;
+    let faultRoute: ((route: import('@playwright/test').Route) => Promise<void>) | undefined;
+    const failedRequests: Request[] = [];
+    const onFailed = (r: Request) => { if (new URL(r.url()).origin === appOrigin) failedRequests.push(r); };
+    const net = { rejectCatalogChunkOnce: async () => {
+      if (admission) throw new Error('CATALOG_FAULT_ALREADY_ARMED');
+      admission = catalogFailureAdmission(appOrigin, prov);
+      let consumed = false;
+      faultRoute = async (route: import('@playwright/test').Route) => {
+        if (consumed) return route.fallback();
+        admission!.claim(route.request(), page.mainFrame());
+        consumed = true;
+        await route.abort('failed');
+      };
+      await page.route(admission.url, faultRoute);
+    }, requests: [] as string[], offOrigin: [] as string[], courseResponses: [] as Response[], unbound: [] as string[] };
     const errors: string[] = [];
     // Capture boundary: CONTEXT-wide (every page, popup and secondary page), attached before the spec navigates.
     const binder = createResponseBinder(context, { appOrigin, prov });
@@ -111,6 +128,7 @@ export const test = boundaryTest.extend<Fixtures>({
     const onPageError = () => errors.push('pageerror');
     const extraPages: Page[] = [];
     const onPage = (p: Page) => { extraPages.push(p); p.on('pageerror', onPageError); };
+    context.on('requestfailed', onFailed);
     context.on('request', onRequest); context.on('response', onResponse); context.on('page', onPage);
     page.on('pageerror', onPageError);
     let frozen: Awaited<ReturnType<typeof binder.freeze>>;
@@ -119,6 +137,8 @@ export const test = boundaryTest.extend<Fixtures>({
     } finally {
       // Runs on use() failure too: drain, close intake, detach every listener, freeze, before any assertion reads it.
       frozen = await binder.freeze(BINDING_SETTLE_MS);
+      context.off('requestfailed', onFailed);
+      if (admission && faultRoute) await page.unroute(admission.url, faultRoute);
       context.off('request', onRequest); context.off('response', onResponse); context.off('page', onPage);
       page.off('pageerror', onPageError);
       for (const p of extraPages) p.off('pageerror', onPageError);
@@ -130,7 +150,10 @@ export const test = boundaryTest.extend<Fixtures>({
       expect({ unfinished: frozen.unfinished, timedOut: frozen.timedOut, late: frozen.late },
         'the response-binding capture settled completely inside its bound (incomplete is a refusal)').toEqual({ unfinished: 0, timedOut: false, late: 0 });
     });
-    await check(testInfo, 'net_app_failed', async () => { expect(frozen.failed, 'no app-origin request failed without a response').toEqual([]); });
+    await check(testInfo, 'net_app_failed', async () => {
+      if (admission) admission.verify(failedRequests, frozen.failed);
+      else expect(frozen.failed, 'no app-origin request failed without a response').toEqual([]);
+    });
     await check(testInfo, 'net_unbound', async () => { expect(frozen.unbound, 'every app-origin response is bound to the hermetic provenance').toEqual([]); });
     await check(testInfo, 'net_foreign', async () => { expect(net.offOrigin, 'no foreign request attempt').toEqual([]); });
     await check(testInfo, 'net_pageerror', async () => { expect(errors, 'no uncaught page errors').toEqual([]); });
