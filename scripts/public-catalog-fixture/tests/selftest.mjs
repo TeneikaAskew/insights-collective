@@ -2,7 +2,7 @@
 // ABOUTME: Stack-free self-test for the public-catalog lane: generated seed, INSERT-only and read-only SQL shapes, run-owned
 // ABOUTME: ids, guard refusals and one positive, and spec/config shapes (no login, no mocks, empty storage). Prints PASS/FAIL.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, chmodSync, mkdtempSync, symlinkSync, linkSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, chmodSync, mkdtempSync, symlinkSync, linkSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,8 @@ import { checkStackProof, assessProofStat, assessProofFields } from '../proof.mj
 import { canonicalDsn, checkDb } from '../pgconn.mjs';
 import { checkHelperPins, HELPER_PINS } from '../helper-pins.mjs';
 import { ALL_IDS, ID_PREFIX } from '../fixtures.mjs';
+import { catalogSourcePolicy } from './source-policy.mjs';
+import { sourcePolicyControls } from './source-policy-controls.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)); const DIR = path.resolve(HERE, '..'); const ROOT = path.resolve(DIR, '../..');
 let fail = 0; const say = (ok, name) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) fail++; };
@@ -78,10 +80,18 @@ for (const rel of Object.keys(HELPER_PINS)) writeFileSync(path.join(fakeRoot, re
 say(checkHelperPins(fakeRoot).every((e) => e.startsWith('PUBLIC_CATALOG_E_HELPER_DRIFT')) && checkHelperPins(fakeRoot).length === 3, 'drifted helpers are refused');
 say(checkHelperPins(path.join(tmp, 'nothing')).filter((e) => e.startsWith('PUBLIC_CATALOG_E_HELPER_ABSENT')).length === 3, 'absent helpers are refused');
 
-const specs = ['catalog.spec.ts', 'sidebar-rail.spec.ts', 'support.ts'].map((f) => readFileSync(path.join(ROOT, 'e2e/public-catalog', f), 'utf8')).join('\n');
+// Enumerate every file Playwright can collect, including nested/new tests.
+const specNames = readdirSync(path.join(ROOT, 'e2e/public-catalog'), { recursive: true })
+  .filter((f) => /\.(spec|test)\.[cm]?[jt]sx?$/.test(f)).sort();
+const sources = Object.fromEntries([...specNames.map((f) => `e2e/public-catalog/${f}`),
+  'e2e/public-catalog/support.ts', 'scripts/public-catalog-fixture/catalog-failure.mjs']
+  .map((f) => [f, readFileSync(path.join(ROOT, f), 'utf8')]));
+say(catalogSourcePolicy(sources).length === 0, 'exact one-shot catalog fault admission; no additional or altered routing/bypass');
+sourcePolicyControls(sources, say);
+const specs = [...specNames, 'support.ts'].map((f) => readFileSync(path.join(ROOT, 'e2e/public-catalog', f), 'utf8')).join('\n');
 say(!/\.fulfill\(|signIn|login|storageState:\s*['"]/i.test(specs), 'specs never fulfil (mock) a response and never sign in');
 say(!/estimatedTime'|formatEstimatedHours/.test(specs), 'specs do not import the production Estimated time formatter as their oracle');
-say(/from '\.\.\/lesson-editor\/egress-boundary'/.test(specs) && /from '\.\.\/lesson-editor\/egress-proxy'/.test(specs) && !/lesson-editor\/egress-test|sandbox-launch/.test(specs) && !/route\.abort|KNOWN_THIRD_PARTY|rehearsal|LE_EGRESS_CONTROL/.test(specs), 'specs use the pinned egress boundary and proxy (not the sandbox-on egress-test browser); no own route, no third-party exception, no rehearsal tier, no control modes');
+say(/from '\.\.\/lesson-editor\/egress-boundary'/.test(specs) && /from '\.\.\/lesson-editor\/egress-proxy'/.test(specs) && !/lesson-editor\/egress-test|sandbox-launch/.test(specs) && !/KNOWN_THIRD_PARTY|rehearsal|LE_EGRESS_CONTROL/.test(specs), 'specs use the pinned egress boundary and proxy (not the sandbox-on egress-test browser); only the exact source-pinned test-owned fault route, no third-party exception, no rehearsal tier, no control modes');
 say(/bypass: '<-loopback>'/.test(specs) && /expect\(b\.violations, 'egress boundary violations'\)\.toEqual\(\[\]\)/.test(specs) && /\{ auto: true \}/.test(specs), 'the browser goes through the allowlist proxy with loopback forced through it, and the auto boundary fails on any violation');
 say(/!\(want \?\? ''\)\.includes\(`\$\{c\.duration\} hour`\)/.test(specs), 'A2 applies the legacy-duration negative only where it discriminates from the expected value');
 { const { COURSES } = await import('../fixtures.mjs'); const lit = { 'PCA Analytics Course': '2.5 hours', 'PCA BI Course': '12 hours', 'PCA Leading Space Course': '1 hour', 'PCA Newline Name Course': null, 'PCA Unicode Course': 'Under 0.1 hours', 'PCA Published-Flag Draft-Status Course': '4 hours' };
@@ -89,7 +99,7 @@ say(/!\(want \?\? ''\)\.includes\(`\$\{c\.duration\} hour`\)/.test(specs), 'A2 a
   say(JSON.stringify(skipped) === JSON.stringify(['PCA Published-Flag Draft-Status Course']), `A2 legacy negative skipped only for the non-discriminating flags course (${skipped.join(', ')})`); }
 say(/offOrigin, 'no foreign request attempt'\)\.toEqual\(\[\]\)/.test(specs), 'any foreign attempt fails the test');
 say(/^export const UNDER_OWN_CONFIG = process\.env\.PUBLIC_ACCEPT_OWN_CONFIG === '1';$/m.test(specs) && /^export const NOT_OWN_CONFIG_REASON = /m.test(specs), 'support.ts exports the own-config flag and reason the specs import');
-for (const f of ['catalog.spec.ts', 'sidebar-rail.spec.ts']) say(/^test\.skip\(!UNDER_OWN_CONFIG, NOT_OWN_CONFIG_REASON\);$/m.test(readFileSync(path.join(ROOT, 'e2e/public-catalog', f), 'utf8')), `${f} skips itself outside the lane's own config`);
+for (const f of specNames) say(/^test\.skip\(!UNDER_OWN_CONFIG, NOT_OWN_CONFIG_REASON\);$/m.test(readFileSync(path.join(ROOT, 'e2e/public-catalog', f), 'utf8')), `${f} skips itself outside the lane's own config`);
 const runsh = read('run.sh');
 const at = (t) => runsh.indexOf(t);
 say(at('step pins') < at('step guards') && at('step guards') < at('step pre-contract') && at('step pre-contract') < at('step inventory') && at('step inventory') < at('step served') && at('step served') < at('step hermetic') && at('step hermetic') < at('step W0') && at('step W0') < at('step seed'), 'run.sh order: pins, guards, shared PRE contract, diagnostic inventory, served provenance, hermetic, W0, seed');
