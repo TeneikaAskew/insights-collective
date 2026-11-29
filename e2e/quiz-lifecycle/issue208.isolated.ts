@@ -3,9 +3,9 @@
 // Use the existing guarded config/session fixture, real start + score services and read-only ledger.
 // No new accounts, endpoints, migrations, policy changes, default-run wiring or cleanup path.
 // FAULT(start-held-before-forward + score-held-before-forward); neither response nor scoring is fabricated.
-import { test, expect, scenario, readLedger, expectFinalized, expectProgressRead, sent, LEARNER_ID, APPROVED_ORIGINS } from './session.fixture';
+import { test, expect, scenario, readLedger, expectFinalized, expectProgressRead, interactionShot, sent, LEARNER_ID, APPROVED_ORIGINS } from './session.fixture';
 import { gotoReady, expectMounted } from './readiness';
-import type { Request, Route, Frame } from '@playwright/test';
+import type { Page, Request, Route, Frame } from '@playwright/test';
 
 const enabled = process.env.IC_I208_ACCEPTANCE === '1' && process.env.QLC_NO_EDGE !== '1';
 test.skip(!enabled, 'Prepared case only; requires explicit real-Edge isolated single-case admission');
@@ -24,6 +24,13 @@ if (enabled) {
   test.use({ viewport: viewports[selectedViewport as keyof typeof viewports] });
 }
 
+
+async function selectCurriculumQuiz(page: Page, name: string) {
+  const opener = page.getByRole('button', { name: 'Open curriculum', exact: true });
+  if (await opener.isVisible()) await opener.click();
+  await page.getByRole('button', { name, exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Close curriculum', exact: true })).toHaveCount(0);
+}
 
 function gate() {
   let release!: () => void;
@@ -106,9 +113,9 @@ test('I208 pending-start submit survives A-to-B-to-A remount through real scorin
     expect(startRequests).toBe(1);
     expect(scoreRequests).toBe(0);
     expect(readLedger(a.quiz, 'I208-A-duplicate-submit-held').attempts).toEqual([]);
-    await page.getByText('QLC R3 slow start B', { exact: true }).filter({ visible: true }).first().click();
+    await selectCurriculumQuiz(page, 'QLC R3 slow start B');
     await expectMounted(page, 'I208-mounted-B', { item: b.item });
-    await page.getByText('QLC R3 slow start A', { exact: true }).filter({ visible: true }).first().click();
+    await selectCurriculumQuiz(page, 'QLC R3 slow start A');
     // Heading establishes the returning React selection; do not require a ready player while settlement is pending.
     await expect(page.getByRole('heading', { name: 'QLC R3 slow start A', exact: true, level: 1 })).toBeVisible();
     await expectSameDocument();
@@ -116,6 +123,7 @@ test('I208 pending-start submit survives A-to-B-to-A remount through real scorin
     await expect(page.getByTestId('quiz-player-review')).toHaveCount(0);
     expect(readLedger(a.quiz, 'I208-A-start-still-held').attempts).toEqual([]);
     expect(sent(net, 'score')).toHaveLength(0);
+    await interactionShot(page, 'I208-returned-pending');
     start.release();
     await expect.poll(() => scoreHeld, { timeout: 15000 }).toBe(true);
     expect(readLedger(a.quiz, 'I208-A-before-score').attempts.map((row) => row.state)).toEqual(['pending_review']);
@@ -155,6 +163,7 @@ test('I208 pending-start submit survives A-to-B-to-A remount through real scorin
         && completed[0].status! >= 200 && completed[0].status! < 300;
     }, { timeout: 20000 }).toBe(true);
     expect(sent(net, 'progress').filter((e) => e.req.method() !== 'OPTIONS').map((e) => e.req)).toEqual([request]);
+    await interactionShot(page, 'I208-graded-review');
   } finally {
     // Release both barriers even when an assertion fails; the owning fixture retains teardown responsibility.
     start.release(); score.release();
