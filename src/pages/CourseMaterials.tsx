@@ -186,7 +186,7 @@ const CourseMaterials = () => {
   const downloadFile = async (file: FileRow) => {
     const { data, error } = await supabase.storage
       .from(file.bucket)
-      .createSignedUrl(file.storage_path, 60 * 10);
+      .createSignedUrl(file.storage_path, 60);
     if (error || !data?.signedUrl) return toast.error(error?.message ?? 'Download failed');
     window.open(data.signedUrl, '_blank', 'noopener');
   };

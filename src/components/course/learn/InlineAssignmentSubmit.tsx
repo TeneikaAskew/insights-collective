@@ -182,7 +182,7 @@ export function InlineAssignmentSubmit({ item, assignment, onCompleted }: Props)
   const openAttachment = async (att: AttachmentRow) => {
     const { data, error } = await supabase.storage
       .from('course-documents')
-      .createSignedUrl(att.url, 60 * 10);
+      .createSignedUrl(att.url, 60);
     if (error || !data?.signedUrl) {
       toast({
         title: 'Could not open file',

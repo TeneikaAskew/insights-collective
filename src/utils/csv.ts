@@ -3,8 +3,14 @@
 
 // Quote every cell and double any embedded quotes so commas, quotes, and
 // newlines in the data cannot break the CSV structure.
+// Cells that start with a formula character (after optional whitespace or
+// control characters) are prefixed with an apostrophe so spreadsheet apps
+// treat them as text instead of running them.
+export const neutralizeFormula = (s: string): string =>
+  /^[\s\x00-\x1f]*[=+\-@]/.test(s) ? `'${s}` : s;
+
 const escapeCell = (value: unknown): string => {
-  const s = value == null ? '' : String(value);
+  const s = neutralizeFormula(value == null ? '' : String(value));
   return `"${s.replace(/"/g, '""')}"`;
 };
 

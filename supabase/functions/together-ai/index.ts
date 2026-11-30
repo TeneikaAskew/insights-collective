@@ -46,7 +46,8 @@ Deno.serve(async (req) => {
     let messages;
     if (chatHistory && Array.isArray(chatHistory) && chatHistory.length > 0) {
       messages = chatHistory.map((msg) => ({
-        role: msg.role === 'user' ? 'user' : msg.role === 'assistant' ? 'assistant' : msg.role === 'system' ? 'system' : 'user',
+        // Callers may not supply system instructions; only user/assistant turns pass through.
+        role: msg.role === 'assistant' ? 'assistant' : 'user',
         content: msg.content
       }));
     } else {
