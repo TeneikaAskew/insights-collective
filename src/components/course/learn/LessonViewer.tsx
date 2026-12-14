@@ -22,6 +22,8 @@ import type { ContentItem } from '@/types/canvas';
 import { InlineQuizPlayer } from '@/components/course/learn/InlineQuizPlayer';
 import { InlineAssignmentSubmit } from '@/components/course/learn/InlineAssignmentSubmit';
 import { InlineDiscussionWidget } from '@/components/course/discussions/InlineDiscussionWidget';
+import { GuidedLesson } from '@/components/course/learn/guided/GuidedLesson';
+import { getGuidedLesson } from '@/components/course/learn/guided/guidedLesson';
 
 export interface LessonViewerProps {
   item: ContentItem | null;
@@ -70,11 +72,13 @@ export function LessonViewer({
   const [autoCompleted, setAutoCompleted] = useState(false);
 
   const isAssessed = isAssessedContentType(item?.type);
+  const guidedLesson = getGuidedLesson(item);
+  const requiresAction = isAssessed || Boolean(guidedLesson);
 
-  // Auto-mark informational content as complete when the user scrolls to the
-  // bottom. Assignments and quizzes only complete through a real submission.
+  // Auto-mark ordinary informational content as complete when the user scrolls to the
+  // bottom. Assessments need a submission and guided lessons need their explicit checkpoint.
   useEffect(() => {
-    if (!item || isAssessedContentType(item.type) || isCompleted) return;
+    if (!item || isAssessedContentType(item.type) || getGuidedLesson(item) || isCompleted) return;
     // Reset when item changes
     if (autoCompletedRef.current !== item.id) {
       setAutoCompleted(false);
@@ -123,37 +127,50 @@ export function LessonViewer({
 
   return (
     <Card>
-      <CardHeader>
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <CardTitle className="truncate">{item.title}</CardTitle>
-            <div className="flex flex-wrap items-center gap-2 mt-2">
-              {item.assignment?.due_at && (
-                <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <Calendar className="h-3 w-3" />
-                  Due {format(new Date(item.assignment.due_at), 'MMM d, yyyy')}
-                </div>
-              )}
-              {item.quiz?.time_limit && (
-                <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <Clock className="h-3 w-3" />
-                  {item.quiz.time_limit} minutes
-                </div>
-              )}
-              {isCompleted && (
-                <Badge variant="secondary" className="gap-1">
-                  <CheckCircle2 className="h-3 w-3" />
-                  Completed
-                </Badge>
-              )}
+      {!guidedLesson && (
+        <CardHeader>
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <CardTitle className="truncate">{item.title}</CardTitle>
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                {item.assignment?.due_at && (
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <Calendar className="h-3 w-3" />
+                    Due {format(new Date(item.assignment.due_at), 'MMM d, yyyy')}
+                  </div>
+                )}
+                {item.quiz?.time_limit && (
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <Clock className="h-3 w-3" />
+                    {item.quiz.time_limit} minutes
+                  </div>
+                )}
+                {isCompleted && (
+                  <Badge variant="secondary" className="gap-1">
+                    <CheckCircle2 className="h-3 w-3" />
+                    Completed
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </CardHeader>
+        </CardHeader>
+      )}
 
       <CardContent className="space-y-6">
+        {guidedLesson && (
+          <GuidedLesson
+            key={item.id}
+            itemId={item.id}
+            config={guidedLesson}
+            isCompleted={isCompleted}
+            userId={watchUserId}
+            onMarkDone={onMarkDone}
+          />
+        )}
+
         {/* Rendered body for page/assignment/quiz (reuses the rich-text editor read-only) */}
-        {(item.type === 'page' || item.type === 'assignment' || item.type === 'quiz') && item.content && (
+        {!guidedLesson && (item.type === 'page' || item.type === 'assignment' || item.type === 'quiz') && item.content && (
           <div className="prose prose-lg max-w-none">
             <UnifiedCanvasEditor
               // The tracking identity is read when the editor is created.
@@ -198,7 +215,7 @@ export function LessonViewer({
         )}
 
         {/* Scroll sentinel for auto-completion */}
-        {!isAssessed && <div ref={sentinelRef} className="h-1" aria-hidden />}
+        {!requiresAction && <div ref={sentinelRef} className="h-1" aria-hidden />}
 
         {/*
           Discussion thread for this lesson.
@@ -227,14 +244,16 @@ export function LessonViewer({
             <Button
               variant={isCompleted || autoCompleted ? 'secondary' : 'default'}
               onClick={() => onMarkDone(item.id, 'view')}
-              disabled={isCompleted || autoCompleted || isAssessed}
+              disabled={isCompleted || autoCompleted || requiresAction}
             >
               <CheckCircle2 className="h-4 w-4 mr-1" />
               {isCompleted || autoCompleted
                 ? 'Completed'
                 : isAssessed
                   ? 'Submit to complete'
-                  : 'Mark as done'}
+                  : guidedLesson
+                    ? 'Confirm checkpoint to complete'
+                    : 'Mark as done'}
             </Button>
             <Button
               variant="outline"

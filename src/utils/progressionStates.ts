@@ -27,7 +27,7 @@ export function isAssessedContentType(type?: string | null): boolean {
   return !!type && (ASSESSED_CONTENT_TYPES as readonly string[]).includes(type);
 }
 
-export type CompletionSource = 'view' | 'submission';
+export type CompletionSource = 'view' | 'submission' | 'checkpoint';
 
 /** Whether a completion request from this source may mark an item of this type done. */
 export function canMarkComplete(type: string | null | undefined, source: CompletionSource): boolean {
