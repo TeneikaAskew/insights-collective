@@ -2,6 +2,7 @@
 // ABOUTME: Soft Studio wash with every admin tool as a nested route. The admin
 // ABOUTME: guard is applied once where this layout is routed, not per page.
 
+import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -14,7 +15,10 @@ import {
   Eye,
   Database,
   Mail,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/components/layout/AppLayout';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -53,7 +57,7 @@ const PLATFORM_SECTIONS: AdminSection[] = [
     : []),
 ];
 
-function RailLink({ section, className }: { section: AdminSection; className?: string }) {
+function RailLink({ section, className, collapsed = false }: { section: AdminSection; className?: string; collapsed?: boolean }) {
   const location = useLocation();
   const prefixActive =
     section.activePrefixes?.some(prefix => location.pathname.startsWith(prefix)) ?? false;
@@ -62,9 +66,12 @@ function RailLink({ section, className }: { section: AdminSection; className?: s
     <NavLink
       to={section.url}
       end={section.end}
+      aria-label={section.title}
+      title={collapsed ? section.title : undefined}
       className={({ isActive }) =>
         cn(
           'flex items-center gap-2.5 rounded-full px-3.5 py-2 text-sm transition-colors',
+          collapsed && 'justify-center px-2',
           isActive || prefixActive
             ? 'bg-ss-lav-chip font-semibold text-ss-lav-deep'
             : 'text-foreground/80 hover:bg-foreground/5 hover:text-foreground',
@@ -73,7 +80,7 @@ function RailLink({ section, className }: { section: AdminSection; className?: s
       }
     >
       <section.icon className="h-4 w-4 shrink-0 opacity-70" />
-      <span className="truncate">{section.title}</span>
+      <span className={collapsed ? 'sr-only' : 'truncate'}>{section.title}</span>
     </NavLink>
   );
 }
@@ -84,6 +91,7 @@ function RailLink({ section, className }: { section: AdminSection; className?: s
  */
 export default function AdminLayout({ children }: { children?: React.ReactNode }) {
   const { isAdmin } = useAuth();
+  const [collapsed, setCollapsed] = useState(false);
 
   const sections = isAdmin ? SECTIONS : SECTIONS.filter(s => s.instructor);
   const platformSections = isAdmin ? PLATFORM_SECTIONS : [];
@@ -91,26 +99,40 @@ export default function AdminLayout({ children }: { children?: React.ReactNode }
   return (
     <AppLayout fullWidth>
       <div className="ss-wash flex min-h-full w-full">
-        <aside className="hidden w-56 shrink-0 border-r border-border px-3 py-6 md:block">
-          <div className="px-3.5 pb-4">
-            <p className="text-sm font-semibold">Admin</p>
-            <p className="ss-serif text-xs text-ss-peach-deep">every tool, one shell</p>
+        <aside aria-label="Admin sidebar" className={cn('hidden shrink-0 flex-col border-r border-border px-3 pt-6 md:flex', collapsed ? 'w-16' : 'w-56')}>
+          <div className={cn('pb-4', collapsed ? 'text-center' : 'px-3.5')}>
+            <p className="text-sm font-semibold">{collapsed ? 'IC' : 'Admin'}</p>
+            {!collapsed && <p className="ss-serif text-xs text-ss-peach-deep">every tool, one shell</p>}
           </div>
-          <nav className="space-y-0.5">
+          <nav id="admin-sidebar-links" aria-label="Admin navigation" className="flex-1 space-y-0.5">
             {sections.map(section => (
-              <RailLink key={section.url} section={section} />
+              <RailLink key={section.url} section={section} collapsed={collapsed} />
             ))}
             {platformSections.length > 0 && (
               <>
-                <p className="px-3.5 pb-1 pt-5 text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+                <p className={cn('pb-1 pt-5 text-[10px] font-medium uppercase tracking-[0.1em] text-muted-foreground', collapsed ? 'sr-only' : 'px-3.5')}>
                   Platform
                 </p>
                 {platformSections.map(section => (
-                  <RailLink key={section.url} section={section} />
+                  <RailLink key={section.url} section={section} collapsed={collapsed} />
                 ))}
               </>
             )}
           </nav>
+          <div className="sticky bottom-0 mt-6 border-t border-border bg-background py-3">
+            <Button
+              variant="ghost"
+              className={cn('w-full text-primary', collapsed ? 'px-0' : 'justify-start')}
+              aria-label={collapsed ? 'Expand admin sidebar' : 'Minimize admin sidebar'}
+              title={collapsed ? 'Expand admin sidebar' : 'Minimize admin sidebar'}
+              aria-expanded={!collapsed}
+              aria-controls="admin-sidebar-links"
+              onClick={() => setCollapsed(value => !value)}
+            >
+              {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4 mr-2" />}
+              {!collapsed && 'Minimize'}
+            </Button>
+          </div>
         </aside>
         <div className="min-w-0 flex-1">
           {/* Mobile: the rail is hidden, so every section gets a scrollable

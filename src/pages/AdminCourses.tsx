@@ -63,7 +63,9 @@ export default function AdminCourses() {
   const [activeTab, setActiveTab] = useState('courses');
   const [sortKey, setSortKey] = useState<SortKey>('title');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  // Read the current list entry so publication refreshes also update the drawer.
+  const selectedCourse = courses.find(course => course.id === selectedCourseId) ?? null;
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -78,7 +80,7 @@ export default function AdminCourses() {
         title: 'Course Deleted',
         description: `"${course.title}" has been successfully removed.`,
       });
-      setSelectedCourse((cur) => (cur?.id === course.id ? null : cur));
+      setSelectedCourseId((cur) => (cur === course.id ? null : cur));
     }
   };
 
@@ -315,7 +317,7 @@ export default function AdminCourses() {
                         <TableRow
                           key={course.id}
                           className={cn('cursor-pointer', selectedCourse?.id === course.id && 'bg-ss-lav-chip')}
-                          onClick={() => setSelectedCourse(course)}
+                          onClick={() => setSelectedCourseId(course.id)}
                         >
                           <TableCell>
                             <div className="flex items-center gap-3">
@@ -361,7 +363,7 @@ export default function AdminCourses() {
                                 </Button>
                               </Hint>
                               <Hint label={course.published ? 'Hide this course from the catalog' : 'Make this course visible in the catalog'}>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" onClick={() => handleTogglePublish(course)}>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={course.published ? 'Unpublish' : 'Publish'} onClick={() => handleTogglePublish(course)}>
                                   <Eye className="h-4 w-4" />
                                 </Button>
                               </Hint>
@@ -421,7 +423,7 @@ export default function AdminCourses() {
       </Tabs>
 
       {/* Course detail drawer — hooks live inside so they only run when open */}
-      <Sheet open={!!selectedCourse} onOpenChange={(open) => { if (!open) setSelectedCourse(null); }}>
+      <Sheet open={!!selectedCourse} onOpenChange={(open) => { if (!open) setSelectedCourseId(null); }}>
         <SheetContent className="bg-background w-full sm:max-w-lg overflow-y-auto">
           {selectedCourse && (
             <CourseDetailDrawer

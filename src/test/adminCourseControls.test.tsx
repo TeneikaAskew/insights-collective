@@ -1,0 +1,47 @@
+// ABOUTME: Regression coverage for course drawer state and admin navigation controls.
+// ABOUTME: Exercises refreshed publication actions without changing hosted records.
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import AdminCourses from '@/pages/AdminCourses';
+import AdminLayout from '@/pages/admin/AdminLayout';
+import { TooltipProvider } from '@/components/ui/tooltip';
+
+const fixture = vi.hoisted(() => ({ courses: [] as any[] }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAdmin: true }) }));
+vi.mock('@/components/layout/AppLayout', () => ({ default: ({ children }: any) => <div>{children}</div> }));
+vi.mock('@/hooks/useCoursesManagement', () => ({ useCoursesManagement: () => ({ courses: fixture.courses, loading: false }) }));
+vi.mock('@/hooks/useCourseRosterStats', () => ({ useCourseRosterStats: () => ({ statsByCourse: {} }) }));
+vi.mock('@/hooks/useCourseEnrollments', () => ({ useCourseEnrollments: () => ({ enrollments: [], loading: false }) }));
+vi.mock('@/hooks/useCourseCertificates', () => ({ useCourseCertificates: () => ({ certs: [], loading: false }) }));
+vi.mock('@/components/admin/CourseProgressDashboard', () => ({ CourseProgressDashboard: () => null }));
+vi.mock('@/components/admin/UnifiedExportReport', () => ({ UnifiedExportReport: () => null }));
+
+describe('Admin course controls', () => {
+  beforeEach(() => {
+    fixture.courses = [{ id: 'course-1', title: 'Review course', description: '', published: false }];
+  });
+
+  it('reflects refreshed publication state in an open drawer in both directions', () => {
+    const coursePage = () => <MemoryRouter><TooltipProvider><AdminCourses /></TooltipProvider></MemoryRouter>;
+    const view = render(coursePage());
+    fireEvent.click(screen.getByText('Review course'));
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish' })).toBeVisible();
+    fixture.courses = [{ ...fixture.courses[0], published: true }];
+    view.rerender(coursePage());
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Unpublish' })).toBeVisible();
+    fixture.courses = [{ ...fixture.courses[0], published: false }];
+    view.rerender(coursePage());
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish' })).toBeVisible();
+  });
+
+  it('minimizes and restores the sidebar while retaining named navigation links', () => {
+    render(<MemoryRouter><AdminLayout /></MemoryRouter>);
+    const sidebar = screen.getByRole('complementary', { name: 'Admin sidebar' });
+    fireEvent.click(within(sidebar).getByRole('button', { name: 'Minimize admin sidebar' }));
+    expect(sidebar).toHaveClass('w-16');
+    expect(within(sidebar).getByRole('link', { name: 'Courses' })).toHaveAttribute('href', '/admin/courses');
+    fireEvent.click(within(sidebar).getByRole('button', { name: 'Expand admin sidebar' }));
+    expect(sidebar).toHaveClass('w-56');
+  });
+});
