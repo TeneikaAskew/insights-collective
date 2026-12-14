@@ -44,4 +44,13 @@ describe('Admin course controls', () => {
     fireEvent.click(within(sidebar).getByRole('button', { name: 'Expand admin sidebar' }));
     expect(sidebar).toHaveClass('w-56');
   });
+
+  it.each(['Courses', 'Users', 'Page visibility', 'Email log'])('automatically minimizes when selecting %s', (name) => {
+    render(<MemoryRouter><AdminLayout /></MemoryRouter>);
+    const sidebar = screen.getByRole('complementary', { name: 'Admin sidebar' });
+    fireEvent.click(within(sidebar).getByRole('link', { name }));
+    expect(sidebar).toHaveClass('w-16');
+    fireEvent.click(within(sidebar).getByRole('button', { name: 'Expand admin sidebar' }));
+    expect(sidebar).toHaveClass('w-56');
+  });
 });

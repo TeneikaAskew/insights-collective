@@ -57,7 +57,7 @@ const PLATFORM_SECTIONS: AdminSection[] = [
     : []),
 ];
 
-function RailLink({ section, className, collapsed = false }: { section: AdminSection; className?: string; collapsed?: boolean }) {
+function RailLink({ section, className, collapsed = false, onSelect }: { section: AdminSection; className?: string; collapsed?: boolean; onSelect?: () => void }) {
   const location = useLocation();
   const prefixActive =
     section.activePrefixes?.some(prefix => location.pathname.startsWith(prefix)) ?? false;
@@ -66,6 +66,7 @@ function RailLink({ section, className, collapsed = false }: { section: AdminSec
     <NavLink
       to={section.url}
       end={section.end}
+      onClick={onSelect}
       aria-label={section.title}
       title={collapsed ? section.title : undefined}
       className={({ isActive }) =>
@@ -106,7 +107,7 @@ export default function AdminLayout({ children }: { children?: React.ReactNode }
           </div>
           <nav id="admin-sidebar-links" aria-label="Admin navigation" className="flex-1 space-y-0.5">
             {sections.map(section => (
-              <RailLink key={section.url} section={section} collapsed={collapsed} />
+              <RailLink key={section.url} section={section} collapsed={collapsed} onSelect={() => setCollapsed(true)} />
             ))}
             {platformSections.length > 0 && (
               <>
@@ -114,7 +115,7 @@ export default function AdminLayout({ children }: { children?: React.ReactNode }
                   Platform
                 </p>
                 {platformSections.map(section => (
-                  <RailLink key={section.url} section={section} collapsed={collapsed} />
+                  <RailLink key={section.url} section={section} collapsed={collapsed} onSelect={() => setCollapsed(true)} />
                 ))}
               </>
             )}
