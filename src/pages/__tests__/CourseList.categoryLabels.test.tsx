@@ -26,10 +26,12 @@ const ROWS = [
 const ALL = ROWS.map((r) => r.title).sort();
 
 function mount(url: string) {
-  (mockSupabaseClient.from as ReturnType<typeof vi.fn>).mockImplementation(() => {
+  (mockSupabaseClient.from as ReturnType<typeof vi.fn>).mockImplementation((table: string) => {
     const b: any = {};
     for (const m of ['select', 'eq', 'order']) b[m] = vi.fn(() => b);
-    b.then = (ok: any, bad: any) => Promise.resolve({ data: ROWS, error: null }).then(ok, bad);
+    // Catalog readiness: every listed course has a readable published section.
+    b.in = vi.fn((_col: string, ids: string[]) => ((b.ids = ids), b));
+    b.then = (ok: any, bad: any) => Promise.resolve({ data: table === 'modules' ? (b.ids ?? []).map((id: string) => ({ course_id: id })) : ROWS, error: null }).then(ok, bad);
     return b;
   });
   const router = createMemoryRouter([{ path: '/courses', element: <CourseList /> }], { initialEntries: [url] });

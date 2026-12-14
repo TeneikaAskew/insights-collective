@@ -45,9 +45,19 @@ function makeTableBuilder(handlers: TableHandlers) {
   return builder;
 }
 
+// Catalog readiness: every listed course has a readable published section.
+function readySectionsBuilder() {
+  const b: any = { ids: [] as string[] };
+  b.select = vi.fn(() => b);
+  b.eq = vi.fn(() => b);
+  b.in = vi.fn((_col: string, ids: string[]) => ((b.ids = ids), b));
+  b.then = (ok: any, bad: any) => Promise.resolve({ data: b.ids.map((id: string) => ({ course_id: id })), error: null }).then(ok, bad);
+  return b;
+}
+
 function mockTables(tables: Record<string, TableHandlers>) {
   (mockSupabaseClient.from as ReturnType<typeof vi.fn>).mockImplementation(
-    (table: string) => makeTableBuilder(tables[table] ?? {})
+    (table: string) => (table === 'modules' && !tables.modules ? readySectionsBuilder() : makeTableBuilder(tables[table] ?? {}))
   );
   return tables;
 }

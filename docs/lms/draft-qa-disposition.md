@@ -1,6 +1,90 @@
 # Draft QA disposition — Google AI Essentials integration
 
-## Owner-directed production QA continuation
+## Round 4 corrective execution (Dec 14 2026, from independent Round 3 QA of 579c36fe)
+
+Student access stays on hold. No merge, app publication, course activation, instructor assignment, reseed, RLS/grant change or edit of an existing learner record. Existing production backend only; private scoped fixture; no separate infrastructure.
+
+### 1. Full-suite failures: root causes and fixes
+
+Environment fingerprint (both runs): Node v24.23.0, Bun 1.4.5, Vitest 4.1.10, git 2.54.1 behind the Lovable agent git shim, NixOS bash 5.3.9 (built with SSH_SOURCE_BASHRC), shared `node_modules` symlinked to `/persist/node_modules`, `--maxWorkers=2`, `NO_COLOR=1`. Baseline = local clone restored to `b55c0fc629a0b8a036d66260b7827af6cccd3eb3` (tree diff vs that commit: empty). None of the seven files, the scripts they test, `.github/`, `vitest.config.ts` or the lockfile changed between b55c0fc and 579c36fe.
+
+Seven-file matched run, original harness: baseline and 579c36fe both **31 failed / 156 passed / 2 skipped**, identical test names and identical signatures. So none of the 31 is a regression from this draft.
+
+| Signature (count) | Root cause | Disposition |
+|---|---|---|
+| `Denied ID …/pdf.worker.min.mjs?url` (CanvasGradingInterface suite) | `node_modules` is a symlink outside the project; Vite's fs allow-list denied the pdf.js worker `?url` import | **Fixed**: `vitest.config.ts` allows the one real `node_modules` directory |
+| `'git hash-object' is not allowed` (19, checkSealedVideoLane 10, checkBuilderAuthoringJob 1, checkLearnerAuthGate 1, gbJobHolds pins) | Agent git shim refuses `hash-object` | **Fixed**: tests compute the identical blob id in-process (sha1 of `blob <len>\0<bytes>`); pinned values unchanged |
+| `expected [0,…] to deeply equal [1, …UNRESOLVED…]` (checkLessonEditorJob 1) | bash sources `/etc/bashrc` when stdin is a socket (node default), which rewrote `PATH=/nonexistent` so a real `pgrep` answered | **Fixed**: probe spawns bash with stdin closed |
+| `expected 4 to be …` (trufflehogExceptions 17) | Same bashrc PATH rewrite (fake docker lost → exit 4); underneath, `git init` for the temp repo is refused by the shim | PATH layer **fixed**; remaining failures now `exit 5 "not a git work tree"` — **blocked by sandbox policy** (`git init` denied; not circumvented). Expected to pass where git is unrestricted (GitHub Actions) — not verified here |
+| `invalid object name '882e76d'` (checkLearnerAuthGate 1) | Commit absent from this repository's object store | **Blocked**: historical object missing; not faked |
+| `path … not in 'a283f1c3…'` (gbJobHolds suite) | Commit absent from this repository's object store | **Blocked**: historical object missing; not faked |
+
+Full-suite logs and failure lists (same commands, same runtime): baseline as-is **3,489 passed / 31 failed / 5 skipped** (+2 suite-level failures); baseline with the harness fixes **3,519 / 18 / 5** (+1 suite); final candidate **3,573 / 18 / 5** (+1 suite), and its 19 failure entries are identical by file and test name to the baseline-with-fixes run. Command: `NO_COLOR=1 npx vitest run --maxWorkers=2 --reporter=default --reporter=json`. The first candidate run surfaced 72 genuine regressions from the new catalog readiness filter in five CourseList category/time test files (their mocks had no section data); those mocks now model readable published sections and pass. Evidence: Files → `round4-evidence/test-logs/`.
+
+### 2. Course reconciliation (read-only, Dec 14 2026 ~21:00 UTC)
+
+| Course | ID | Stored flag | Instructor / roster | Enrollments | Sections (pub) | Lessons (pub) | Actual readiness |
+|---|---|---|---|---:|---|---|---|
+| Course 1 | …0000000000c1 | Published | none / 0 | 0 | 1 (0) | 6 (0) | Not ready |
+| Course 2 | …0000000000c2 | Published | none / 0 | 0 | 1 (0) | 7 (0) | Not ready |
+| Course 3 | …0000000000c3 | Published | none / 0 | 0 | 1 (0) | 4 (0) | Not ready |
+| Course 4 | …0000000000c4 | Published | none / 0 | 0 | 1 (0) | 7 (0) | Not ready |
+| Course 5 | …0000000000c5 | Published | none / 0 | 0 | 1 (0) | 7 (0) | Not ready |
+| HBCU lab | …0000000000b2 | Published | none / 0 | 0 | 1 (0) | 6 (0) | Not ready |
+| Game Lab | a17e…000000000045 | Published | none / 0 | 2 (QA learner + owner admin) | 1 (1) | 5 (5) | Delivers content but violates the instructor rule (pre-existing; unchanged) |
+
+IDs use prefix `a1e55000-0000-4000-8000-`. 31 core + 6 HBCU = 37 lessons, all unpublished; zero progress rows on all seven.
+
+Eligible instructors (role-based; no personal details): 5 non-QA accounts — admins `47cf8181…` (owns 8 courses), `66649756…` (admin+instructor); instructors `07b3544e…`, `2ee16190…`, `48998709…`. QA accounts `062acb01…` (e2e-admin) and `30609adf…` (e2e-instructor) must not be chosen. Owner picks by name in Admin → Courses → Instructors.
+
+Proposed changes (not applied; owner approval required): (a) set the six shells to Draft (`published=false, status='draft'`) preserving every section/lesson; (b) assign an owner-chosen instructor per course; (c) only then publish source-reviewed sections/lessons selectively, and re-publish each course through the guarded control. Exact SQL with rollback: `docs/lms/proposals/course-readiness-enforcement.sql` (data step at the end).
+
+App-side fail-closed paths now: catalog, landing Featured Courses and site search hide stored-Published courses without a readable published section (read failure hides); course detail offers no enrollment unless a published section exists (staff seeing unpublished sections included); learner player shows the unavailable state; publication requires instructor + published lesson in a published section. Verified: real learner catalog lists Game Lab and none of the six or the fixture.
+
+Database gaps found (not fixed here): a learner can self-enroll in any course, including an unpublished private one (observed with the QA learner on the fixture; the row was removed by exact key); nothing in the database blocks publishing an unassigned/empty course through the API. Prepared enforcement (publication trigger, learner-enrollment trigger, public `catalog_ready_course_ids`) plus rollback was applied and exercised only in a throwaway local PostgreSQL 16 with stub tables: instructor/lesson/section rejections, successful publish, edits and unpublish allowed, learner enrollment rejected for unready course and allowed for ready, staff bypass, catalog function, full rollback leaves zero objects. Applying it needs main-project migration approval.
+
+### 3. Private fixture and ordinary-role QA
+
+Created by the QA **instructor** through the normal authenticated API (owner = QA instructor, unpublished, draft, enrollment closed): course `2b03903a-5d2b-45e8-a2f0-5df2d35f45d2`, section `5f632493-4b5e-48cc-b20c-534b1a911eb7`, Game stage copy `7401f489-af13-4722-b090-3909e0205a09`, HBCU stage copy `95780c3a-40f8-47f7-a3ae-28a807b9a3de` (settings copied from the authentic originals, read by the QA admin).
+
+QA instructor (roles student+instructor, not admin), real browser, writes limited to the two copies: two tabs read the same version → tab A saved, tab B shown the conflict message, stored value = A, B reload shows A; A save → switch → B save → reload both retained; delayed A save (4 s) while switching in-app to B and saving B → both stored, no cross-write; owner preview of both copies at 1280 and 390 (innerWidth/clientWidth/scrollWidth 390/390/390). Observation: a hard page reload while a save is in flight cancels that request (browser behavior); in-app navigation does not.
+
+QA learner (role student only): fixture course/section/lessons unreadable; fixture edit returns zero rows; held-course lessons readable: 0; `quiz_questions?select=correct_answer&limit=0` → 403/42501 (no values requested); `quiz_questions?select=id&limit=1` → 200 (normal path); Game Lab plays at 1280 and exactly 390 CSS px (no horizontal overflow); Game Lab stage 1 checkpoint saved through the UI, survives reload, readback `workflow_state=read` (row `72bf7760-229d-43ec-af22-91f5b4ca4953`, then removed by exact id; readback 0); all six held courses and the direct HBCU stage URL show the unavailable state at 390; fixture direct URL shows no content.
+
+Not possible without widening access: ordinary-learner playback/checkpoints of the five courses, HBCU, or the private copies — learners cannot read unpublished course rows. That needs an owner release decision, not an RLS change.
+
+Kept for independent retest: the fixture above (private; no learner access). Handoff: Dottie signs in as `e2e-instructor@insightscollective.org` for editor checks and `e2e-member@insightscollective.org` for learner checks; passwords come from the project's QA secret via the owner, never chat. Builder link: `/courses/2b03903a-5d2b-45e8-a2f0-5df2d35f45d2/builder?view=lesson&lesson=7401f489-af13-4722-b090-3909e0205a09`. Cleanup after retest: `E2E_TEST_PASSWORD=… node scripts/qa/round4-fixture-cleanup.mjs --dry-run`, then without `--dry-run` (exact ids: progress rows on the two copies, two lessons, one section, one unpublished course). Remove any Game Lab checkpoint the QA learner creates by its id.
+
+Screenshots: Files → `round4-evidence/` (1_tabB_conflict, 4_instructor_game_1280, 4_instructor_hbcu_390, L1_game_1280, L2_game_390, L3_checkpoint_390, L4_held_unavailable_390, L5_fixture_denied_390, L6_catalog_1280).
+
+### 4. Content and privacy
+
+See `docs/lms/round4-author-decisions.md`: eight claims checked against Google, court, fact-check, HBS and AWS sources (two author decisions: current Gemini sampling-control behavior; unsourced C5 statistics); four missing visuals and slides 93–94 still need the author; original slide 47 pointer file remains unreferenced in source and is excluded from the build.
+
+### 5. Disposition
+
+| ID | Round 4 status |
+|---|---|
+| F1 role lookup | Preserved; real learner/instructor sessions load correctly |
+| F2 quiz answers | Preserved; answer column 42501 for real learner, normal id path 200 |
+| F3 concurrency/persistence | Verified under non-admin QA instructor (two tabs, sequential, delayed); learner checkpoint verified on Game Lab; HBCU learner checkpoint blocked by held content |
+| F4 visuals | Blocked on author (no authentic files); no inventions |
+| F5 claims | Checked; two author decisions open |
+| F6 privacy | Build/src scan clean (see below); unreferenced original slide 47 pointer, CDN object and history need owner decisions |
+| N1 publication readiness | App paths fail closed incl. catalog/search/enrollment; DB enforcement prepared and locally tested, not applied |
+| N2 HBCU bonus link | Preserved (unchanged code) |
+| N3 learner mobile | Verified at exact 390 for Game Lab and held states |
+| N4 test suite | 13 harness failures fixed; 18 remain, all sandbox-policy or missing-history, identical on baseline |
+
+Build: `vite build` into a temporary folder succeeded (772 files). Scan of the build: zero hits for private chat/share links, Lovable project links and Google API-key patterns in course code; no original slide 47 asset id or filename; no presenter-note or author-only file content. One unrelated long-standing hit: a Google Docs resume-template link in the Resume tool (present since commit c8aa8b26) — owner to confirm it is intended to be public.
+
+Mocked vs real: unit/component tests (catalog readiness, course detail enrollment, CourseList/usePublishedCourses, harness CI tests) use mocks or fakes. Real: QA learner/instructor API calls and browser sessions against the production database (writes limited to the private fixture and one QA-learner Game Lab checkpoint, then removed); local PostgreSQL test of the proposed SQL (stub schema, not production).
+
+Release hold remains. Owner decisions: instructor per course; Draft vs release per course; apply DB enforcement from main; Game Lab instructor; slide 47 pointer/CDN deletion; history squash; author items in `round4-author-decisions.md`.
+
+
+
+## Owner-directed production QA continuation (Round 3, superseded by Round 4 above)
 
 Started from `86d1e552380bc4512210a5404579a1709c7cdb4e`, inspected afresh with a clean working tree. The independent baseline `b55c0fc629a0b8a036d66260b7827af6cccd3eb3` exists locally. Work stays in the existing integration draft and existing production database. No separate environment, seed rerun, merge, app deployment, existing-course publication change, learner-record edit, arbitrary instructor assignment, schema migration, or permissions change.
 

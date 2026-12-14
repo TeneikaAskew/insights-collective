@@ -1,19 +1,13 @@
 # Integration QA — current work
 
-- [x] Inspect current head and exact six course/module/37 lesson rows, assignments, enrollments and pre/post flags.
-- [x] Preserve instructor requirement; require published curriculum on app publication paths and show separate admin delivery availability.
-- [x] Fail closed on empty learner playback/completion and no-readable-section enrollment.
-- [x] Use only private disposable same-production-DB QA fixtures; verify real sequential saves, two-tab CAS, delayed A/B state, both checkpoint readbacks and exact cleanup.
-- [x] Verify real 390px learner Game playback, six-course unavailability, direct HBCU denial, admin denial and answer-column denial without answers.
-- [x] Fix and retest discussion navigation failures; final admin desktop/mobile run has zero console/page errors.
-- [x] Inspect authentic archives, reconcile selected images/slides 93–94, redact slide 47 source prompt pixels, and scan source/build/images.
-- [x] Run final 259 affected regressions, production build/typecheck, independent source review, and full suite (3,537 passed, 31 failed, 5 skipped; not green).
-- [x] Record F1–F6 and supplemental N1–N3 disposition, private fixture evidence and preview links.
-- Owner-approved instructor selection and intended six-course visibility reconciliation — blocked; do not assign or toggle automatically.
-- Database-wide publication readiness enforcement/public non-enrolled availability aggregate — requires approved work from main, not schema changes in this draft.
-- Ordinary learner positive playback of Courses 1–5/HBCU — blocked by unpublished content and no enrollment; no access widening or learner edits.
-- Four missing authentic visuals, slides 93–94 disposition and eight instructional claims — waiting on original source/author review.
-- Historical private links/original slide 47 image release cleanup — waiting on approved clean-tree squash/release handling; no rewrite/CDN deletion.
-- Independent QA release hold — remains; no merge, deployment or app publication.
-
-- Full-suite CI/historical-blob/sandbox PDF-worker failures — unresolved; unchanged against baseline and outside scoped fixes.
+- [x] Round 4: matched baseline vs candidate full-suite attribution; 13 harness failures fixed; 18 remain identical to baseline (git init policy, missing historical commits).
+- [x] Catalog, landing, search and enrollment fail closed for stored-Published courses with no published section.
+- [x] Private QA fixture under QA instructor; real two-tab/sequential/delayed saves; QA learner checkpoint, denial and 390px checks.
+- [x] Proposed DB enforcement + rollback written and tested in a throwaway local database (not applied).
+- [x] Eight teaching claims checked against sources; author decision sheet written.
+- Owner: choose instructors and per-course Draft/release for the six shells (and Game Lab instructor) — blocked on owner.
+- Owner: approve applying `docs/lms/proposals/course-readiness-enforcement.sql` from main — blocked on approval.
+- Independent retest with the kept private fixture, then run `scripts/qa/round4-fixture-cleanup.mjs` — waiting on Dottie.
+- Author: four missing visuals, slides 93–94, sampling-control wording, C5 statistics, slide 47 addresses — waiting on author.
+- Owner: slide 47 original pointer/CDN removal and history squash at release — waiting on owner.
+- Release hold — remains; no merge or app publication.
