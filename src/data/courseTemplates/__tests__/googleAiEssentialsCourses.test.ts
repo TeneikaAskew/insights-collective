@@ -64,8 +64,6 @@ describe('Google AI Essentials Courses 1, 2, 3 and 5', () => {
 
 import authoritative from '../imported/authoritative/five_course_authoritative_manifest.json';
 import { GOOGLE_AI_ESSENTIALS_PATHWAY } from '../googleAiEssentials';
-import fs from 'fs';
-import path from 'path';
 
 describe('Google AI Essentials pre-seed quality gate', () => {
   it('uses the five distinct authoritative titles everywhere', () => {
