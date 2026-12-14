@@ -10,6 +10,7 @@ import { AddContentPanel } from './AddContentPanel';
 import type { BuilderModule } from './types';
 import { TeachableBreadcrumb } from './TeachableBreadcrumb';
 import { ConfirmDialog } from './ConfirmDialog';
+import { GuidedLabEditor } from '../guided/GuidedLabEditor';
 
 interface LessonEditViewProps {
   courseId?: string;
@@ -117,6 +118,7 @@ export function LessonEditView({
                         .filter(Boolean)
                     : [];
                   return (
+                    <>
                     <LessonEditorPane
                       item={currentItem}
                       saveQueue={saveQueue}
@@ -127,6 +129,8 @@ export function LessonEditView({
                         siblingLessonTitles: siblings,
                       }}
                     />
+                    <GuidedLabEditor item={currentItem} />
+                    </>
                   );
                 })()
               ) : (
