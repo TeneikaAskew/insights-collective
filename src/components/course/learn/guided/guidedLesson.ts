@@ -13,7 +13,37 @@ export type GuidedIconName =
   | 'Palette'
   | 'Gamepad2'
   | 'Bug'
-  | 'Award';
+  | 'Award'
+  | 'Search'
+  | 'Target'
+  | 'Users'
+  | 'Layers'
+  | 'ShieldCheck'
+  | 'Compass'
+  | 'Map'
+  | 'Heart'
+  | 'GraduationCap'
+  | 'Wrench'
+  | 'Rocket'
+  | 'Sparkles';
+
+/** Content imported from an external authoring package, or a scaffold still waiting for it. */
+export type GuidedContentStatus = 'imported' | 'pending-import';
+
+export interface GuidedSourceCitation {
+  deck: string;
+  slides: number[];
+}
+
+export interface GuidedBonusLab {
+  id: string;
+  title: string;
+  durationMinutes: number;
+  description: string;
+  /** In-app path to the lab course, e.g. /courses/<id>. */
+  href: string;
+  status: 'available' | 'pending-import';
+}
 
 export interface GuidedGameOption {
   id: string;
@@ -42,6 +72,8 @@ export interface GuidedIllustration {
   imageUrl?: string;
   sourceLabel?: string;
   capturedAt?: string;
+  /** 'pending-import' renders a labeled empty screenshot slot instead of a picture. */
+  assetStatus?: 'pending-import';
 }
 
 export interface GuidedStage {
@@ -60,6 +92,17 @@ export interface GuidedStage {
   illustration: GuidedIllustration;
   fallback?: { title: string; instructions: string[] };
   fields?: GuidedTextField[];
+  /** Short prompt card text; the full editable prompt sits behind an expander when present. */
+  promptSummary?: string;
+  sources?: GuidedSourceCitation[];
+  contentStatus?: GuidedContentStatus;
+}
+
+/** Workshop-wide learner inputs that personalize prompts through {{fieldId}} placeholders. */
+export interface GuidedContextConfig {
+  label: string;
+  helpText: string;
+  fields: GuidedTextField[];
 }
 
 export interface GuidedLessonConfig {
@@ -67,7 +110,8 @@ export interface GuidedLessonConfig {
   workshopId: string;
   workshopTitle: string;
   totalMinutes: number;
-  activity: {
+  /** Optional activity picker (game labs). Lessons without one use `context` fields instead. */
+  activity?: {
     label: string;
     helpText: string;
     options: GuidedGameOption[];
@@ -79,7 +123,10 @@ export interface GuidedLessonConfig {
       descriptionPlaceholder: string;
     };
   };
+  context?: GuidedContextConfig;
   stage: GuidedStage;
+  /** Optional labs listed after the lesson. They never count toward this course's completion. */
+  bonusLabs?: GuidedBonusLab[];
 }
 
 export interface GuidedSelection {
@@ -100,7 +147,7 @@ export function getGuidedLesson(
     !value.stage ||
     typeof value.stage.id !== 'string' ||
     typeof value.stage.promptTemplate !== 'string' ||
-    !Array.isArray(value.activity?.options)
+    !(Array.isArray(value.activity?.options) || Array.isArray(value.context?.fields))
   ) {
     return null;
   }
@@ -112,9 +159,9 @@ export function isGuidedLessonItem(item: Pick<ContentItem, 'settings'> | null | 
 }
 
 export function resolveGame(config: GuidedLessonConfig, selection: GuidedSelection) {
-  const option = config.activity.options.find((entry) => entry.id === selection.gameId)
-    ?? config.activity.options[0];
-  const isCustom = option?.id === config.activity.custom.optionId;
+  const options = config.activity?.options ?? [];
+  const option = options.find((entry) => entry.id === selection.gameId) ?? options[0];
+  const isCustom = !!config.activity && option?.id === config.activity.custom.optionId;
   return {
     option,
     name: isCustom
@@ -133,10 +180,40 @@ export function resolveGuidedPrompt(template: string, game: { name: string; desc
     .split('{{gameDescription}}').join(game.description);
 }
 
+/** Replaces each {{key}} with its value; blank values become a visible [Label] reminder. */
+export function resolvePromptVariables(
+  template: string,
+  values: Record<string, string>,
+  labels: Record<string, string> = {},
+): string {
+  return template.replace(/\{\{(\w+)\}\}/g, (match, key: string) => {
+    const value = (values[key] ?? '').trim();
+    if (value) return value;
+    return labels[key] ? `[${labels[key]}]` : match;
+  });
+}
+
+export function contextPrompt(config: GuidedLessonConfig, values: Record<string, string>): string {
+  const labels = Object.fromEntries((config.context?.fields ?? []).map((f) => [f.id, f.label]));
+  return resolvePromptVariables(config.stage.promptTemplate, values, labels);
+}
+
 export function requiredFieldsComplete(stage: GuidedStage, values: Record<string, string>): boolean {
   return (stage.fields ?? []).every((field) => {
     if (!field.required) return true;
     const value = (values[field.id] ?? '').trim();
     return value.length >= (field.minLength ?? 1);
   });
+}
+
+/** Formats slide numbers compactly: [1,2,3,7] -> "1–3, 7". */
+export function formatSlides(slides: number[]): string {
+  const sorted = [...new Set(slides)].sort((a, b) => a - b);
+  const parts: string[] = [];
+  for (let i = 0; i < sorted.length; i += 1) {
+    const start = sorted[i];
+    while (i + 1 < sorted.length && sorted[i + 1] === sorted[i] + 1) i += 1;
+    parts.push(start === sorted[i] ? `${start}` : `${start}–${sorted[i]}`);
+  }
+  return parts.join(', ');
 }

@@ -21,6 +21,22 @@ import {
   Plus,
   RotateCcw,
   Timer,
+  Search,
+  Target,
+  Users,
+  Layers,
+  ShieldCheck,
+  Compass,
+  Map as MapIcon,
+  Heart,
+  GraduationCap,
+  Wrench,
+  Rocket,
+  Sparkles,
+  BookOpen,
+  ChevronDown,
+  ImageOff,
+  FileClock,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +47,8 @@ import { Textarea } from '@/components/ui/textarea';
 import type { CompletionSource } from '@/utils/progressionStates';
 import { cn } from '@/lib/utils';
 import {
+  contextPrompt,
+  formatSlides,
   requiredFieldsComplete,
   resolveGame,
   resolveGuidedPrompt,
@@ -49,6 +67,18 @@ const ICONS: Record<GuidedIconName, LucideIcon> = {
   Gamepad2,
   Bug,
   Award,
+  Search,
+  Target,
+  Users,
+  Layers,
+  ShieldCheck,
+  Compass,
+  Map: MapIcon,
+  Heart,
+  GraduationCap,
+  Wrench,
+  Rocket,
+  Sparkles,
 };
 
 interface GuidedLessonProps {
@@ -65,6 +95,7 @@ interface StoredDraft {
   customDescription?: string;
   prompts?: Record<string, string>;
   fields?: Record<string, Record<string, string>>;
+  context?: Record<string, string>;
 }
 
 function readDraft(storageKey: string): StoredDraft {
@@ -82,7 +113,9 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
   const StageIcon = ICONS[stage.icon] ?? Lightbulb;
   const storageKey = `guided-lesson:${userId || 'guest'}:${config.workshopId}`;
   const [initial] = useState(() => readDraft(storageKey));
-  const [gameId, setGameId] = useState(initial.gameId || config.activity.options[0]?.id || 'custom');
+  const [gameId, setGameId] = useState(initial.gameId || config.activity?.options[0]?.id || 'custom');
+  const [contextValues, setContextValues] = useState<Record<string, string>>(initial.context || {});
+  const [showFullPrompt, setShowFullPrompt] = useState(!stage.promptSummary);
   const [customName, setCustomName] = useState(initial.customName || '');
   const [customDescription, setCustomDescription] = useState(initial.customDescription || '');
   const [promptEdits, setPromptEdits] = useState<Record<string, string>>(initial.prompts || {});
@@ -99,13 +132,18 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
   );
   const game = useMemo(() => resolveGame(config, selection), [config, selection]);
   const generatedPrompt = useMemo(
-    () => resolveGuidedPrompt(stage.promptTemplate, game),
-    [stage.promptTemplate, game],
+    () => (config.activity
+      ? resolveGuidedPrompt(stage.promptTemplate, game)
+      : contextPrompt(config, contextValues)),
+    [config, stage.promptTemplate, game, contextValues],
   );
+  const personalizedFor = config.activity
+    ? game.name
+    : (contextValues[config.context?.fields[0]?.id ?? ''] || '').trim() || 'your project';
   const prompt = promptEdits[stage.id] ?? generatedPrompt;
   const stageFields = fields[stage.id] || {};
   const fieldsComplete = requiredFieldsComplete(stage, stageFields);
-  const isCustom = game.option?.id === config.activity.custom.optionId;
+  const isCustom = !!config.activity && game.option?.id === config.activity.custom.optionId;
 
   useEffect(() => {
     try {
@@ -115,12 +153,19 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
         customDescription,
         prompts: promptEdits,
         fields,
+        context: contextValues,
       };
       window.localStorage.setItem(storageKey, JSON.stringify(draft));
     } catch {
       // Storage can be unavailable in private browsing; the editor still works for this visit.
     }
-  }, [storageKey, gameId, customName, customDescription, promptEdits, fields]);
+  }, [storageKey, gameId, customName, customDescription, promptEdits, fields, contextValues]);
+
+  const changeContext = (fieldId: string, value: string) => {
+    setContextValues((current) => ({ ...current, [fieldId]: value }));
+    setPromptEdits({});
+    setCopied(false);
+  };
 
   const changeGame = (nextGameId: string) => {
     setGameId(nextGameId);
@@ -183,8 +228,55 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
         <p className="ss-serif text-xl text-primary mb-2">{config.totalMinutes}-minute guided workshop</p>
         <h2 className="text-xl sm:text-2xl mb-2">Learning objective</h2>
         <p className="text-muted-foreground leading-relaxed">{stage.objective}</p>
+        {stage.sources && stage.sources.length > 0 && (
+          <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+            <BookOpen className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" aria-hidden />
+            <span>
+              Source:{' '}
+              {stage.sources.map((source) => `${source.deck}, slide${source.slides.length > 1 ? 's' : ''} ${formatSlides(source.slides)}`).join('; ')}
+            </span>
+          </p>
+        )}
       </section>
 
+      {stage.contentStatus === 'pending-import' && (
+        <section role="note" className="flex gap-3 rounded-2xl border border-border bg-ss-warn-chip p-5" aria-label="Content pending import">
+          <FileClock className="h-5 w-5 flex-shrink-0 text-primary" aria-hidden />
+          <div className="text-sm leading-relaxed">
+            <p className="font-semibold">Draft scaffold — authored content pending import</p>
+            <p className="mt-1 text-muted-foreground">
+              This stage's structure, timing, and checkpoint are in place. Its final instructions, prompts, and images
+              come from the authored content package, which has not been imported yet.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {config.context && (
+        <section aria-labelledby={`context-${stage.id}`} className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+          <h2 id={`context-${stage.id}`} className="text-xl">{config.context.label}</h2>
+          <p className="mt-1 mb-4 text-sm text-muted-foreground">{config.context.helpText}</p>
+          <div className="grid gap-4">
+            {config.context.fields.map((field) => {
+              const id = `context-${stage.id}-${field.id}`;
+              const value = contextValues[field.id] || '';
+              return (
+                <div key={field.id} className="space-y-2">
+                  <Label htmlFor={id}>{field.label}</Label>
+                  {field.multiline ? (
+                    <Textarea id={id} value={value} onChange={(event) => changeContext(field.id, event.target.value)} placeholder={field.placeholder} className="min-h-24" />
+                  ) : (
+                    <Input id={id} value={value} onChange={(event) => changeContext(field.id, event.target.value)} placeholder={field.placeholder} />
+                  )}
+                  {field.helpText && <p className="text-xs text-muted-foreground">{field.helpText}</p>}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {config.activity && (
       <section aria-labelledby={`activity-${stage.id}`}>
         <div className="mb-4">
           <h2 id={`activity-${stage.id}`} className="text-xl">{config.activity.label}</h2>
@@ -244,6 +336,7 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
           </div>
         )}
       </section>
+      )}
 
       <section aria-labelledby={`instructions-${stage.id}`}>
         <h2 id={`instructions-${stage.id}`} className="text-xl mb-3">Your steps in {stage.tool}</h2>
@@ -269,7 +362,13 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
       </section>
 
       <figure className="overflow-hidden rounded-2xl border border-border bg-card">
-        {stage.illustration.imageUrl ? (
+        {stage.illustration.assetStatus === 'pending-import' && !stage.illustration.imageUrl ? (
+          <div className="flex min-h-40 flex-col items-center justify-center gap-2 border-b border-dashed border-border bg-muted p-6 text-center">
+            <ImageOff className="h-6 w-6 text-muted-foreground" aria-hidden />
+            <p className="text-sm font-medium">Screenshot slot — authentic image pending import</p>
+            <p className="max-w-md text-xs text-muted-foreground">{stage.illustration.alt}</p>
+          </div>
+        ) : stage.illustration.imageUrl ? (
           <div>
             <img src={stage.illustration.imageUrl} alt={stage.illustration.alt} className="w-full" />
             {(stage.illustration.sourceLabel || stage.illustration.capturedAt) && (
@@ -302,7 +401,7 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
         <figcaption className="border-t border-border p-5">
           <p className="text-xs font-bold uppercase tracking-wider text-primary">{stage.illustration.title}</p>
           <p className="mt-2 text-sm text-muted-foreground">{stage.illustration.annotation}</p>
-          {!stage.illustration.imageUrl && <p className="mt-2 text-xs text-muted-foreground">Illustration, not a current product screenshot.</p>}
+          {!stage.illustration.imageUrl && stage.illustration.assetStatus !== 'pending-import' && <p className="mt-2 text-xs text-muted-foreground">Illustration, not a current product screenshot.</p>}
         </figcaption>
       </figure>
 
@@ -310,7 +409,7 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
         <div className="flex flex-wrap items-end justify-between gap-3 mb-3">
           <div>
             <h2 id={`prompt-${stage.id}`} className="text-xl">Your editable prompt</h2>
-            <p className="text-sm text-muted-foreground mt-1">Personalized for <strong>{game.name}</strong>. Edit it before copying.</p>
+            <p className="text-sm text-muted-foreground mt-1">Personalized for <strong>{personalizedFor}</strong>. Edit it before copying.</p>
           </div>
           <div className="flex gap-2">
             {promptEdits[stage.id] !== undefined && (
@@ -328,7 +427,26 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
             </Button>
           </div>
         </div>
+        {stage.promptSummary && (
+          <div className="mb-3 rounded-xl border border-border bg-ss-card-warm p-4">
+            <p className="text-sm leading-relaxed">{stage.promptSummary}</p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="mt-2 gap-1.5 px-2"
+              aria-expanded={showFullPrompt}
+              aria-controls={`full-prompt-${stage.id}`}
+              onClick={() => setShowFullPrompt((open) => !open)}
+            >
+              <ChevronDown className={cn('h-4 w-4 transition-transform', showFullPrompt && 'rotate-180')} aria-hidden />
+              {showFullPrompt ? 'Hide full prompt' : 'Show full prompt'}
+            </Button>
+          </div>
+        )}
+        {showFullPrompt && (
         <Textarea
+          id={`full-prompt-${stage.id}`}
           aria-label={`Editable ${stage.tool} prompt`}
           value={prompt}
           onChange={(event) => {
@@ -338,6 +456,7 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
           className="min-h-64 font-mono text-sm leading-relaxed"
           spellCheck
         />
+        )}
         <p className="sr-only" aria-live="polite">{copied ? 'Prompt copied to clipboard.' : ''}</p>
         {copyError && <p role="alert" className="mt-2 text-sm text-destructive">{copyError}</p>}
       </section>
@@ -418,6 +537,37 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
         {!fieldsComplete && <p className="mt-2 text-xs text-muted-foreground">Complete the required reflection before saving this checkpoint.</p>}
         {saveError && <p role="alert" className="mt-3 text-sm text-destructive">{saveError}</p>}
       </section>
+
+      {config.bonusLabs && config.bonusLabs.length > 0 && (
+        <section aria-labelledby={`bonus-${stage.id}`} className="rounded-2xl border border-border bg-ss-card-warm p-5 sm:p-6">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary" aria-hidden />
+            <h2 id={`bonus-${stage.id}`} className="text-xl">Optional bonus labs</h2>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Extra practice after the core lessons. They are separate labs and do not affect completing this course.
+          </p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {config.bonusLabs.map((lab) => (
+              <li key={lab.id} className="flex flex-col rounded-xl border border-border bg-card p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline">Optional</Badge>
+                  <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" aria-hidden />{lab.durationMinutes} min</Badge>
+                </div>
+                <p className="mt-3 font-semibold">{lab.title}</p>
+                <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">{lab.description}</p>
+                {lab.status === 'available' ? (
+                  <Button asChild variant="outline" size="sm" className="mt-3 self-start">
+                    <Link to={lab.href}>Open bonus lab</Link>
+                  </Button>
+                ) : (
+                  <p className="mt-3 text-xs font-medium text-muted-foreground">Coming soon — content pending import</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
