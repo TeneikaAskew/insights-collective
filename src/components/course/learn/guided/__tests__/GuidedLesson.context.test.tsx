@@ -34,15 +34,16 @@ describe('GuidedLesson with product context fields', () => {
     await userEvent.type(screen.getByLabelText('Who is it for?'), 'student workers');
     await userEvent.click(toggle);
     const prompt = screen.getByRole('textbox', { name: 'Editable Gemini prompt' }) as HTMLTextAreaElement;
-    expect(prompt.value).toContain('"Shift Swap" for student workers');
+    expect(prompt.value).toContain('My audience is student workers.');
     expect(prompt.value).toContain('[Describe the problem/experience]');
   });
 
-  it('labels scaffold content, the empty screenshot slot, and the slide source honestly', () => {
+  it('shows the authentic slide screenshot with source, enlarge control, and citation', () => {
     renderLesson(0);
-    expect(screen.getByText('Draft scaffold — authored content pending import')).toBeInTheDocument();
-    expect(screen.getByText('Screenshot slot — authentic image pending import')).toBeInTheDocument();
-    expect(screen.getByText(/Google AI Essentials deck, slides 67–94/)).toBeInTheDocument();
+    expect(screen.queryByText('Draft scaffold — authored content pending import')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Enlarge' })).toBeInTheDocument();
+    expect(screen.getByText(/Source: Google AI Essentials v3 compressed\.pptx, slide068_picture01\.png/)).toBeInTheDocument();
+    expect(screen.getByText(/slides 65–68/)).toBeInTheDocument();
   });
 
   it('shows optional bonus labs only on the final lesson without affecting completion', async () => {

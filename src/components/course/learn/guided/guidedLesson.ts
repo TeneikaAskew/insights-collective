@@ -124,6 +124,10 @@ export interface GuidedLessonConfig {
     };
   };
   context?: GuidedContextConfig;
+  /** Ordered stages of the whole lab, for the shared "Stage n of N" progress strip. */
+  stageOrder?: { id: string; title: string }[];
+  /** Marks a stand-alone optional lab (shows the Optional badge). */
+  optional?: boolean;
   stage: GuidedStage;
   /** Optional labs listed after the lesson. They never count toward this course's completion. */
   bonusLabs?: GuidedBonusLab[];

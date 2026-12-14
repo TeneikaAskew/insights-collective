@@ -27,7 +27,9 @@ describe('Google AI Essentials pathway', () => {
     expect(text).not.toMatch(/game/i);
     COURSE4_LESSONS.forEach((l) => {
       expect(getGuidedLesson({ settings: { guidedLesson: l } } as any)).not.toBeNull();
-      expect(l.stage.sources?.[0].slides.every((s) => s >= 67 && s <= 94)).toBe(true);
+      expect(l.stage.sources?.[0].slides.every((s) => s >= 65 && s <= 94)).toBe(true);
+      expect(l.stage.contentStatus).toBe('imported');
+      expect(l.stage.illustration.imageUrl).toMatch(/^\/__l5e\/assets-v1\//);
     });
   });
 
@@ -45,25 +47,24 @@ describe('Google AI Essentials pathway', () => {
     expect(AI_GAME_LAB_LESSONS[0].activity!.options.map((o) => o.name)).toEqual(['Memory Match', 'Tic-Tac-Toe', 'Trivia Quest', 'Reaction Rush', 'Custom Game']);
   });
 
-  it('defines the HBCU lab as six stages totaling 80 minutes with guardrails in every prompt', () => {
+  it('defines the HBCU lab as six stages totaling 80 minutes, each with an authentic screenshot', () => {
     expect(HBCU_LAB_TEMPLATE.lessons.map((l) => [l.stage.title, l.stage.durationMinutes])).toEqual([
       ['Start with the mission', 10], ['Map the student journey', 12], ['Create the cultural design system', 12],
       ['Refine the matching and mentor screens', 12], ['Build a connected prototype', 20], ['Test, reflect, and showcase', 14],
     ]);
+    expect(HBCU_LAB_TEMPLATE.lessons[0].stage.promptTemplate).toContain('You belong somewhere great.');
     HBCU_LAB_TEMPLATE.lessons.forEach((l) => {
-      expect(l.stage.promptTemplate).toContain('You belong somewhere great.');
-      expect(l.stage.promptTemplate).toContain('Your potential is bigger than one acceptance letter.');
-      expect(l.stage.promptTemplate).toMatch(/never show admissions odds, tuition, or scholarship amounts that are not verified/);
+      expect(l.stage.illustration.imageUrl).toMatch(/^\/__l5e\/assets-v1\//);
+      expect(l.stage.illustration.sourceLabel).toBeTruthy();
     });
   });
 
   it('personalizes Course 4 prompts and shows a reminder for blank fields', () => {
     const lesson = COURSE4_LESSONS[0];
     const filled = contextPrompt(lesson, { productName: 'Shift Swap', audience: 'student workers', problem: 'missed shifts' });
-    expect(filled).toContain('"Shift Swap" for student workers');
-    expect(filled).toContain('Problem: missed shifts');
+    expect(filled).toContain('My audience is student workers. The recurring frustration is missed shifts.');
     expect(filled).not.toContain('{{');
-    expect(contextPrompt(lesson, {})).toContain('[Product name]');
+    expect(contextPrompt(lesson, {})).toContain('[Who is it for?]');
   });
 
   it('formats slide ranges compactly', () => {
@@ -81,8 +82,8 @@ describe('guided course seed', () => {
   });
 
   it('refuses to publish a template whose content is pending import', () => {
-    expect(() => buildGuidedCourseSeedSql({ ...COURSE4_TEMPLATE, published: true })).toThrow(/pending import/);
-    expect(() => buildGuidedCourseSeedSql({ ...HBCU_LAB_TEMPLATE, published: true })).toThrow(/pending import/);
+    const pending = { ...COURSE4_TEMPLATE, published: true, lessons: COURSE4_TEMPLATE.lessons.map((l) => ({ ...l, stage: { ...l.stage, contentStatus: 'pending-import' as const } })) };
+    expect(() => buildGuidedCourseSeedSql(pending)).toThrow(/pending import/);
   });
 
   it('rejects mismatched durations', () => {

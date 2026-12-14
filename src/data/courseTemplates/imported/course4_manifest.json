@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0.0",
+  "source": {
+    "primary": "Google AI Essentials v3 compressed.pptx",
+    "slide_count": 110,
+    "source_sections": "slides 65–94 for primary course 4 content; several overlapping slides reused as examples",
+    "supplemental_decks": [
+      "Google_AI_Essentials_2026_Interactive_Refresh.pptx",
+      "Google_AI_Essentials_Week_2_Gemini_AI_Studio.pptx"
+    ]
+  },
+  "course": {
+    "slug": "build-your-first-ai-product",
+    "title": "Build Your First AI Product",
+    "pathway": "Google AI Essentials",
+    "description": "Move from an authentic problem to a concept, features, a Google Stitch design, a functioning prototype, and a showcase.",
+    "audience": "Beginner, adult learners, career pivoters",
+    "status": "draft-preview-only",
+    "publication": "not published",
+    "estimated_minutes_core": 110,
+    "lesson_count": 7,
+    "bonus_lab_count": 2,
+    "core_lessons": 7
+  },
+  "lessons": [
+    {
+      "id": "problem",
+      "title": "Find a Problem Worth Solving",
+      "icon": "target",
+      "slides": [
+        65,
+        66,
+        67,
+        68
+      ],
+      "min": 12,
+      "objective": "Frame a real user problem, audience, task, data source, and potential harm.",
+      "kind": "reflection",
+      "image": "slide068_picture01.png",
+      "instructions": "Start with a problem you or someone you know actually experiences. Identify who needs help, what changes for them, where information comes from, and what could go wrong.",
+      "prompt": "Act as an accessible product coach. My audience is [WHO]. The recurring frustration is [PROBLEM]. Ask me one question at a time to clarify the problem, intended users, desired outcome, available data, and possible harms. Then create a one-paragraph problem statement, a user story, and three success criteria. Do not suggest features until the problem is clear.",
+      "checkpoint": "I can explain who I am helping and why the problem matters."
+    },
+    {
+      "id": "ideate",
+      "title": "Turn Your Idea into a Product Concept",
+      "icon": "lightbulb",
+      "slides": [
+        67,
+        68,
+        69
+      ],
+      "min": 13,
+      "objective": "Transform a problem statement into a meaningful product pitch.",
+      "kind": "prompt",
+      "image": "slide068_picture01.png",
+      "instructions": "Use Context → Instruct → Refine to turn your problem into a product pitch. Compare your result with the Portfolio Pilot demonstration and edit the prompt in your own words.",
+      "prompt": "Context: I am designing an AI-powered product to solve [YOUR PROBLEM] for [YOUR AUDIENCE].\nInstruct: Write a product concept containing a creative name, a one- or two-sentence description, who it helps, and why it matters.\nRefine: Make it clear, innovative, grounded, and useful. Avoid overpromising AI capabilities.",
+      "checkpoint": "I have a product name, a one-sentence pitch, and a defined audience."
+    },
+    {
+      "id": "features",
+      "title": "Define the Features and Inputs",
+      "icon": "list-checks",
+      "slides": [
+        69,
+        70,
+        71,
+        72
+      ],
+      "min": 15,
+      "objective": "Describe realistic AI-powered features and the inputs needed to power them.",
+      "kind": "prompt",
+      "image": "slide070_picture04.png",
+      "instructions": "The source deck uses Portfolio Pilot to demonstrate project ideation, dataset curation, coding help, and portfolio feedback. Pick no more than three features for a first version.",
+      "prompt": "I am building [PRODUCT NAME] to help [AUDIENCE] solve [PROBLEM]. Suggest 3–5 concrete user-facing features. For each, explain what the AI does, how the person benefits, what input or data it needs, what could go wrong, and whether AI is genuinely necessary. Recommend the smallest useful MVP.",
+      "checkpoint": "My MVP includes at most three testable features and identifies required data."
+    },
+    {
+      "id": "stitch",
+      "title": "Design the Experience in Google Stitch",
+      "icon": "panels-top-left",
+      "slides": [
+        73,
+        74,
+        75,
+        77,
+        78,
+        79,
+        82
+      ],
+      "min": 20,
+      "objective": "Translate features into wireframes and iterate after viewing a design.",
+      "kind": "lab",
+      "image": "slide079_picture01.png",
+      "instructions": "Use Stitch to generate one landing page or product input screen. Review its output critically. In the source walkthrough, Stitch asks for more specifics, and the instructor requests a landing page. Use this as an invitation to refine rather than blindly accept a first draft.",
+      "prompt": "Design a responsive, beginner-friendly interface for [PRODUCT NAME]. Audience: [USERS]. Primary outcome: [OUTCOME]. MVP features: [FEATURES]. Show a clear name, a simple input area, an understandable results area, and obvious Submit, Refine, and Regenerate actions. Use accessible labels, readable contrast, and minimal clutter. Start with the main product screen; ask questions if critical requirements are missing.",
+      "checkpoint": "I can identify the main input, primary action, output, and at least one improvement to the design."
+    },
+    {
+      "id": "prototype",
+      "title": "Build a Working Prototype",
+      "icon": "code-2",
+      "slides": [
+        80,
+        81,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92
+      ],
+      "min": 25,
+      "objective": "Differentiate a screenshot or mockup from a working prototype with real behavior.",
+      "kind": "lab",
+      "image": "slide088_picture01.png",
+      "instructions": "Move from a design description to a small usable app. The deck demonstrates product prompting and prototype iterations. Treat any API-key instructions in historical screenshots as period-specific and never paste actual secrets into lesson responses.",
+      "prompt": "Build a functional first-version browser app for [PRODUCT NAME]. Audience: [USERS]. The core workflow is [INPUT] → [ACTION] → [RESULT]. Implement the input controls, validation, user feedback, visible results, error/empty states, and a reset flow. Keep it small and accessible. If live AI is unavailable, clearly label a deterministic demonstration; never call sample outputs a real model integration. Give me a test checklist and distinguish implemented from simulated functions.",
+      "checkpoint": "I can demonstrate a working input-to-output interaction and name any simulated behavior."
+    },
+    {
+      "id": "test",
+      "title": "Test, Improve, and Consider Harm",
+      "icon": "shield-check",
+      "slides": [
+        76,
+        80,
+        90,
+        91,
+        92
+      ],
+      "min": 15,
+      "objective": "Test intended behavior and identify privacy, hallucination, and fairness risks.",
+      "kind": "lab",
+      "image": "slide090_picture01.png",
+      "instructions": "Check both usability and actual functionality. Compare your prototype to your original requirements, document the gaps, and consider how inaccurate or biased results could affect users.",
+      "prompt": "Review this prototype of [PRODUCT NAME] against these requirements: [REQUIREMENTS]. Create five manual tests covering a typical input, missing input, unexpected input, output correctness, and reset/retry. Identify privacy, hallucination, and fairness risks. Report observed outcomes separately from expected outcomes. Suggest the single highest-value improvement.",
+      "checkpoint": "I have recorded at least one actual test result and one responsible-AI safeguard."
+    },
+    {
+      "id": "showcase",
+      "title": "Showcase Your Product",
+      "icon": "award",
+      "slides": [
+        67,
+        69,
+        71,
+        79,
+        91
+      ],
+      "min": 10,
+      "objective": "Communicate the problem, solution, design iteration, demo, and next steps.",
+      "kind": "reflection",
+      "image": "slide091_picture01.png",
+      "instructions": "Show the audience what you built, what changed after iteration, what works, and what is still a prototype. Use a brief evidence-based portfolio entry, not an inflated feature claim.",
+      "prompt": "Help me prepare a short student showcase for [PRODUCT NAME]. Ask me to provide the user problem, audience, my initial idea, what I built, an actual test result, a design iteration, a responsible-AI consideration, and my next step. Draft a 90-second presentation and a short portfolio entry using only information I confirm.",
+      "checkpoint": "I have a shareable summary that accurately describes the working prototype."
+    }
+  ],
+  "provenance": {
+    "primary_lessons": "From 110-slide source deck, section around slides 65–94",
+    "bonus_game": "Added from in-chat Game Lab design and teaching prompts",
+    "enhancements": "Additional chat guidance: Context → Instruct → Refine, custom fields, staged checks, accessible Lucide icons, prompting for actual results rather than invented success"
+  },
+  "integration": {
+    "target": "Insights Collective existing CourseLearn/LessonViewer / Guided Lab type",
+    "replace_lms": false,
+    "requires_admin_review": true
+  },
+  "supplementary_content_map": "supplemental_content_map.json",
+  "bonus_labs": [
+    {
+      "id": "bonus-game",
+      "title": "Bonus Lab: Build Your First AI Game",
+      "duration_minutes": 45,
+      "optional": true,
+      "origin": "Chat-developed activity; separate from PowerPoint core course",
+      "preview": "bonus-game-lab.html",
+      "has_verified_screenshots": false,
+      "overview": "Create a playable browser game with Gemini, Stitch, AI Studio, Antigravity and Showcase. Four starter choices plus a custom game."
+    },
+    {
+      "id": "bonus-college",
+      "title": "Bonus Lab: Build a College Discovery App",
+      "duration_minutes": 55,
+      "optional": true,
+      "origin": "Chat-developed inclusive HBCU / college-fit app activity; screenshots to be provided",
+      "preview": "bonus-college-discovery.html",
+      "has_verified_screenshots": false,
+      "overview": "Design a culturally affirming college discovery experience including HBCUs and other fit-based options. Screenshots pending user upload."
+    }
+  ]
+}
