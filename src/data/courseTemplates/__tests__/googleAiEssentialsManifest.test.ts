@@ -10,15 +10,13 @@ describe('Google AI Essentials manifest', () => {
     expect(M.courses.every((c) => c.publication === 'DRAFT')).toBe(true);
   });
 
-  it('never labels outline content as coming from the source deck', () => {
+  it('labels Courses 1, 2, 3 and 5 as author-package content, never as source-deck', () => {
     M.courses.filter((c) => c.order !== 4).forEach((c) => {
       c.lessons.forEach((l) => {
         expect(l.titleProvenance).toBe('author-verified-mapping');
-        expect(l.objective).toBeNull();
-        expect(l.durationMinutes).toBeNull();
-        expect(l.contentStatus).toBe('needs-authoring');
+        expect(l.objectiveProvenance).toBe('package-proposed');
+        expect(l.contentStatus).toBe('imported');
       });
-      expect(c.learnerOutcomes).toEqual([]);
     });
   });
 

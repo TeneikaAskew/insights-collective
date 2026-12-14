@@ -1,0 +1,53 @@
+// ABOUTME: Guards the import of the author's Courses 1, 2, 3 and 5 package into guided-lesson templates.
+// ABOUTME: Checks traceability, images and alt text, validation, draft state and that the seed never publishes.
+
+import { describe, expect, it } from 'vitest';
+import { getGuidedLesson } from '@/components/course/learn/guided/guidedLesson';
+import content from '../imported/authoritative/remaining_courses_content.json';
+import { AUTHORED_COURSE_TEMPLATES } from '../googleAiEssentialsCourses';
+import { buildGuidedCourseSeedSql } from '../guidedCourseSeed';
+import { COURSE4_TEMPLATE } from '../googleAiEssentials';
+
+const templates = Object.values(AUTHORED_COURSE_TEMPLATES);
+
+describe('Google AI Essentials Courses 1, 2, 3 and 5', () => {
+  it('imports 24 lessons with the package ids, slides, prompts and checkpoints unchanged', () => {
+    const lessons = content.courses.flatMap((c) => c.lessons);
+    const stages = templates.flatMap((t) => t.lessons.map((l) => l.stage));
+    expect(stages).toHaveLength(24);
+    stages.forEach((stage, i) => {
+      expect(stage.id).toBe(lessons[i].id);
+      expect(stage.sources?.[0].slides).toEqual(lessons[i].source_slides);
+      expect(stage.promptTemplate).toBe(lessons[i].editable_prompt);
+      expect(stage.checkpointLabel).toBe(lessons[i].checkpoint);
+    });
+  });
+
+  it('passes guided-lesson validation and keeps the verified course titles', () => {
+    expect(templates.map((t) => t.title)).toEqual([
+      'Understanding AI & Machine Learning', 'Prompt Engineering with Gemini & AI Studio',
+      'Responsible AI: Bias, Trust & Human Judgment', 'AI, Automation & Intelligent Workflows',
+    ]);
+    templates.forEach((t) => t.lessons.forEach((l) => expect(getGuidedLesson({ settings: { guidedLesson: l } } as never)).not.toBeNull()));
+  });
+
+  it('gives every image an alt text and source slide, and labels lessons without one', () => {
+    const stages = templates.flatMap((t) => t.lessons.map((l) => l.stage));
+    const withImage = stages.filter((s) => s.illustration.imageUrl);
+    expect(withImage).toHaveLength(20);
+    withImage.forEach((s) => {
+      expect(s.illustration.alt).toMatch(/slide \d+/);
+      expect(s.illustration.sourceLabel).toMatch(/slide \d+/);
+    });
+    stages.filter((s) => !s.illustration.imageUrl).forEach((s) => expect(s.illustration.assetStatus).toBe('pending-import'));
+  });
+
+  it('only ever seeds these courses as unpublished drafts, with ids distinct from Course 4', () => {
+    templates.forEach((t) => {
+      expect(t.published).toBe(false);
+      const sql = buildGuidedCourseSeedSql(t);
+      expect(sql).not.toMatch(/published = true|, true, 'published'/);
+      expect(t.itemIds.some((id) => COURSE4_TEMPLATE.itemIds.includes(id))).toBe(false);
+    });
+  });
+});

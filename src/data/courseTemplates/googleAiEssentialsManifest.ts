@@ -1,6 +1,7 @@
 // ABOUTME: Draft structure manifest for the five-course Google AI Essentials pathway (course → lessons → assessments).
 // ABOUTME: Every field records its provenance so source-deck content, package proposals and provisional planning stay distinct.
 
+import { AUTHORED_COURSE_TEMPLATES } from './googleAiEssentialsCourses';
 import authoritative from './imported/authoritative/five_course_authoritative_manifest.json';
 import { COURSE4_TEMPLATE, COURSE4_BONUS_LABS, GOOGLE_AI_ESSENTIALS_PATHWAY } from './googleAiEssentials';
 
@@ -61,18 +62,18 @@ export const VERIFIED_LESSON_MAPPING = Object.fromEntries(
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 function outlineLessons(n: 1 | 2 | 3 | 5): ManifestLesson[] {
-  return VERIFIED_LESSON_MAPPING[n].map(([title, from, to], index) => ({
+  return AUTHORED_COURSE_TEMPLATES[n].lessons.map(({ stage }, index) => ({
     order: index + 1,
-    title,
+    title: stage.title,
     titleProvenance: 'author-verified-mapping' as const,
-    kind: 'reading' as const,
-    objective: null,
-    objectiveProvenance: null,
-    durationMinutes: null,
-    durationProvenance: null,
-    slides: range(from, to),
-    asset: 'pending-supplied-asset' as const,
-    contentStatus: 'needs-authoring' as const,
+    kind: 'guided-lab' as const,
+    objective: stage.objective,
+    objectiveProvenance: 'package-proposed' as const,
+    durationMinutes: stage.durationMinutes,
+    durationProvenance: 'package-proposed' as const,
+    slides: stage.sources?.[0]?.slides ?? null,
+    asset: stage.illustration.imageUrl ? ('imported' as const) : ('none-planned' as const),
+    contentStatus: 'imported' as const,
   }));
 }
 
@@ -89,16 +90,16 @@ function outlineCourse(n: 1 | 2 | 3 | 5, prerequisites: number[]): ManifestCours
     prerequisites,
     learnerOutcomes: [],
     lessons: outlineLessons(n),
-    assessment: { kind: 'knowledge-check', provenance: 'provisional', note: 'Not authored. Course author supplies it with the per-slide package.' },
+    assessment: { kind: 'checkpoints-and-reflection', provenance: 'package-proposed', note: 'One learner-confirmed checkpoint and a required reflection per lesson.' },
     optionalLabs: [],
-    notes: ['Lesson titles and slide ranges are the author-verified mapping. Outcomes, objectives, durations, lesson text, slide images and presenter notes await the author\'s per-slide package.'],
+    notes: ['Lesson titles and slide ranges are the author-verified mapping. Lesson content and extracted slide images come from remaining_courses_content.json. Instructor review required before publishing.'],
   };
 }
 
 const course4Base = baseCourse(4);
 
 export const GOOGLE_AI_ESSENTIALS_MANIFEST = {
-  manifestVersion: 2,
+  manifestVersion: 3,
   pathway: 'Google AI Essentials',
   sourceDeck: { filename: 'Google AI Essentials v3 compressed.pptx', slideCount: 110, verifiedByAuthor: true, deckBytesInWorkspace: false, mappingPackage: 'imported/authoritative/' },
   publication: 'DRAFT' as const,
@@ -139,8 +140,8 @@ export const GOOGLE_AI_ESSENTIALS_MANIFEST = {
     outlineCourse(5, [2]),
   ] as ManifestCourse[],
   blockedImports: [
-    'The 110-slide deck bytes and per-slide package are not in this workspace: Courses 1, 2, 3 and 5 have mapped lessons but no slide images, presenter notes or lesson text.',
-    'Per-slide content is not in Google_AI_Essentials_Authoritative_Course_Mapping.zip (topic map and text excerpts only).',
+    'Four lessons in Courses 1, 2, 3 and 5 have no extracted image (diagram or video slides); full-slide renders were not supplied.',
+    'Presenter-note excerpts are kept in the imported JSON for the instructor and are not shown to learners.',
     'Supplemental decks named in supplemental_content_map.json (2026 Interactive Refresh, Week 2 Gemini & AI Studio) are not in this workspace.',
     'Game Lab has no verified screenshots (package flag has_verified_screenshots: false).',
   ],

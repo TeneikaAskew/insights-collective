@@ -1,7 +1,8 @@
 // ABOUTME: Emits idempotent SQL seeds for the Google AI Essentials pathway from its guided-lesson templates.
-// ABOUTME: Usage: bun scripts/emit-guided-course-seed.ts <course4|hbcu|outlines>. Never writes to the database.
+// ABOUTME: Usage: bun scripts/emit-guided-course-seed.ts <course4|hbcu|outlines|authored>. Never writes to the database.
 
 import { buildGuidedCourseSeedSql, type GuidedCourseTemplate } from '../src/data/courseTemplates/guidedCourseSeed';
+import { AUTHORED_COURSE_TEMPLATES } from '../src/data/courseTemplates/googleAiEssentialsCourses';
 import { COURSE4_TEMPLATE, GOOGLE_AI_ESSENTIALS_PATHWAY, HBCU_LAB_TEMPLATE, SOURCE_DECK } from '../src/data/courseTemplates/googleAiEssentials';
 
 const outlineTemplates: GuidedCourseTemplate[] = GOOGLE_AI_ESSENTIALS_PATHWAY.courses
@@ -18,6 +19,7 @@ const targets: Record<string, GuidedCourseTemplate[]> = {
   course4: [COURSE4_TEMPLATE],
   hbcu: [HBCU_LAB_TEMPLATE],
   outlines: outlineTemplates,
+  authored: Object.values(AUTHORED_COURSE_TEMPLATES),
 };
 
 const key = process.argv[2];
