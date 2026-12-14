@@ -64,8 +64,8 @@ describe('Google AI Essentials Courses 1, 2, 3 and 5', () => {
 
 import authoritative from '../imported/authoritative/five_course_authoritative_manifest.json';
 import { GOOGLE_AI_ESSENTIALS_PATHWAY } from '../googleAiEssentials';
-import instructorCopy from '../imported/authoritative/remaining_courses_content.json?raw';
-import instructorReview from '../imported/authoritative/instructor_review.md?raw';
+import fs from 'fs';
+import path from 'path';
 
 describe('Google AI Essentials pre-seed quality gate', () => {
   it('uses the five distinct authoritative titles everywhere', () => {
@@ -80,11 +80,32 @@ describe('Google AI Essentials pre-seed quality gate', () => {
     const student = JSON.stringify(content);
     expect(student).not.toContain('presenter_note_excerpts');
     const shipped = JSON.stringify(templates);
-    for (const text of [student, shipped, instructorCopy, instructorReview]) {
+    for (const text of [student, shipped]) {
       expect(text).not.toMatch(/gemini\.google\.com\/(u\/\d+\/)?app\/[0-9a-f]+/);
       expect(text).not.toMatch(/console\.cloud\.google\.com\/\S*inv=/);
       expect(text).not.toMatch(/AIza[\w-]{20,}|sk-[A-Za-z0-9]{20,}/);
     }
+  });
+
+  it('keeps the author-only instructor copy and review notes out of the repository', () => {
+    const dir = path.resolve(__dirname, '../imported/authoritative');
+    expect(fs.existsSync(path.join(dir, 'remaining_courses_content.json'))).toBe(false);
+    expect(fs.existsSync(path.join(dir, 'instructor_review.md'))).toBe(false);
+  });
+
+  it('warns that sampling controls are model-specific and offers a supported alternative', () => {
+    const stage = AUTHORED_COURSE_TEMPLATES[2].lessons.map((l) => l.stage).find((s) => s.id === 'gae-c2-l06')!;
+    const text = stage.instructions.join(' ');
+    expect(text).toMatch(/model-specific/);
+    expect(text).toMatch(/ignore or fix temperature, top-p and top-k/);
+    expect(text).toMatch(/If it does not, compare two runs/);
+  });
+
+  it('ships no unsourced Course 5 automation percentages but keeps the attributed AWS claim', () => {
+    const lesson = content.courses.flatMap((c) => c.lessons).find((l) => l.id === 'gae-c5-l05')!;
+    const learner = JSON.stringify({ e: lesson.student_explanation, s: lesson.slide_text_provenance });
+    ['27%', '80%', '20%', '15%', '40%', '25%'].forEach((n) => expect(learner).not.toContain(n));
+    expect(lesson.student_explanation).toContain('Amazon Web Services');
   });
 
   it('gives learners a plain qualifier for flagged lessons and keeps the flag text instructor-only', () => {

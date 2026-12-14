@@ -1,3 +1,19 @@
+# Round 5 — owner publication approval (Dec 14, 2026)
+
+Status: **release hold continues at the independent-QA and database-migration gates.** No module or lesson was published, nothing merged or deployed.
+
+| Item | Result |
+|---|---|
+| Game Lab instructor | Existing Nikki Askew profile (`47cf8181…`) added via the Instructors-tab insert path (`course_instructors` row `8140243d…`). Roster 1; enrollments still 2; no roles added (2 roles before and after). `courses.instructor_id` stays NULL on all seven courses; the publication guard accepts the roster row. |
+| Six imported courses | Published/published, roster 1 each, 0 enrollments, modules 0/1 published, lessons 0/37 published. |
+| Course 2 lesson 6 / Course 5 lesson 5 | Template edited (model-specific sampling caveat + supported alternative; unsourced 27%/80/20/15-20-40-25 removed, AWS claim kept). Hosted `c206` and `c505` updated by exact id with `updated_at` match, settings only, still unpublished. Lineage 37/37 MATCH after. |
+| Author-only files | `remaining_courses_content.json`, `instructor_review.md` copied to private Files `private-authoring/` (sha256 matched), then removed from the working tree. They remain in git history. |
+| Slide 47 original | **Not deleted.** The hosted copy could not be fetched and the original archive is not mounted in this session, so a retained private copy could not be verified. Nothing references the pointer; the redacted image is wired in. |
+| Slides 93–94 | `Google AI Essentials v3 compressed.pptx` still not accessible; stays omitted with provenance. |
+| Resume tool Google Docs link | No evidence of intent either way; left unchanged (owner decision). |
+| DB readiness enforcement | `docs/lms/proposals/course-readiness-enforcement.sql` cannot be applied from a draft (schema changes blocked). Required step: apply it as a migration from the main project (forward block only, not the reconciliation UPDATE, which no longer applies since the owner wants the courses published). |
+| Publication of 6 modules / 37 lessons | **Blocked**: requires independent QA and the enforcement migration first, per owner conditions. |
+
 # Round 5 — owner clarification (Dec 14, 2026)
 
 The owner intentionally published the six course rows. They stay published. Nikki Askew is assigned as instructor on all six.

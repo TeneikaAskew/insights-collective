@@ -635,8 +635,8 @@
      ],
      "duration_minutes_estimate": 18,
      "objective": "Recognize generation parameters, their trade-offs, and the need to test outputs.",
-     "student_explanation": "The deck discusses temperature, token limits, seed, top-p, top-k and streaming, as well as structured output, code execution and function calling. Several source numerical limits and control descriptions may be version-specific; use them as historical teaching context rather than current guaranteed UI behavior.",
-     "guided_activity": "Run the same benign prompt at two supported temperature settings, holding other settings as constant as the interface permits. Compare style, consistency and factual accuracy; do not assume that low temperature makes an answer true.",
+     "student_explanation": "The deck discusses temperature, token limits, seed, top-p, top-k and streaming, as well as structured output, code execution and function calling. These controls are model-specific: Google's current documentation says some newer Gemini models ignore or fix temperature, top-p and top-k, while output token limits, structured output and system instructions remain the dependable controls. Check which settings your chosen model actually supports before comparing them, and treat the deck's numerical limits as source-era context.",
+     "guided_activity": "If your model supports temperature, run the same benign prompt at two supported temperature settings, holding other settings constant. If it does not, compare two runs that differ only in a supported control, such as the output token limit or a structured-output instruction, or simply run the same prompt twice. Compare style, consistency and factual accuracy; do not assume any setting makes an answer true.",
      "reflection_question": "Which setting influences variability, and what still requires human verification?",
      "expected_deliverable": "A small two-run comparison and an observation about limits.",
      "editable_prompt": "I will compare outputs of the same prompt under two model settings. Prompt: [TASK]. Create an evaluation table with settings used, factual accuracy, completeness, style and variability. Do not assume any setting guarantees correctness.",
@@ -1119,7 +1119,7 @@
      ],
      "duration_minutes_estimate": 17,
      "objective": "Identify where predictions, rules, workflow actions, and human oversight complement one another.",
-     "student_explanation": "The deck argues that AI and automation can work together to reduce repetitive tasks. It includes statistics on context switching and low-value work, and a passage about developers’ tedious tasks. Treat numbers as presentation claims pending independent source verification, not course-certified universal facts.",
+     "student_explanation": "The deck argues that AI and automation can work together to reduce repetitive, low-value tasks and the cost of context switching, so people can spend more time on higher-value work. Amazon Web Services has described developers spending the majority of their time on tedious, undifferentiated tasks such as learning codebases, writing documentation, testing, deployments and fixing vulnerabilities. Use these as reasons to examine your own workflow, not as measured universal facts.",
      "guided_activity": "Design a hypothetical support-ticket flow with a rule-driven intake, optional AI classification, automated routing and human escalation. Label each stage and explain why it belongs there.",
      "reflection_question": "At what point should human escalation override a confident prediction?",
      "expected_deliverable": "A labeled AI-plus-automation flowchart.",
@@ -1143,7 +1143,7 @@
       },
       {
        "slide": 104,
-       "text": "AI isn’t taking jobs – it’s taking away tasking | 27% | Context switching results in 2 additonal hoours of work | 80% | of employees’ time is consumed by low-value, repetitive, time-intensive, uninteresting tasks | 20% | devoted to more interesting, high value generating tasks"
+       "text": "AI isn’t taking jobs – it’s taking away tasking | Context switching adds extra work | Much of employees’ time goes to low-value, repetitive tasks rather than higher-value work [unsourced percentages in the source slide omitted]"
       },
       {
        "slide": 105,
@@ -1151,7 +1151,7 @@
       },
       {
        "slide": 106,
-       "text": "AI & Automation Use Cases | 15% | 20% | 40% | 25% | Communications | Coding/Debugging | Documentation | Alerts/Monitoring | * AI Agents are also on the rise! Allowing for parallel task processing in workflows!"
+       "text": "AI & Automation Use Cases | Communications | Coding/Debugging | Documentation | Alerts/Monitoring | * AI Agents are also on the rise! Allowing for parallel task processing in workflows! [unsourced percentage split in the source slide omitted]"
       }
      ],
      "accuracy_flags": [
