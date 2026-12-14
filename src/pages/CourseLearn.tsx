@@ -410,6 +410,18 @@ const CourseLearn = () => {
     );
   }
 
+  // Empty delivery is not a completed course or an invitation to start learning.
+  if (!effectiveEdit && flatItems.length === 0) {
+    return <div className="fixed inset-0 flex flex-col bg-background text-foreground">
+      <AdminTopBar canEdit={canEdit} courseId={course.id} previewAsStudent={previewAsStudent} onPreviewChange={setPreviewAsStudent} />
+      <main className="mx-auto w-full max-w-2xl p-6 sm:p-12">
+        <h1 className="text-2xl font-semibold">{course.title}</h1>
+        <p role="status" className="mt-4 text-muted-foreground">No published lessons are available in this course yet. Learning and completion are not available.</p>
+        <Link to="/courses" className="mt-6 inline-block text-primary underline">Back to courses</Link>
+      </main>
+    </div>;
+  }
+
   // --- Completion / end-of-course view ---
   if (isCompletionRoute) {
     // Counts come from the read model's eligible universe, not the outline (edit mode lists drafts).

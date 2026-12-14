@@ -1,6 +1,62 @@
 # Draft QA disposition — Google AI Essentials integration
 
-## Dec 14 independent retest closure (current draft)
+## Owner-directed production QA continuation
+
+Started from `86d1e552380bc4512210a5404579a1709c7cdb4e`, inspected afresh with a clean working tree. The independent baseline `b55c0fc629a0b8a036d66260b7827af6cccd3eb3` exists locally. Work stays in the existing integration draft and existing production database. No separate environment, seed rerun, merge, app deployment, existing-course publication change, learner-record edit, arbitrary instructor assignment, schema migration, or permissions change.
+
+### Closure matrix
+
+| ID | Status | Actual evidence | Residual gate |
+|---|---|---|---|
+| F1 role lookup | Preserved; verified | Real admin and learner sessions load Game Lab. Correct signed-in role arguments remain intact. Late course/account checks are ignored and staff flags reset on identity change. A simulated instructor RPC 503 on a real learner session leaves playable Game Lab read-only without admin controls. | The 503 is deliberately simulated, not an observed hosted outage. |
+| F2 quiz permission loading | Preserved; verified | Real 390px learner Game Lab opens Stage 1 of 5. General content reads still exclude protected question embeddings. Authenticated `quiz_questions?select=correct_answer&limit=0` is refused with 42501: no answer values requested or retrieved. | Original historical quiz error remains unreproduced; no new root-cause claim. |
+| F3 guided persistence/concurrency | Fixed; real same-database verification passed | Disposable private fixture: UI edit A/save/reload, distinct B/save/reload retains both. Real simultaneous API calls and two real editor tabs each produce exactly one winner and one stale conflict. Delayed A save after switching to B preserves both separate rows through reload. QA admin checkpoints for authentic Game and HBCU stage copies each persist `workflow_state=read`; independent SELECT confirms one row per copy. Designated QA learner cannot read or edit fixture. | Checkpoints use the designated QA admin identity on unpublished copies, not an enrolled ordinary learner or original lab. Reflection drafts remain device-local by design; no claim of DB reflection storage. |
+| F4 visuals/provenance | Reconciled; authentic-source gaps blocked | Four supplied archives inspected: 37 images exist for Courses 1/2/3/5; renderer selects 20, intentionally omitting 17 alternatives from simultaneous display. No evidence establishes a distinct 33-image total. Four missing lessons remain labeled. Slides 93–94 are cited but no original render or picture object was supplied. | Originals needed for c1-l03 (21–22), c2-l02 (37), c3-l04 (64), c5-l01 (95–97), and author decision on 93–94. No invented images. |
+| F5 instructional claims | Separation/qualifiers preserved; author signoff blocked | Template tests confirm eight instructor-only accuracy flags are not rendered as learner captions; learners retain source-era/current-source caveats. Google controls, ATS/tax/statistics and historical examples are not independently recertified. | Author/source review of the eight claims. |
+| F6 privacy | Current image reference corrected; historical gate remains | Local OCR of 61 authentic archive images: zero OCR failures, one image with 11 email candidates, no tested private-link patterns. Slide 47 prompt region deterministically masked (also removes API-like sample text), original controls preserved, no generation. Redacted image OCR: zero address/API-like candidates. Asset map now uses the safe pointer. Current entire src and built output: zero tested private chat/session URL or Google API-key patterns. | Original archived image and old immutable CDN pointer remain; private-link historical commit remains. No history rewrite or CDN deletion. Approved reviewed-tree squash recommended before release; author-only files need separate release review. |
+| N1 publication controls/readiness* | UI fixed; server enforcement/state reconciliation blocked | Labels, title-specific confirmation/cancel and non-mutating Preview pass desktop/mobile with no hosted publication writes. Admin separately says `Not ready: no published lessons`. Every app publication path now checks assigned instructor plus readable published section/lesson. | All six pre-existing shells violate readiness. Owner must select legitimate instructors and approve each intended visibility state. Database-wide enforcement must be implemented from main with explicit schema approval, not this draft. |
+| N2 optional HBCU* | Fixed; verified | Desktop/mobile Course 4 showcase opens six-stage HBCU in authorized admin preview; learner fallback remains unavailable. Game destination unchanged. Seven core Course 4 completion IDs exclude both bonuses. | Ordinary HBCU positive playback blocked by its unpublished module/lessons and zero enrollments, not papered over. |
+| N3 learner/mobile/discussions* | Partially verified | Real signed-in 390px learner: Game playback/keyboard copy, admin denial, six course unavailability, HBCU direct-stage denial. Admin: both lab views, image Enter/Escape/focus return. Real discussion reads return 200; document-navigation cancellations no longer create stale toasts/errors. Final admin run: zero console/page errors. | Positive ordinary-learner playback of Courses 1–5/HBCU cannot be tested without approved release/assignment/enrollment; no live learner changes made. |
+
+*The supplied original PDF labels F1–F6 but does not define N1–N3. These supplemental identifiers refer here to publication controls, optional HBCU navigation, and learner/mobile/discussion checks; no claim that they are Dottie's original labels.
+
+### Exact pre/post hosted reconciliation (read only)
+
+All counts and flags were independently read before and after the private fixture checks. `published=true`, `status=published`, instructor NULL, zero roster assignments, zero enrollments, one unpublished module, and zero learner-visible published lessons apply to every row below. No original row was changed.
+
+| Course | Exact course ID | Exact module ID | Exact lesson ID range | Lessons |
+|---|---|---|---|---:|
+| Course 1 | a1e55000-0000-4000-8000-0000000000c1 | a1e55000-0000-4000-8000-00000000c1a1 | a1e55000-0000-4000-8000-00000000c101–c106 | 6 |
+| Course 2 | a1e55000-0000-4000-8000-0000000000c2 | a1e55000-0000-4000-8000-00000000c2a1 | a1e55000-0000-4000-8000-00000000c201–c207 | 7 |
+| Course 3 | a1e55000-0000-4000-8000-0000000000c3 | a1e55000-0000-4000-8000-00000000c3a1 | a1e55000-0000-4000-8000-00000000c301–c304 | 4 |
+| Course 4 | a1e55000-0000-4000-8000-0000000000c4 | a1e55000-0000-4000-8000-00000000c4a1 | a1e55000-0000-4000-8000-00000000c401–c407 | 7 |
+| Course 5 | a1e55000-0000-4000-8000-0000000000c5 | a1e55000-0000-4000-8000-00000000c5a1 | a1e55000-0000-4000-8000-00000000c501–c507 | 7 |
+| HBCU | a1e55000-0000-4000-8000-0000000000b2 | a1e55000-0000-4000-8000-00000000b2a1 | a1e55000-0000-4000-8000-00000000b201–b206 | 6 |
+
+Exactly 31 core + 6 HBCU = 37 existing lessons, all unpublished. The suffix ranges above use the same full UUID prefix for each endpoint. Correcting shell flags or assigning an instructor is not inferred from permission to store data. Safe next reconciliation is owner-approved instructor selection and explicit per-course draft/release decision, followed by source review and selective child publication; never blanket publish children. Current learner player fails closed and explains unavailable learning/completion. Course detail prevents enrollment when no section is readable. A general public readiness aggregate cannot be established from protected lesson rows for a non-enrolled viewer without an approved server mechanism; no grant was widened to obtain it.
+
+### Private fixture evidence and cleanup
+
+Normal authenticated QA-admin API, not service-role/SQL bypass, created:
+- Course `4425d00b-86bd-4fbe-ad35-3fa7c21f47ea` (unpublished, draft, enrollment closed).
+- Module `7c3537db-0c1b-4881-afe3-48e4fab50410` (unpublished).
+- Authentic stage copies `faa7d2cc-fe36-4001-9932-4a8b5c05a528` (Game) and `3a832256-7215-4b36-8dde-7e42c179ac18` (HBCU), both unpublished.
+
+Independent pre-cleanup SELECT: Game title `QA delayed A`, objective `Disposable QA edit B after reload`, one CAS winner stored; HBCU title `QA B remains independent`; one read checkpoint per copy. Fixture had zero enrollments and zero certificates, so no certificate/email fan-out. Cleanup through the same authenticated API removed exactly two QA progress rows, two lesson copies, one module and one course. Independent post-cleanup SELECT reports all four fixture counts zero. QA learner edit was rejected (no returned row). No existing learner record was touched.
+
+### Verification boundaries
+
+- Final affected regression run: **259 passing tests across 37 files**, including the prior guarded publication/editor/quiz/checkpoint tests plus identity, empty-delivery and discussion regressions. These are isolated unit/component/integration tests, not live DB evidence.
+- Actual browser: current draft code at localhost with original authenticated headers relayed to the same production service (no alternate database). Only exact fixture writes were passed through; all original-record writes blocked. Calendar-token and security telemetry requests in read-only learner checks were intercepted, not executed. Two-tab and delayed-save timings were real browser interactions. Mobile width 390 CSS px; desktop 1280×1800.
+- Production build passed without deployment. Latest platform typecheck: build OK.
+- Final full suite: **3,537 passed, 31 failed, 5 skipped; 286 files passed, 7 failed, 1 skipped**. The seven failing files are CanvasGradingInterface.test.tsx (sandbox PDF worker import denied), gbJobHolds.test.ts (historical workflow blob absent), checkBuilderAuthoringJob.test.ts, checkLearnerAuthGate.test.ts, checkLessonEditorJob.test.ts, checkSealedVideoLane.test.ts, and trufflehogExceptions.test.ts (CI/historical-blob/shell-tool assertions). These files are unchanged against the independent baseline; failures were not reproduced on a separate baseline tree, so no unsupported “pre-existing proven” attribution. They remain unresolved and outside this narrowly scoped correction; the full suite is not green.
+- Independent source review: clean, with the general non-enrolled readiness aggregate limitation documented above. No new function, RLS policy, trigger, subscription or recursive access path; existing timestamp trigger only advances the fixture row version.
+
+Impacts: admin publication availability, shared publication guard, course form/builder publishing, learner empty delivery, course-detail empty-section enrollment, permission identity, inline discussion lifecycle, and one source-image reference. Existing courses/modules/lessons, quiz protections, instructor/student notes, optional progress and original learner records remain unchanged.
+
+Release hold remains pending independent QA and genuine author/owner decisions. No merge or app publication is authorized.
+
+## Historical Dec 14 independent retest closure (superseded by continuation above)
 
 Starting commit: `54a463762b560e511eb8b68a52eb54e587d8b626`. Work remains draft-only. No merge, public deployment, seed rerun, publication toggle, permission change, schema migration, or hosted learner/instructor content write was performed.
 
@@ -61,10 +117,6 @@ Complete 390px learner flow, keyboard navigation, screenshot enlargement, signed
 and browser parity of both labs on real data (HBCU is not seeded). Unrelated `src/test/ci` script tests (git blobs, docker
 stand-ins) fail in this sandbox; they do not touch changed files and were not confirmed against the previous commit.
 
-## Proposed disposable rehearsal (not run)
-1. Create a separate Supabase project (branch or scratch) and apply the repo migrations.
-2. Create one admin, one instructor and one learner account there.
-3. Run `scripts/emit-guided-course-seed.ts` targets `course4`, `hbcu`, `authored` and apply the SQL twice; check row counts
-   are unchanged on the second run (idempotency) and every course stays `published = false`.
-4. Run the lab-stage edit A/B persistence flow, the learner Game Lab flow and a quiz-question read as the learner (expect refusal).
-5. Only then ask for approval to run the same seed on the live project.
+## Superseded environment proposal
+
+The historical separate-database proposal is withdrawn by owner direction. Production storage and scoped disposable private QA in the existing database were used above. No new environment is required or provisioned.

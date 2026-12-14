@@ -1,29 +1,19 @@
-# AI Game Lab implementation
+# Integration QA — current work
 
-## Dec 14 independent retest corrective work
-- [x] Resolve HBCU bonus link using real availability and permissions; preserve seven core Course 4 lessons.
-- [x] Separate Preview from labeled, confirmed Publish/Unpublish controls; check live flags without writes.
-- [x] Replace guided settings read-then-write with atomic version-matched writes and concurrency tests.
-- [x] Verify 147 affected tests, desktop/mobile preview, learner admin denial, keyboard copy and screenshot enlargement; production build and privacy scans passed.
-- [x] Record defect closure, image/accuracy/privacy gates, and exact review links.
-- Ordinary learner access to the six courses — blocked by unpublished module/lesson flags; this request forbids changing them.
-- Live instructor/checkpoint save-readback — blocked by this request’s prohibition on hosted record edits.
+- [x] Inspect current head and exact six course/module/37 lesson rows, assignments, enrollments and pre/post flags.
+- [x] Preserve instructor requirement; require published curriculum on app publication paths and show separate admin delivery availability.
+- [x] Fail closed on empty learner playback/completion and no-readable-section enrollment.
+- [x] Use only private disposable same-production-DB QA fixtures; verify real sequential saves, two-tab CAS, delayed A/B state, both checkpoint readbacks and exact cleanup.
+- [x] Verify real 390px learner Game playback, six-course unavailability, direct HBCU denial, admin denial and answer-column denial without answers.
+- [x] Fix and retest discussion navigation failures; final admin desktop/mobile run has zero console/page errors.
+- [x] Inspect authentic archives, reconcile selected images/slides 93–94, redact slide 47 source prompt pixels, and scan source/build/images.
+- [x] Run final 259 affected regressions, production build/typecheck, independent source review, and full suite (3,537 passed, 31 failed, 5 skipped; not green).
+- [x] Record F1–F6 and supplemental N1–N3 disposition, private fixture evidence and preview links.
+- Owner-approved instructor selection and intended six-course visibility reconciliation — blocked; do not assign or toggle automatically.
+- Database-wide publication readiness enforcement/public non-enrolled availability aggregate — requires approved work from main, not schema changes in this draft.
+- Ordinary learner positive playback of Courses 1–5/HBCU — blocked by unpublished content and no enrollment; no access widening or learner edits.
+- Four missing authentic visuals, slides 93–94 disposition and eight instructional claims — waiting on original source/author review.
+- Historical private links/original slide 47 image release cleanup — waiting on approved clean-tree squash/release handling; no rewrite/CDN deletion.
+- Independent QA release hold — remains; no merge, deployment or app publication.
 
-- [x] Require an instructor assignment for admin, builder, and form publication in draft code.
-- [x] Verify publication guard tests and browser rejection without live writes (40 focused tests; desktop and 390px admin table/drawer checks with simulated draft state and real hosted assignment reads).
-- Database-level publication enforcement — requires the main project, because schema changes are unavailable in this draft.
-
-- [x] Inspect the active LMS, Soft Studio tokens, catalog access, and progress rules.
-- [x] Add the reusable guided-lesson schema, renderer, persistence, and checkpoint-only completion.
-- [x] Add the five-stage AI Game Lab template and illustrated walkthroughs.
-- [x] Seed and publish the course through the managed database mechanism without changing RLS.
-- [x] Add documentation and focused unit/component/E2E coverage.
-- [x] Verify focused tests, existing course regressions, typecheck/build, live data, and catalog UI.
-- [x] Report the exact course links, changed files, impact surface, and remaining limitations.
-- [x] Courses 1–5 and HBCU were seeded under earlier explicit owner authorization; do not rerun the seed.
-- Instructor review per docs/lms/google-ai-essentials-review-checklist.md (4 missing source assets, accuracy flags, privacy items)
-- Admin review of slide image rights before publishing Course 4
-- [x] Independent QA (Dottie) F1–F3 code fixes + tests; F4–F6 data/docs fixes — see docs/lms/draft-qa-disposition.md
-- [x] Learner check of Game Lab and quiz answer-key restriction (e2e-member)
-- Real-persistence check of lab-stage editing — waits on authorization for safe hosted test-record edits; no separate database requested.
-- Git-history remediation for commit 3755d936 private links — waits on owner choice (squash-merge vs rewrite)
+- Full-suite CI/historical-blob/sandbox PDF-worker failures — unresolved; unchanged against baseline and outside scoped fixes.

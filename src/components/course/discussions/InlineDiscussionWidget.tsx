@@ -4,7 +4,7 @@
  * Supports threaded discussions, upvotes, instructor endorsements
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -73,6 +73,8 @@ export const InlineDiscussionWidget: React.FC<InlineDiscussionWidgetProps> = ({
 
   const [discussions, setDiscussions] = useState<ContentDiscussionWithUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const readGeneration = useRef(0);
   const [newComment, setNewComment] = useState('');
   const [commentType, setCommentType] = useState<DiscussionType>('question');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
@@ -81,12 +83,30 @@ export const InlineDiscussionWidget: React.FC<InlineDiscussionWidgetProps> = ({
   const [filter, setFilter] = useState<'all' | 'questions' | 'resolved' | 'endorsed'>('all');
 
   useEffect(() => {
-    loadDiscussions();
-  }, [contentItemId, timestampSeconds]);
+    // Full document navigation cancels fetch before React unmounts the old tree.
+    const leavePage = () => { readGeneration.current += 1; };
+    window.addEventListener('pagehide', leavePage);
+    window.addEventListener('beforeunload', leavePage);
+    return () => {
+      window.removeEventListener('pagehide', leavePage);
+      window.removeEventListener('beforeunload', leavePage);
+    };
+  }, []);
+
+  useEffect(() => {
+    setDiscussions([]);
+    setNewComment('');
+    setReplyingTo(null);
+    setEditingId(null);
+    void loadDiscussions();
+    return () => { readGeneration.current += 1; };
+  }, [contentItemId, timestampSeconds, user?.id]);
 
   const loadDiscussions = async () => {
+    const generation = ++readGeneration.current;
     try {
       setLoading(true);
+      setLoadError(false);
 
       let data: ContentDiscussionWithUser[];
 
@@ -101,8 +121,11 @@ export const InlineDiscussionWidget: React.FC<InlineDiscussionWidgetProps> = ({
         data = await contentDiscussionService.getDiscussions(contentItemId);
       }
 
-      setDiscussions(data);
+      if (generation === readGeneration.current) setDiscussions(data);
     } catch (error) {
+      // A read for a lesson we left is neither this lesson's error nor an empty discussion.
+      if (generation !== readGeneration.current) return;
+      setLoadError(true);
       logger.error('Error loading discussions', error);
       toast({
         title: 'Error',
@@ -110,7 +133,7 @@ export const InlineDiscussionWidget: React.FC<InlineDiscussionWidgetProps> = ({
         variant: 'destructive',
       });
     } finally {
-      setLoading(false);
+      if (generation === readGeneration.current) setLoading(false);
     }
   };
 
@@ -546,6 +569,11 @@ export const InlineDiscussionWidget: React.FC<InlineDiscussionWidgetProps> = ({
         <div className="space-y-4" style={{ maxHeight, overflowY: 'auto' }}>
           {loading ? (
             <p className="text-center text-muted-foreground py-8">Loading discussions...</p>
+          ) : loadError ? (
+            <div className="py-4">
+              <p role="alert">Discussions could not be loaded. Try again.</p>
+              <Button variant="outline" onClick={() => void loadDiscussions()}>Retry discussions</Button>
+            </div>
           ) : threaded.length === 0 ? (
             <div className="text-center py-8">
               <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground mb-3" />

@@ -17,6 +17,11 @@ export function useCoursePermissions(courseId?: string) {
   const [error, setError] = useState<string | null>(null);
   
   useEffect(() => {
+    let cancelled = false;
+    setCanEdit(false);
+    setIsAdmin(false);
+    setIsInstructor(false);
+    setError(null);
     logger.log('useCoursePermissions effect triggered - user:', user?.id, 'courseId:', courseId);
     
     if (!user || !courseId) {
@@ -79,6 +84,7 @@ export function useCoursePermissions(courseId?: string) {
           logger.error('Error checking instructor access:', instructorError);
           throw instructorError;
         }
+        if (cancelled) return;
         
         // Fallback check using profile data directly
         const isAdminFromProfile = userProfile?.roles?.includes('admin');
@@ -107,6 +113,7 @@ export function useCoursePermissions(courseId?: string) {
         }
         
       } catch (error: any) {
+        if (cancelled) return;
         logger.error('Error checking course permissions:', error);
         setError(error.message || 'Error checking course permissions');
         setCanEdit(false);
@@ -124,11 +131,12 @@ export function useCoursePermissions(courseId?: string) {
         });
         if (securityLogError) logger.warn('Failed to write course_access_denied security event:', securityLogError);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     
-    checkPermissions();
+    void checkPermissions();
+    return () => { cancelled = true; };
   }, [user, courseId]);
   
   return { canEdit, loading, isAdmin, isInstructor, error };

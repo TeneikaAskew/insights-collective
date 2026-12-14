@@ -9,18 +9,22 @@ const fixture = vi.hoisted(() => ({
   updateError: null as { message: string } | null,
   saved: { id: 'course-1', published: true } as any,
   update: vi.fn(),
+  curriculum: true,
+  lessons: true,
 }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: (table: string) => {
     const builder: any = {
       select: () => builder,
       eq: () => builder,
-      limit: async () => ({ data: fixture.assignments, error: fixture.readError }),
+      in: () => builder,
+      then: (resolve: any, reject: any) => Promise.resolve({ data: fixture.curriculum ? [{ id: 'section' }] : [], error: fixture.readError }).then(resolve, reject),
+      limit: async () => ({ data: table === 'content_items' ? fixture.lessons ? [{ id: 'lesson' }] : [] : fixture.assignments, error: fixture.readError }),
       single: async () => ({ data: { instructor_id: fixture.owner }, error: fixture.readError }),
       update: (patch: any) => { fixture.update(patch); return builder; },
       maybeSingle: async () => ({ data: fixture.saved, error: fixture.updateError }),
     };
-    if (table !== 'courses' && table !== 'course_instructors') throw new Error('Unexpected table');
+    if (!['courses', 'course_instructors', 'modules', 'content_items'].includes(table)) throw new Error('Unexpected table');
     return builder;
   } },
 }));
@@ -33,6 +37,8 @@ beforeEach(() => {
   fixture.updateError = null;
   fixture.saved = { id: 'course-1', published: true };
   fixture.update.mockClear();
+  fixture.curriculum = true;
+  fixture.lessons = true;
 });
 
 describe('Course instructor publication requirement', () => {
@@ -44,6 +50,18 @@ describe('Course instructor publication requirement', () => {
     fixture.owner = 'instructor-1';
     expect((await publishAssignedCourse('course-1')).ok).toBe(true);
     expect(fixture.update).toHaveBeenCalledWith(expect.objectContaining(publishPatch(true)));
+  });
+  it('rejects an assigned shell with no published lesson in a published section', async () => {
+    fixture.owner = 'instructor-1';
+    fixture.curriculum = false;
+    expect((await publishAssignedCourse('course-1')).ok).toBe(false);
+    expect(fixture.update).not.toHaveBeenCalled();
+  });
+  it('rejects an assigned course with published sections but no published lessons', async () => {
+    fixture.owner = 'instructor-1';
+    fixture.lessons = false;
+    expect((await publishAssignedCourse('course-1')).ok).toBe(false);
+    expect(fixture.update).not.toHaveBeenCalled();
   });
   it('allows an instructor assigned through the Instructors screen', async () => {
     fixture.assignments = [{ user_id: 'instructor-1' }];

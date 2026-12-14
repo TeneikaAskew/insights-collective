@@ -8,11 +8,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { GuidedBonusLab } from './guidedLesson';
+import { hasPublishedCurriculum } from '@/utils/coursePublish';
 
 export async function readBonusAvailability(courseId: string, allowDraft: boolean): Promise<boolean> {
   const { data: course, error } = await supabase.from('courses').select('id, published').eq('id', courseId).maybeSingle();
   if (error) throw error;
   if (!course || (!allowDraft && course.published !== true)) return false;
+  if (!allowDraft) return hasPublishedCurriculum(courseId);
   let sections = supabase.from('modules').select('id').eq('course_id', courseId);
   if (!allowDraft) sections = sections.eq('published', true);
   const { data: modules, error: moduleError } = await sections;

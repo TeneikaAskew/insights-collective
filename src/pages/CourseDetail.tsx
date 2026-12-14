@@ -627,6 +627,10 @@ const CourseDetail = () => {
   }
 
   const handleEnroll = async () => {
+    if (modules.length === 0) {
+      toast({ title: 'Course not available yet', description: 'No published curriculum is available. Enrollment has not been changed.' });
+      return;
+    }
     if (!isAuthenticated) {
       localStorage.setItem('redirectAfterLogin', `/courses/${courseId}`);
       navigate('/login', {
@@ -1455,10 +1459,10 @@ const CourseDetail = () => {
                   ) : (
                     <Button
                       onClick={handleEnroll}
-                      disabled={enrolling}
+                      disabled={enrolling || modules.length === 0}
                       className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-base shadow-none"
                     >
-                      {enrolling ? 'Enrolling…' : 'Enroll for free'}
+                      {modules.length === 0 ? 'Curriculum not available yet' : enrolling ? 'Enrolling…' : 'Enroll for free'}
                     </Button>
                   )}
                   <Button

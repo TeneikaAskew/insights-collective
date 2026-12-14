@@ -33,4 +33,6 @@ Course 4 uses one screenshot on each of its seven core lessons (slides 68, 70, 7
 
 Course 4 source slides 93 and 94: `verified_slide_inventory.csv` reports visual-only, zero extracted text and zero picture objects. They remain cited on the showcase lesson; no text or new image was fabricated. Author review of the original slide appearance remains required.
 
-Slide 47 image pixels include sample-looking addresses. Fictional status and permission remain unconfirmed; author confirmation is required before educational/privacy signoff.
+Slide 47's original image pixels contain unverified sample addresses and API-like text. The map now resolves its key to `slide47-privacy-redacted.png.asset.json`: deterministic masking of the source prompt region, original controls unchanged, zero OCR address/API-like candidates. The primary actually selected image for c2-l06 remains slide 48, so no existing hosted lesson image was changed. The original archive/immutable pointer and history remain a release review gate; fictional status was not asserted.
+
+Local OCR inspected 61 authentic archive images with zero failures. Only slide 47 produced email candidates (11); none produced tested private-chat/session URL patterns. OCR is a bounded scan, not proof that every pixel has no private information. The Courses 1/2/3/5 archive has 37 visual files, 20 currently selected images and 17 alternatives retained. No supplied evidence identifies a separate 33-image total; all provided assets are retained, with only slide 47's referenced copy redacted.

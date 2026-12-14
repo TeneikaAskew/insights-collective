@@ -19,7 +19,8 @@ import a14 from '@/assets/guided-labs/gae/course2_lesson10_slide41_1.jpg.asset.j
 import a15 from '@/assets/guided-labs/gae/course2_lesson10_slide42_2.jpg.asset.json';
 import a16 from '@/assets/guided-labs/gae/course2_lesson11_slide43_1.jpg.asset.json';
 import a17 from '@/assets/guided-labs/gae/course2_lesson11_slide43_2.jpg.asset.json';
-import a18 from '@/assets/guided-labs/gae/course2_lesson12_slide47_2.jpg.asset.json';
+// Keep the authentic controls while masking the unverified prompt addresses and API-like text.
+import a18 from '@/assets/guided-labs/gae/slide47-privacy-redacted.png.asset.json';
 import a19 from '@/assets/guided-labs/gae/course2_lesson12_slide48_1.jpg.asset.json';
 import a20 from '@/assets/guided-labs/gae/course2_lesson13_slide53_2.jpg.asset.json';
 import a21 from '@/assets/guided-labs/gae/course2_lesson13_slide54_1.jpg.asset.json';

@@ -21,6 +21,7 @@ vi.mock('@/hooks/useCourseEnrollments', () => ({ useCourseEnrollments: () => ({ 
 vi.mock('@/hooks/useCourseCertificates', () => ({ useCourseCertificates: () => ({ certs: [], loading: false }) }));
 vi.mock('@/components/admin/CourseProgressDashboard', () => ({ CourseProgressDashboard: () => null }));
 vi.mock('@/components/admin/UnifiedExportReport', () => ({ UnifiedExportReport: () => null }));
+vi.mock('@/components/admin/CourseDeliveryNotice', () => ({ CourseDeliveryNotice: () => null }));
 
 describe('Admin course controls', () => {
   beforeEach(() => {

@@ -33,6 +33,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { useCoursesManagement } from '@/hooks/useCoursesManagement';
+import { CourseDeliveryNotice } from '@/components/admin/CourseDeliveryNotice';
 import { useCourseEnrollments } from '@/hooks/useCourseEnrollments';
 import { useCourseCertificates, type CertRow } from '@/hooks/useCourseCertificates';
 import { useCourseRosterStats } from '@/hooks/useCourseRosterStats';
@@ -342,6 +343,7 @@ export default function AdminCourses() {
                             ) : (
                               <Badge className="border-transparent bg-ss-track text-muted-foreground">Draft</Badge>
                             )}
+                            <CourseDeliveryNotice courseId={course.id} />
                           </TableCell>
                           <TableCell className="text-right tabular-nums">{course.enrollmentCount ?? 0} enrolled</TableCell>
                           <TableCell>
@@ -498,6 +500,7 @@ function CourseDetailDrawer({
           {course.instructor?.name || 'Unassigned'}
         </SheetDescription>
       </SheetHeader>
+      <CourseDeliveryNotice courseId={course.id} />
 
       <div className="flex gap-1 mt-4 mb-4 border-b border-border pb-2">
         {subTab('overview', 'Overview')}

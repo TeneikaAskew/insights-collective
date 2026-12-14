@@ -230,7 +230,7 @@ export function LessonViewer({
         */}
         {discussionsEnabled && item.type !== 'quiz' && (
           <div className="pt-6 border-t">
-            <InlineDiscussionWidget contentItemId={item.id} />
+            <InlineDiscussionWidget key={item.id} contentItemId={item.id} />
           </div>
         )}
 

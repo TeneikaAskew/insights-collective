@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { publishPatch, publishAssignedCourse, requireCourseInstructor } from '@/utils/coursePublish';
+import { publishPatch, publishAssignedCourse, requireCoursePublication } from '@/utils/coursePublish';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { Course, CourseFormData, CourseEnrollment, CourseStats } from '@/types/course';
@@ -165,7 +165,7 @@ export function useCoursesManagement() {
       logger.log('Database course data:', dbCourseData);
 
       if (courseData.published === true) {
-        await requireCourseInstructor(courseId, dbCourseData.instructor_id);
+        await requireCoursePublication(courseId, dbCourseData.instructor_id);
       }
 
       let result;

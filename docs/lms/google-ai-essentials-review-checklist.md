@@ -32,7 +32,7 @@ Also review: every lesson in Courses 1, 2, 3, 5 carries the note that Google scr
 
 - Personal Gemini chat links (gemini.google.com/app/…) and one Google Cloud console link with session parameters were replaced in the instructor copies with: "personal chat/console link removed for privacy; ask the instructor for the original". Affected: gae-c1-l01, gae-c2-l01, gae-c2-l04, gae-c2-l07.
 - Learners get `remaining_courses_student.json`, which has no presenter-note excerpts. Tests block chat links, console session links and API-key patterns in shipped content.
-- Example addresses in gae-c2-l06 notes and screenshot pixels on slide 47 require author confirmation that they are fictional and authorized. Do not assert they are fictional; the image is student-visible.
+- Slide 47 source prompt pixels were deterministically masked in the asset-map reference; OCR of the safe copy finds zero addresses. Fictional status was not assumed. The original archive/old pointer and instructor-copy sample text remain a release review gate; the primary hosted lesson still selects slide 48.
 - gae-c3-l01 notes cite a public TikTok creator video. Confirm citation is wanted.
 - The original links remain in git history of this draft (commit 3755d936). Recommended release approach: squash the reviewed clean tree into main so private-link historical commits do not enter main; do not merge or rewrite history without explicit approval. Review author-only files separately before release.
 - Slide 2 text names the instructor and her credentials; this is source deck content.
