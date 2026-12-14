@@ -89,16 +89,25 @@ const FIELDS: { key: keyof GuidedStageDraft; label: string; multiline?: boolean;
   { key: 'annotation', label: 'Walkthrough annotation', multiline: true },
 ];
 
+/**
+ * Settings saved in this session, by item id. The builder's lesson list is loaded once and not refreshed
+ * after a save here, so without this the editor would reopen with, and later save over, the stale copy.
+ */
+const savedSettings = new Map<string, Record<string, any>>();
+export const latestSettings = (item: ContentItem): Record<string, any> =>
+  savedSettings.get(item.id) ?? (item as any).settings ?? {};
+
 export function GuidedLabEditor({ item }: { item: ContentItem }) {
-  const config = getGuidedLesson(item);
-  const [settings, setSettings] = useState<Record<string, any>>((item as any).settings || {});
+  const config = getGuidedLesson({ settings: latestSettings(item) } as ContentItem);
+  const [settings, setSettings] = useState<Record<string, any>>(latestSettings(item));
   const [draft, setDraft] = useState<GuidedStageDraft | null>(config ? stageToDraft(config.stage) : null);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    const c = getGuidedLesson(item);
-    setSettings((item as any).settings || {});
+    const current = latestSettings(item);
+    const c = getGuidedLesson({ settings: current } as ContentItem);
+    setSettings(current);
     setDraft(c ? stageToDraft(c.stage) : null);
     setStatus(null);
   }, [item.id]);
@@ -112,6 +121,7 @@ export function GuidedLabEditor({ item }: { item: ContentItem }) {
     const { error } = await supabase.from('content_items').update({ settings: result.settings } as any).eq('id', item.id);
     setSaving(false);
     if (error) return setStatus({ kind: 'error', text: 'Could not save the lab stage. Check that you can edit this course.' });
+    savedSettings.set(item.id, result.settings);
     setSettings(result.settings);
     setStatus({ kind: 'ok', text: 'Lab stage saved.' });
   };
