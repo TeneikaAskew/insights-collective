@@ -1,7 +1,7 @@
 
 import { useMemo, useState } from 'react';
 import { downloadCsv } from '@/utils/csv';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -362,7 +362,7 @@ export default function AdminCourses() {
                                   <Edit className="h-4 w-4" />
                                 </Button>
                               </Hint>
-                              <Hint label={course.published ? 'Hide this course from the catalog' : 'Make this course visible in the catalog'}>
+                              <Hint label={course.published ? 'Hide this course from the catalog' : 'Publish this course (requires an assigned instructor)'}>
                                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={course.published ? 'Unpublish' : 'Publish'} onClick={() => handleTogglePublish(course)}>
                                   {course.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                 </Button>
@@ -523,6 +523,9 @@ function CourseDetailDrawer({
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" className="rounded-xl bg-card" asChild>
+              <Link to={`/courses/${course.id}/instructors`}><GraduationCap className="h-4 w-4 mr-2" /> Instructors</Link>
+            </Button>
             <Button variant="outline" size="sm" className="rounded-xl bg-card" onClick={onEdit}>
               <Edit className="h-4 w-4 mr-2" /> Edit
             </Button>

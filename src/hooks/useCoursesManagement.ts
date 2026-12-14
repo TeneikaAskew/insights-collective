@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { publishPatch } from '@/utils/coursePublish';
+import { publishPatch, publishAssignedCourse, requireCourseInstructor } from '@/utils/coursePublish';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { Course, CourseFormData, CourseEnrollment, CourseStats } from '@/types/course';
@@ -164,6 +164,10 @@ export function useCoursesManagement() {
 
       logger.log('Database course data:', dbCourseData);
 
+      if (courseData.published === true) {
+        await requireCourseInstructor(courseId, dbCourseData.instructor_id);
+      }
+
       let result;
       if (courseId) {
         // Log audit event for course update
@@ -315,12 +319,8 @@ export function useCoursesManagement() {
 
   const publishCourse = async (courseId: string) => {
     try {
-      const { error } = await supabase
-        .from('courses')
-        .update(publishPatch(true))
-        .eq('id', courseId);
-
-      if (error) throw error;
+      const result = await publishAssignedCourse(courseId);
+      if (result.ok === false) throw new Error(result.error);
 
       // Log the publish action (non-fatal telemetry — warn on failure)
       if (user) {

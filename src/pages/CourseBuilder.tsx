@@ -12,7 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 import CanvasContentService from '@/services/canvasContentService';
 import type { ContentItem, ContentItemType, Module } from '@/types/canvas';
 import { createLogger } from '@/utils/logger';
-import { publishPatch, publishReadinessIssues, updateCourse } from '@/utils/coursePublish';
+import { publishPatch, publishReadinessIssues, publishAssignedCourse, updateCourse } from '@/utils/coursePublish';
 import { TeachableShell, type BuilderNavKey } from '@/components/course/builder/teachable/TeachableShell';
 import { SetupGuideView } from '@/components/course/builder/teachable/SetupGuideView';
 import { CurriculumView } from '@/components/course/builder/teachable/CurriculumView';
@@ -416,7 +416,9 @@ const CourseBuilder = () => {
       const dbPatch: Record<string, unknown> = { ...patch };
       if (typeof patch.published === 'boolean') Object.assign(dbPatch, publishPatch(patch.published));
       setCourse((c) => (c ? { ...c, ...patch } : c));
-      const result = await updateCourse<BuilderCourse>(course.id, dbPatch);
+      const result = patch.published === true
+        ? await publishAssignedCourse<BuilderCourse>(course.id, dbPatch)
+        : await updateCourse<BuilderCourse>(course.id, dbPatch);
       if (result.ok === false) {
         setCourse(previous);
         toast({ title: 'Changes not saved', description: (result as { error: string }).error, variant: 'destructive' });
