@@ -92,7 +92,7 @@ function outlineCourse(n: 1 | 2 | 3 | 5, prerequisites: number[]): ManifestCours
     lessons: outlineLessons(n),
     assessment: { kind: 'checkpoints-and-reflection', provenance: 'package-proposed', note: 'One learner-confirmed checkpoint and a required reflection per lesson.' },
     optionalLabs: [],
-    notes: ['Lesson titles and slide ranges are the author-verified mapping. Lesson content and extracted slide images come from remaining_courses_content.json. Instructor review required before publishing.'],
+    notes: ['Lesson titles and slide ranges are the author-verified mapping. Lesson content and extracted slide images come from remaining_courses_student.json (presenter notes removed). Instructor review required before publishing.'],
   };
 }
 

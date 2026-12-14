@@ -1,24 +1,14 @@
 // ABOUTME: Emits idempotent SQL seeds for the Google AI Essentials pathway from its guided-lesson templates.
-// ABOUTME: Usage: bun scripts/emit-guided-course-seed.ts <course4|hbcu|outlines|authored>. Never writes to the database.
+// ABOUTME: Usage: bun scripts/emit-guided-course-seed.ts <course4|hbcu|authored>. Never writes to the database.
 
 import { buildGuidedCourseSeedSql, type GuidedCourseTemplate } from '../src/data/courseTemplates/guidedCourseSeed';
 import { AUTHORED_COURSE_TEMPLATES } from '../src/data/courseTemplates/googleAiEssentialsCourses';
-import { COURSE4_TEMPLATE, GOOGLE_AI_ESSENTIALS_PATHWAY, HBCU_LAB_TEMPLATE, SOURCE_DECK } from '../src/data/courseTemplates/googleAiEssentials';
-
-const outlineTemplates: GuidedCourseTemplate[] = GOOGLE_AI_ESSENTIALS_PATHWAY.courses
-  .filter((course) => course.status === 'outline')
-  .map((course) => ({
-    contentVersion: 1, id: course.id, moduleId: course.id, itemIds: [], lessons: [], published: false,
-    title: course.title,
-    description: `Course ${course.order} of Google AI Essentials (outline, not yet available). Source: ${SOURCE_DECK}, slides ${course.slides[0]}–${course.slides[1]}. Planned topics: ${course.outline.join('; ')}.`,
-    category: 'ML/AI', level: 'Beginner', estimatedHours: 0, durationMinutes: 0,
-    tags: ['AI', 'Google AI Essentials'], moduleTitle: course.title, moduleDescription: '',
-  }));
+import { COURSE4_TEMPLATE, HBCU_LAB_TEMPLATE } from '../src/data/courseTemplates/googleAiEssentials';
 
 const targets: Record<string, GuidedCourseTemplate[]> = {
   course4: [COURSE4_TEMPLATE],
   hbcu: [HBCU_LAB_TEMPLATE],
-  outlines: outlineTemplates,
+  // Courses 1, 2, 3 and 5 are seeded only from their authored templates, so reruns never swap in outline text.
   authored: Object.values(AUTHORED_COURSE_TEMPLATES),
 };
 

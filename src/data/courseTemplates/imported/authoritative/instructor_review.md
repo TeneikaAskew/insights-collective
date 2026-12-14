@@ -24,7 +24,7 @@
 
 **Presenter-note examples:**
 
-- Slide 1: https://firebase.google.com/docs/studio/get-started-template?template_type=community#get-started https://gemini.google.com/u/1/app/2a63960f20dc9553
+- Slide 1: https://firebase.google.com/docs/studio/get-started-template?template_type=community#get-started [personal chat/console link removed for privacy; ask the instructor for the original]
 
 - Slide 2: I’m Teneika, 11 YEARS IN DS, BI, AUTOMATION - 6 YEARS IN SOCIAL IMPACT MS – BUSINESS ANALYTICS BS - MIS Certifications: AGILE, SCRUM, AWS, DATA+, TABLEAU, POWER BI
 
@@ -176,7 +176,7 @@
 
 **Presenter-note examples:**
 
-- Slide 32: https://firebase.google.com/docs/studio/get-started-template?template_type=community#get-started https://gemini.google.com/u/1/app/2a63960f20dc9553
+- Slide 32: https://firebase.google.com/docs/studio/get-started-template?template_type=community#get-started [personal chat/console link removed for privacy; ask the instructor for the original]
 
 - Slide 35: Welcome & Icebreaker: Ask: "What's the worst response you've ever gotten from ChatGPT?" Live Demo: Give ChatGPT a terrible prompt (e.g., "Tell me about business." ). Show bland output → Ask: "Why is this bad?" Audience shouts out fixes → Refine the prompt live to improve results. Key Takeaway: Good AI output starts with clear, structured input.
 
@@ -250,7 +250,7 @@
 
 - Slide 41: 35–50 min: LinkedIn + Resume Boost (Hands-on) Framing: "Why are you still doing this manually?" Activity: Task: Use AI to either: Rewrite a LinkedIn headline to sound more powerful OR Improve a bullet point on their resume Mini-guidance: Good prompt examples: "Rewrite this LinkedIn headline to sound more confident and highlight leadership." "Rewrite this resume bullet point to show impact with measurable results." 5 minutes: write a draft. 5 minu
 
-- Slide 42: https://console.cloud.google.com/vertex-ai/studio/multimodal?inv=1&invt=Abxerw
+- Slide 42: [personal chat/console link removed for privacy; ask the instructor for the original]
 
 ### Grounding and Structured Output (slides 43–43)
 
@@ -328,7 +328,7 @@
 
 - Slide 52: https://www.lakera.ai/blog/guide-to-hallucinations-in-large-language-models https://neptune.ai/blog/llm-hallucinations . In Vertex Playground (or simulated if no access): Prompt: "Suggest a vacation itinerary for 5 days in Italy." Try Temperature = 0.2 (formal/factual) Then Temperature = 0.8 (creative/adventurous) Discuss results: "Which style would you use for different purposes?"
 
-- Slide 53: https://platform.openai.com/tokenizer https://gemini.google.com/u/1/app/5b7387a80bc15859 https://gemini.google.com/app/8d1e137945ffadda https://gemini.google.com/app/1a61c08210ce012d https://gemini.google.com/app/2a6bca9218cecf16
+- Slide 53: https://platform.openai.com/tokenizer [personal chat/console link removed for privacy; ask the instructor for the original] [personal chat/console link removed for privacy; ask the instructor for the original] [personal chat/console link removed for privacy; ask the instructor for the original] [personal chat/console link removed for privacy; ask the instructor for the original]
 
 ## Course 3: AI, Automation & Intelligent Workflows
 

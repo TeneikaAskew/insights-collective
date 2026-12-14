@@ -7,5 +7,6 @@
 - [x] Add documentation and focused unit/component/E2E coverage.
 - [x] Verify focused tests, existing course regressions, typecheck/build, live data, and catalog UI.
 - [x] Report the exact course links, changed files, impact surface, and remaining limitations.
-- Seed Course 4, HBCU lab and outline courses (unpublished) — waits on owner approval for live-data write
+- Seed Courses 1–5 and HBCU lab as unpublished drafts — waits on owner approval for live-data write
+- Instructor review per docs/lms/google-ai-essentials-review-checklist.md (4 missing source assets, accuracy flags, privacy items)
 - Admin review of slide image rights before publishing Course 4

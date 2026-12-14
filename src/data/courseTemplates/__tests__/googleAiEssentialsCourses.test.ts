@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { getGuidedLesson } from '@/components/course/learn/guided/guidedLesson';
-import content from '../imported/authoritative/remaining_courses_content.json';
+import content from '../imported/authoritative/remaining_courses_student.json';
 import { AUTHORED_COURSE_TEMPLATES } from '../googleAiEssentialsCourses';
 import { buildGuidedCourseSeedSql } from '../guidedCourseSeed';
 import { COURSE4_TEMPLATE } from '../googleAiEssentials';
@@ -48,6 +48,39 @@ describe('Google AI Essentials Courses 1, 2, 3 and 5', () => {
       const sql = buildGuidedCourseSeedSql(t);
       expect(sql).not.toMatch(/published = true|, true, 'published'/);
       expect(t.itemIds.some((id) => COURSE4_TEMPLATE.itemIds.includes(id))).toBe(false);
+    });
+  });
+});
+
+import authoritative from '../imported/authoritative/five_course_authoritative_manifest.json';
+import { GOOGLE_AI_ESSENTIALS_PATHWAY } from '../googleAiEssentials';
+import instructorCopy from '../imported/authoritative/remaining_courses_content.json?raw';
+import instructorReview from '../imported/authoritative/instructor_review.md?raw';
+
+describe('Google AI Essentials pre-seed quality gate', () => {
+  it('uses the five distinct authoritative titles everywhere', () => {
+    const titles = authoritative.courses.map((c) => c.title);
+    expect(new Set(titles).size).toBe(5);
+    expect(GOOGLE_AI_ESSENTIALS_PATHWAY.courses.map((c) => c.title)).toEqual(titles);
+    expect([1, 2, 3, 5].map((n) => AUTHORED_COURSE_TEMPLATES[n as 1].title)).toEqual([0, 1, 2, 4].map((i) => titles[i]));
+    expect(COURSE4_TEMPLATE.title).toBe(titles[3]);
+  });
+
+  it('ships no presenter notes or personal chat links to learners', () => {
+    const student = JSON.stringify(content);
+    expect(student).not.toContain('presenter_note_excerpts');
+    const shipped = JSON.stringify(templates);
+    for (const text of [student, shipped, instructorCopy, instructorReview]) {
+      expect(text).not.toMatch(/gemini\.google\.com\/(u\/\d+\/)?app\/[0-9a-f]+/);
+      expect(text).not.toMatch(/console\.cloud\.google\.com\/\S*inv=/);
+      expect(text).not.toMatch(/AIza[\w-]{20,}|sk-[A-Za-z0-9]{20,}/);
+    }
+  });
+
+  it('labels author accuracy flags for instructor review', () => {
+    content.courses.flatMap((c) => c.lessons).filter((l) => l.accuracy_flags?.length).forEach((l) => {
+      const stage = templates.flatMap((t) => t.lessons.map((x) => x.stage)).find((s) => s.id === l.id)!;
+      expect(stage.illustration.annotation).toContain('Instructor review:');
     });
   });
 });

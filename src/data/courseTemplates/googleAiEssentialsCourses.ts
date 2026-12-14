@@ -1,8 +1,8 @@
-// ABOUTME: Courses 1, 2, 3 and 5 of Google AI Essentials, mapped verbatim from the author's remaining_courses_content.json.
+// ABOUTME: Courses 1, 2, 3 and 5 of Google AI Essentials, mapped verbatim from the student-safe export of the author's package.
 // ABOUTME: Uses the existing guided-lesson format; every course stays unpublished until the instructor reviews it.
 
 import type { GuidedIconName, GuidedLessonConfig, GuidedStage } from '@/components/course/learn/guided/guidedLesson';
-import content from './imported/authoritative/remaining_courses_content.json';
+import content from './imported/authoritative/remaining_courses_student.json';
 import { GOOGLE_AI_ESSENTIALS_PATHWAY, SOURCE_DECK } from './googleAiEssentials';
 import type { GuidedCourseTemplate } from './guidedCourseSeed';
 import { GAE_ASSETS } from './googleAiEssentialsAssets';
@@ -16,6 +16,10 @@ type PackageLesson = (typeof content.courses)[number]['lessons'][number];
 
 export const REVIEW_WARNING =
   'Instructor review required: Google controls shown come from the source era and may differ today; verify numeric and vendor claims before public release.';
+
+/** Author accuracy flags shown on the lesson figure so instructors see them during review; source text is unchanged. */
+const reviewNote = (lesson: PackageLesson) =>
+  lesson.accuracy_flags?.length ? ` Instructor review: ${lesson.accuracy_flags.join(' ')}` : '';
 
 function toStage(lesson: PackageLesson, courseNumber: number): GuidedStage {
   const image = lesson.assets.find((a) => assetUrl(a.file));
@@ -41,7 +45,7 @@ function toStage(lesson: PackageLesson, courseNumber: number): GuidedStage {
       ? {
           title: `Image from source slide ${image!.slide}`,
           alt: `Original image embedded in slide ${image!.slide} of ${SOURCE_DECK}, used in "${lesson.title}".`,
-          annotation: 'Extracted image from the slide, not the full slide. Google screens may look different today.',
+          annotation: `Extracted image from the slide, not the full slide. Google screens may look different today.${reviewNote(lesson)}`,
           steps: [],
           imageUrl: url,
           sourceLabel: `${SOURCE_DECK}, slide ${image!.slide}`,
@@ -49,7 +53,7 @@ function toStage(lesson: PackageLesson, courseNumber: number): GuidedStage {
       : {
           title: 'No extracted image for this lesson',
           alt: `No image was extracted from slides ${lesson.source_slides.join(', ')} for "${lesson.title}".`,
-          annotation: 'These slides hold diagrams or video frames that were not exported as images.',
+          annotation: `Source asset needed: these slides hold diagrams or video frames that were not exported as images.${reviewNote(lesson)}`,
           steps: [],
           assetStatus: 'pending-import',
         },
