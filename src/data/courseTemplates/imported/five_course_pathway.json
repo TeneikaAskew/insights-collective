@@ -1,0 +1,72 @@
+{
+  "pathway": "Google AI Essentials",
+  "status": "draft / not published",
+  "courses": [
+    {
+      "number": 1,
+      "title": "Understanding AI & Machine Learning",
+      "slide_range": "1\u201331",
+      "proposed_lessons": [
+        "AI in everyday life",
+        "AI or automation?",
+        "Types of learning",
+        "Large language models",
+        "Search and prediction",
+        "Knowledge check"
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Prompt Engineering with Gemini & AI Studio",
+      "slide_range": "32\u201359",
+      "proposed_lessons": [
+        "AI and authenticity",
+        "Context \u2192 Instruct \u2192 Refine",
+        "Prompt improvement lab",
+        "Everyday productivity",
+        "AI Studio settings",
+        "Structured output and hallucinations"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Responsible AI: Bias, Trust & Human Judgment",
+      "slide_range": "60\u201366",
+      "proposed_lessons": [
+        "Deepfakes and misinformation",
+        "Hallucinations",
+        "Bias and privacy",
+        "Design risks",
+        "Responsible AI checklist"
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Build Your First AI Product",
+      "slide_range": "65\u201394",
+      "proposed_lessons": [
+        "Find a Problem Worth Solving",
+        "Turn Your Idea into a Product Concept",
+        "Define the Features and Inputs",
+        "Design the Experience in Google Stitch",
+        "Build a Working Prototype",
+        "Test, Improve, and Consider Harm",
+        "Showcase Your Product",
+        "Bonus Lab: Build Your First AI Game"
+      ]
+    },
+    {
+      "number": 5,
+      "title": "AI, Automation & Intelligent Workflows",
+      "slide_range": "95\u2013110",
+      "proposed_lessons": [
+        "Automation fundamentals",
+        "Context switching",
+        "Business workflows",
+        "AI in hiring processes",
+        "AI and automation together",
+        "Workflow challenge"
+      ]
+    }
+  ]
+}

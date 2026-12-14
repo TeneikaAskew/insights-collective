@@ -37,7 +37,7 @@ export interface PathwayCourse {
   title: string;
   slides: [number, number];
   status: PathwayCourseStatus;
-  /** Draft outline headings. Final lessons come from the authored package, not from this file. */
+  /** Lesson titles from the authored package's five_course_pathway.json (Course 4: its seven core lessons). */
   outline: string[];
   published: false;
 }
@@ -48,15 +48,15 @@ export const GOOGLE_AI_ESSENTIALS_PATHWAY = {
   courses: [
     {
       order: 1, id: uuid('c1'), title: 'Understanding AI & Machine Learning', slides: [1, 31], status: 'outline', published: false,
-      outline: ['What AI and machine learning are', 'How models learn from data', 'Where AI shows up in everyday tools'],
+      outline: ['AI in everyday life', 'AI or automation?', 'Types of learning', 'Large language models', 'Search and prediction', 'Knowledge check'],
     },
     {
       order: 2, id: uuid('c2'), title: 'Prompt Engineering with Gemini & AI Studio', slides: [32, 59], status: 'outline', published: false,
-      outline: ['Anatomy of a clear prompt', 'Iterating on prompts in Gemini', 'Testing prompts in Google AI Studio'],
+      outline: ['AI and authenticity', 'Context → Instruct → Refine', 'Prompt improvement lab', 'Everyday productivity', 'AI Studio settings', 'Structured output and hallucinations'],
     },
     {
       order: 3, id: uuid('c3'), title: 'Responsible AI: Bias, Trust & Human Judgment', slides: [60, 66], status: 'outline', published: false,
-      outline: ['Where bias enters AI systems', 'Checking outputs before trusting them', 'Keeping a human in the loop'],
+      outline: ['Deepfakes and misinformation', 'Hallucinations', 'Bias and privacy', 'Design risks', 'Responsible AI checklist'],
     },
     {
       order: 4, id: uuid('c4'), title: 'Build Your First AI Product', slides: [67, 94], status: 'curriculum-scaffold', published: false,
@@ -67,7 +67,7 @@ export const GOOGLE_AI_ESSENTIALS_PATHWAY = {
     },
     {
       order: 5, id: uuid('c5'), title: 'AI, Automation & Intelligent Workflows', slides: [95, 110], status: 'outline', published: false,
-      outline: ['Spotting repetitive work worth automating', 'Designing an AI-assisted workflow', 'Measuring whether automation helps'],
+      outline: ['Automation fundamentals', 'Context switching', 'Business workflows', 'AI in hiring processes', 'AI and automation together', 'Workflow challenge'],
     },
   ] as PathwayCourse[],
 };
