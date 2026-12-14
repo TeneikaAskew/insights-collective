@@ -17,9 +17,30 @@ type PackageLesson = (typeof content.courses)[number]['lessons'][number];
 export const REVIEW_WARNING =
   'Instructor review required: Google controls shown come from the source era and may differ today; verify numeric and vendor claims before public release.';
 
-/** Author accuracy flags shown on the lesson figure so instructors see them during review; source text is unchanged. */
+/**
+ * Learners see a plain qualifier when the author flagged dated or unverified claims; the flag text itself is
+ * instructor review material (INSTRUCTOR_ACCURACY_FLAGS and the review checklist) and is never rendered.
+ */
 const reviewNote = (lesson: PackageLesson) =>
-  lesson.accuracy_flags?.length ? ` Instructor review: ${lesson.accuracy_flags.join(' ')}` : '';
+  lesson.accuracy_flags?.length
+    ? ' Some figures, prices, laws or product details in this lesson come from the source deck and may be out of date; check a current source before relying on them.'
+    : '';
+
+/** Instructor-only: author accuracy flags per lesson id. Not rendered in the learner player. */
+export const INSTRUCTOR_ACCURACY_FLAGS: Record<string, string[]> = Object.fromEntries(
+  content.courses.flatMap((c) => c.lessons.filter((l) => l.accuracy_flags?.length).map((l) => [l.id, [...l.accuracy_flags]])),
+);
+
+/** Every source asset each lesson intends to show, with provenance; the player renders only the first one found. */
+export const LESSON_ASSET_INVENTORY = content.courses.flatMap((c) =>
+  c.lessons.map((l) => ({
+    courseNumber: c.course_number,
+    lessonId: l.id,
+    slides: l.source_slides,
+    intended: l.assets.map((a) => ({ file: a.file, slide: a.slide, available: Boolean(assetUrl(a.file)) })),
+    rendered: l.assets.find((a) => assetUrl(a.file))?.file ?? null,
+  })),
+);
 
 function toStage(lesson: PackageLesson, courseNumber: number): GuidedStage {
   const image = lesson.assets.find((a) => assetUrl(a.file));

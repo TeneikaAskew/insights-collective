@@ -1,7 +1,7 @@
 // ABOUTME: Course-builder panel for editing the Guided Lab stage stored in content_items.settings.guidedLesson.
 // ABOUTME: Merges edits into the existing settings JSON and validates with getGuidedLesson before saving.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -103,6 +103,8 @@ export function GuidedLabEditor({ item }: { item: ContentItem }) {
   const [draft, setDraft] = useState<GuidedStageDraft | null>(config ? stageToDraft(config.stage) : null);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const activeItemId = useRef(item.id);
+  activeItemId.current = item.id;
 
   useEffect(() => {
     const current = latestSettings(item);
@@ -117,11 +119,32 @@ export function GuidedLabEditor({ item }: { item: ContentItem }) {
   const save = async () => {
     const result = applyStageDraft(settings, draft);
     if ('error' in result) return setStatus({ kind: 'error', text: result.error });
+    const itemId = item.id;
     setSaving(true);
-    const { error } = await supabase.from('content_items').update({ settings: result.settings } as any).eq('id', item.id);
+    // Lost-update guard: the stored settings must still be the version this editor loaded. Another tab or
+    // editor that saved in between makes them differ, and saving would overwrite that work.
+    const current = await supabase.from('content_items').select('settings').eq('id', itemId).maybeSingle();
+    if (current.error || !current.data) {
+      setSaving(false);
+      return setStatus({ kind: 'error', text: 'Could not load this lesson to save it. Check that you can edit this course.' });
+    }
+    if (JSON.stringify(current.data.settings ?? {}) !== JSON.stringify(settings ?? {})) {
+      setSaving(false);
+      return setStatus({ kind: 'error', text: 'This stage was changed somewhere else since you opened it. Reload the page to get the latest version before saving.' });
+    }
+    const { data, error } = await supabase
+      .from('content_items')
+      .update({ settings: result.settings } as any)
+      .eq('id', itemId)
+      .select('id');
+    // A save that finishes after the instructor switched lessons must not touch the other lesson's editor.
+    if (activeItemId.current !== itemId) return;
     setSaving(false);
-    if (error) return setStatus({ kind: 'error', text: 'Could not save the lab stage. Check that you can edit this course.' });
-    savedSettings.set(item.id, result.settings);
+    // Row security can reject an update without an error and change zero rows; treat that as a failed save.
+    if (error || !data || data.length === 0) {
+      return setStatus({ kind: 'error', text: 'Could not save the lab stage. Check that you can edit this course.' });
+    }
+    savedSettings.set(itemId, result.settings);
     setSettings(result.settings);
     setStatus({ kind: 'ok', text: 'Lab stage saved.' });
   };

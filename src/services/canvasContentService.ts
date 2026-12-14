@@ -67,6 +67,8 @@ export class LessonSaveRejectedError extends Error {
 // and the explanation/feedback text come only through get_quiz_questions_for_authoring / _for_taking.
 export const QUIZ_QUESTION_PUBLIC_COLUMNS = 'id, quiz_id, question_text, question_type, points, position, created_at';
 
+// General content reads never embed quiz_questions: authenticated has no direct grant on that table, so an
+// embed fails every module load. Quiz players fetch questions through get_quiz_questions_for_taking.
 export class CanvasContentService {
   // Content Items
   static async getContentItems(moduleId: string | null, courseId?: string): Promise<ContentItem[]> {
@@ -76,7 +78,7 @@ export class CanvasContentService {
       .select(`
         *,
         assignment:assignments(*),
-        quiz:quizzes(*, questions:quiz_questions(id, quiz_id, question_text, question_type, points, position, created_at))
+        quiz:quizzes(*)
       `);
     query = moduleId === null ? query.eq('course_id', courseId!).is('module_id', null) : query.eq('module_id', moduleId);
     query = query.order('position');
@@ -103,7 +105,7 @@ export class CanvasContentService {
         .select(`
           *,
           assignment:assignments(*),
-          quiz:quizzes(*, questions:quiz_questions(id, quiz_id, question_text, question_type, points, position, created_at))
+          quiz:quizzes(*)
         `)
         .eq('id', id)
         .single();

@@ -187,7 +187,8 @@
     {
       "id": "bonus-college",
       "title": "Bonus Lab: Build a College Discovery App",
-      "duration_minutes": 55,
+      "duration_minutes": 80,
+      "duration_note": "Normalized from the package draft (55) to the HBCU Horizons lab_content.json duration (80) used at runtime.",
       "optional": true,
       "origin": "Chat-developed inclusive HBCU / college-fit app activity; screenshots to be provided",
       "preview": "bonus-college-discovery.html",

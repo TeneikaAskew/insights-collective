@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { getGuidedLesson } from '@/components/course/learn/guided/guidedLesson';
 import content from '../imported/authoritative/remaining_courses_student.json';
-import { AUTHORED_COURSE_TEMPLATES } from '../googleAiEssentialsCourses';
+import { AUTHORED_COURSE_TEMPLATES, INSTRUCTOR_ACCURACY_FLAGS, LESSON_ASSET_INVENTORY } from '../googleAiEssentialsCourses';
 import { buildGuidedCourseSeedSql } from '../guidedCourseSeed';
 import { COURSE4_TEMPLATE } from '../googleAiEssentials';
 
@@ -77,10 +77,26 @@ describe('Google AI Essentials pre-seed quality gate', () => {
     }
   });
 
-  it('labels author accuracy flags for instructor review', () => {
-    content.courses.flatMap((c) => c.lessons).filter((l) => l.accuracy_flags?.length).forEach((l) => {
+  it('gives learners a plain qualifier for flagged lessons and keeps the flag text instructor-only', () => {
+    const flagged = content.courses.flatMap((c) => c.lessons).filter((l) => l.accuracy_flags?.length);
+    expect(flagged.length).toBeGreaterThan(0);
+    const shipped = JSON.stringify(templates);
+    flagged.forEach((l) => {
       const stage = templates.flatMap((t) => t.lessons.map((x) => x.stage)).find((s) => s.id === l.id)!;
-      expect(stage.illustration.annotation).toContain('Instructor review:');
+      expect(stage.illustration.annotation).toContain('may be out of date');
+      expect(INSTRUCTOR_ACCURACY_FLAGS[l.id]).toEqual(l.accuracy_flags);
+      l.accuracy_flags.forEach((f) => expect(shipped).not.toContain(f));
     });
+    expect(shipped).not.toContain('Instructor review:');
+  });
+
+  it('lists every intended asset per lesson and which one renders', () => {
+    const missing = LESSON_ASSET_INVENTORY.filter((l) => !l.rendered).map((l) => l.lessonId).sort();
+    expect(missing).toEqual(['gae-c1-l03', 'gae-c2-l02', 'gae-c3-l04', 'gae-c5-l01']);
+    expect(LESSON_ASSET_INVENTORY.reduce((n, l) => n + l.intended.length, 0)).toBe(37);
+  });
+
+  it('uses the distinct authoritative course titles in the raw student export', () => {
+    expect(new Set(content.courses.map((c) => c.title)).size).toBe(4);
   });
 });

@@ -149,13 +149,18 @@ export function CourseModulesList({ courseId }: CourseModulesListProps) {
         // fails we fail CLOSED on privileges (student view, published-only
         // content) but surface the failure visibly instead of silently
         // demoting instructors.
-        const [instructorRes, adminRes] = await Promise.all([
-          supabase.rpc('is_course_instructor', {
-            user_id_param: user?.id,
-            course_id_param: courseId,
-          }),
-          supabase.rpc('has_admin_access', { user_id_param: user?.id }),
-        ]);
+        // No signed-in user means no role to check: an undefined user_id_param is dropped from the RPC body, so
+        // PostgREST would look up is_course_instructor(course_id_param) and report a missing function.
+        const noRole = { data: false, error: null };
+        const [instructorRes, adminRes] = user?.id
+          ? await Promise.all([
+              supabase.rpc('is_course_instructor', {
+                user_id_param: user.id,
+                course_id_param: courseId,
+              }),
+              supabase.rpc('has_admin_access', { user_id_param: user.id }),
+            ])
+          : [noRole, noRole];
 
         const roleError = instructorRes.error ?? adminRes.error;
         setRoleCheckError(

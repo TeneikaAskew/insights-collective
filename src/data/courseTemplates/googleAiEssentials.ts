@@ -151,7 +151,9 @@ const course4Stages: GuidedStage[] = course4Manifest.lessons.map((lesson) => {
     checkpointLabel: lesson.checkpoint,
     evidenceLabel: C4_EVIDENCE[lesson.kind] ?? C4_EVIDENCE.lab,
     contentStatus: 'imported',
-    sources: [{ deck: C4_SOURCE, slides: lesson.slides }],
+    // Slides 93–94 close the authoritative 65–94 span but are visual-only with no extractable text or image
+    // (verified_slide_inventory.csv), so they are cited on the showcase lesson and contribute no content.
+    sources: [{ deck: C4_SOURCE, slides: lesson.id === 'showcase' ? [...lesson.slides, 93, 94] : lesson.slides }],
     fields: lesson.id === 'showcase' ? [projectUrlField, reflectionField] : undefined,
     illustration: {
       title: `Example from the source deck (slide ${lesson.image.slice(5, 8).replace(/^0/, '')})`,

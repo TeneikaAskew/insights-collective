@@ -8,7 +8,7 @@
  "courses": [
   {
    "course_number": 1,
-   "title": "AI, Automation & Intelligent Workflows",
+   "title": "Understanding AI & Machine Learning",
    "published": false,
    "status": "content_authored_review_required",
    "source_deck": "Google AI Essentials v3 compressed.pptx",
@@ -385,7 +385,7 @@
   },
   {
    "course_number": 2,
-   "title": "AI, Automation & Intelligent Workflows",
+   "title": "Prompt Engineering with Gemini & AI Studio",
    "published": false,
    "status": "content_authored_review_required",
    "source_deck": "Google AI Essentials v3 compressed.pptx",
@@ -760,7 +760,7 @@
   },
   {
    "course_number": 3,
-   "title": "AI, Automation & Intelligent Workflows",
+   "title": "Responsible AI: Bias, Trust & Human Judgment",
    "published": false,
    "status": "content_authored_review_required",
    "source_deck": "Google AI Essentials v3 compressed.pptx",
