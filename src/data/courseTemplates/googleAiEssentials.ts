@@ -55,11 +55,11 @@ export const GOOGLE_AI_ESSENTIALS_PATHWAY = {
       outline: ['AI and authenticity', 'Context → Instruct → Refine', 'Prompt improvement lab', 'Everyday productivity', 'AI Studio settings', 'Structured output and hallucinations'],
     },
     {
-      order: 3, id: uuid('c3'), title: 'Responsible AI: Bias, Trust & Human Judgment', slides: [60, 66], status: 'outline', published: false,
+      order: 3, id: uuid('c3'), title: 'Responsible AI: Bias, Trust & Human Judgment', slides: [60, 64], status: 'outline', published: false,
       outline: ['Deepfakes and misinformation', 'Hallucinations', 'Bias and privacy', 'Design risks', 'Responsible AI checklist'],
     },
     {
-      order: 4, id: uuid('c4'), title: 'Build Your First AI Product', slides: [67, 94], status: 'curriculum-scaffold', published: false,
+      order: 4, id: uuid('c4'), title: 'Build Your First AI Product', slides: [65, 94], status: 'curriculum-scaffold', published: false,
       outline: [
         'Find a Problem Worth Solving', 'Turn Your Idea into a Product Concept', 'Define Features and Inputs',
         'Design the Experience in Google Stitch', 'Build a Working Prototype', 'Test, Improve, and Consider Harm', 'Showcase Your Product',

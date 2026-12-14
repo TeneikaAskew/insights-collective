@@ -1,15 +1,16 @@
 // ABOUTME: Draft structure manifest for the five-course Google AI Essentials pathway (course → lessons → assessments).
 // ABOUTME: Every field records its provenance so source-deck content, package proposals and provisional planning stay distinct.
 
-import pathwayPackage from './imported/five_course_pathway.json';
+import authoritative from './imported/authoritative/five_course_authoritative_manifest.json';
 import { COURSE4_TEMPLATE, COURSE4_BONUS_LABS, GOOGLE_AI_ESSENTIALS_PATHWAY } from './googleAiEssentials';
 
 /**
  * - source-deck: taken from the 110-slide deck via an authored package's traceability (Course 4 only today).
  * - package-proposed: listed in five_course_pathway.json of the authored Course 4 package (ChatGPT-authored, not the deck).
+ * - author-verified-mapping: lesson title and slide range from the course author's verified mapping of the 110-slide deck.
  * - provisional: planning placeholder written in this repo; must be replaced or confirmed by the course author.
  */
-export type Provenance = 'source-deck' | 'package-proposed' | 'provisional';
+export type Provenance = 'source-deck' | 'package-proposed' | 'author-verified-mapping' | 'provisional';
 
 /** Maps onto existing LMS content: 'page' + settings.guidedLesson for guided, existing quiz/assignment types otherwise. */
 export type LessonKind = 'reading' | 'guided-lab' | 'knowledge-check' | 'reflection';
@@ -19,11 +20,12 @@ export interface ManifestLesson {
   title: string;
   titleProvenance: Provenance;
   kind: LessonKind;
-  objective: string;
-  objectiveProvenance: Provenance;
-  durationMinutes: number;
-  durationProvenance: Provenance;
-  /** null until source_traceability for this course is supplied. */
+  /** null until the course author supplies it; never filled with a placeholder. */
+  objective: string | null;
+  objectiveProvenance: Provenance | null;
+  durationMinutes: number | null;
+  durationProvenance: Provenance | null;
+  /** Inclusive source-deck slide numbers. */
   slides: number[] | null;
   /** Screenshot slot: authentic image imported, or waiting for a supplied asset. */
   asset: 'imported' | 'pending-supplied-asset' | 'none-planned';
@@ -44,39 +46,39 @@ export interface ManifestCourse {
   notes: string[];
 }
 
-const PROVISIONAL_MINUTES = 10;
-const pkg = (n: number) => pathwayPackage.courses.find((c) => c.number === n)!;
-
-function outlineLessons(n: number): ManifestLesson[] {
-  return pkg(n).proposed_lessons.map((title, index) => {
-    const isCheck = /knowledge check|checklist|challenge/i.test(title);
-    const isLab = /lab|challenge/i.test(title);
-    return {
-      order: index + 1,
-      title,
-      titleProvenance: 'package-proposed' as const,
-      kind: isCheck && !isLab ? 'knowledge-check' : isLab ? 'guided-lab' : 'reading',
-      objective: `Provisional: learners can explain and apply "${title}" using examples from the source slides.`,
-      objectiveProvenance: 'provisional' as const,
-      durationMinutes: PROVISIONAL_MINUTES,
-      durationProvenance: 'provisional' as const,
-      slides: null,
-      asset: 'pending-supplied-asset' as const,
-      contentStatus: 'needs-authoring' as const,
-    };
-  });
-}
-
-const OUTCOMES: Record<number, string[]> = {
-  1: ['Describe what AI and machine learning are and how models learn from data.', 'Tell AI apart from rule-based automation in everyday tools.'],
-  2: ['Write and refine prompts with a Context → Instruct → Refine pattern.', 'Use Google AI Studio settings and structured output, and recognize hallucinations.'],
-  3: ['Identify bias, privacy, misinformation and hallucination risks.', 'Apply a responsible-AI checklist before trusting or shipping an AI output.'],
-  5: ['Spot work that is worth automating and map it into a workflow.', 'Combine AI and automation while keeping human review where it matters.'],
+/** Author-verified lesson → slide mapping, read verbatim from the author's five_course_authoritative_manifest.json. */
+const parseSlides = (text: string): [number, number] => {
+  const [from, to] = text.split('-').map(Number);
+  return [from, to ?? from];
 };
+
+export const VERIFIED_LESSON_MAPPING = Object.fromEntries(
+  authoritative.courses
+    .filter((c) => c.order !== 4)
+    .map((c) => [c.order, c.lessons.map((l) => [l.title, ...parseSlides(l.source_slides)] as [string, number, number])]),
+) as Record<1 | 2 | 3 | 5, [string, number, number][]>;
+
+const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+function outlineLessons(n: 1 | 2 | 3 | 5): ManifestLesson[] {
+  return VERIFIED_LESSON_MAPPING[n].map(([title, from, to], index) => ({
+    order: index + 1,
+    title,
+    titleProvenance: 'author-verified-mapping' as const,
+    kind: 'reading' as const,
+    objective: null,
+    objectiveProvenance: null,
+    durationMinutes: null,
+    durationProvenance: null,
+    slides: range(from, to),
+    asset: 'pending-supplied-asset' as const,
+    contentStatus: 'needs-authoring' as const,
+  }));
+}
 
 const baseCourse = (n: number) => GOOGLE_AI_ESSENTIALS_PATHWAY.courses[n - 1];
 
-function outlineCourse(n: number, prerequisites: number[]): ManifestCourse {
+function outlineCourse(n: 1 | 2 | 3 | 5, prerequisites: number[]): ManifestCourse {
   const course = baseCourse(n);
   return {
     order: n,
@@ -85,20 +87,20 @@ function outlineCourse(n: number, prerequisites: number[]): ManifestCourse {
     slideSpan: course.slides,
     publication: 'DRAFT',
     prerequisites,
-    learnerOutcomes: OUTCOMES[n].map((text) => ({ text, provenance: 'provisional' as const })),
+    learnerOutcomes: [],
     lessons: outlineLessons(n),
-    assessment: { kind: 'knowledge-check', provenance: 'provisional', note: 'Short quiz built with the existing quiz type once lessons are authored.' },
+    assessment: { kind: 'knowledge-check', provenance: 'provisional', note: 'Not authored. Course author supplies it with the per-slide package.' },
     optionalLabs: [],
-    notes: ['Lesson titles come from the Course 4 package pathway file; per-lesson slide mapping and content need the deck or a traceability file.'],
+    notes: ['Lesson titles and slide ranges are the author-verified mapping. Outcomes, objectives, durations, lesson text, slide images and presenter notes await the author\'s per-slide package.'],
   };
 }
 
 const course4Base = baseCourse(4);
 
 export const GOOGLE_AI_ESSENTIALS_MANIFEST = {
-  manifestVersion: 1,
+  manifestVersion: 2,
   pathway: 'Google AI Essentials',
-  sourceDeck: { filename: 'Google AI Essentials v3 compressed.pptx', slideCount: 110, accessibleInWorkspace: false },
+  sourceDeck: { filename: 'Google AI Essentials v3 compressed.pptx', slideCount: 110, verifiedByAuthor: true, deckBytesInWorkspace: false, mappingPackage: 'imported/authoritative/' },
   publication: 'DRAFT' as const,
   courses: [
     outlineCourse(1, []),
@@ -130,14 +132,15 @@ export const GOOGLE_AI_ESSENTIALS_MANIFEST = {
       assessment: { kind: 'checkpoints-and-reflection', provenance: 'package-proposed', note: 'Seven learner-confirmed checkpoints plus a required showcase reflection.' },
       optionalLabs: COURSE4_BONUS_LABS.map((lab) => ({ title: lab.title, durationMinutes: lab.durationMinutes, href: lab.href, countsTowardCompletion: false as const })),
       notes: [
-        'Package traceability cites slides 65–68 for the first lessons, overlapping Course 3 (60–66). Confirm the boundary.',
+        'Boundary confirmed by the author: Course 3 is 60–64, Course 4 is 65–94. Slide 76 (Harm & Bias) is cross-cutting product evaluation inside Course 4.',
         'Optional labs are chat-authored additions, not deck content.',
       ],
     } satisfies ManifestCourse,
     outlineCourse(5, [2]),
   ] as ManifestCourse[],
   blockedImports: [
-    'The 110-slide source deck is not in this workspace, so Courses 1, 2, 3 and 5 have no per-lesson slide mapping, content or screenshots.',
+    'The 110-slide deck bytes and per-slide package are not in this workspace: Courses 1, 2, 3 and 5 have mapped lessons but no slide images, presenter notes or lesson text.',
+    'Per-slide content is not in Google_AI_Essentials_Authoritative_Course_Mapping.zip (topic map and text excerpts only).',
     'Supplemental decks named in supplemental_content_map.json (2026 Interactive Refresh, Week 2 Gemini & AI Studio) are not in this workspace.',
     'Game Lab has no verified screenshots (package flag has_verified_screenshots: false).',
   ],

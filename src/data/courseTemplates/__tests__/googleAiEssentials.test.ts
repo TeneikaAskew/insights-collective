@@ -10,7 +10,7 @@ import { COURSE4_LESSONS, COURSE4_TEMPLATE, GOOGLE_AI_ESSENTIALS_PATHWAY, HBCU_L
 describe('Google AI Essentials pathway', () => {
   it('maps five courses onto slides 1–110 without gaps or overlap', () => {
     const { courses } = GOOGLE_AI_ESSENTIALS_PATHWAY;
-    expect(courses.map((c) => c.slides)).toEqual([[1, 31], [32, 59], [60, 66], [67, 94], [95, 110]]);
+    expect(courses.map((c) => c.slides)).toEqual([[1, 31], [32, 59], [60, 64], [65, 94], [95, 110]]);
     expect(courses.every((c) => c.published === false)).toBe(true);
     expect(courses.filter((c) => c.status === 'curriculum-scaffold').map((c) => c.order)).toEqual([4]);
   });

@@ -6,19 +6,35 @@ import { GOOGLE_AI_ESSENTIALS_MANIFEST as M } from '../googleAiEssentialsManifes
 
 describe('Google AI Essentials manifest', () => {
   it('orders five DRAFT courses over the agreed slide spans', () => {
-    expect(M.courses.map((c) => [c.order, c.slideSpan])).toEqual([[1, [1, 31]], [2, [32, 59]], [3, [60, 66]], [4, [67, 94]], [5, [95, 110]]]);
+    expect(M.courses.map((c) => [c.order, c.slideSpan])).toEqual([[1, [1, 31]], [2, [32, 59]], [3, [60, 64]], [4, [65, 94]], [5, [95, 110]]]);
     expect(M.courses.every((c) => c.publication === 'DRAFT')).toBe(true);
   });
 
   it('never labels outline content as coming from the source deck', () => {
     M.courses.filter((c) => c.order !== 4).forEach((c) => {
       c.lessons.forEach((l) => {
-        expect(l.objectiveProvenance).toBe('provisional');
-        expect(l.slides).toBeNull();
+        expect(l.titleProvenance).toBe('author-verified-mapping');
+        expect(l.objective).toBeNull();
+        expect(l.durationMinutes).toBeNull();
         expect(l.contentStatus).toBe('needs-authoring');
       });
-      expect(c.learnerOutcomes.every((o) => o.provenance === 'provisional')).toBe(true);
+      expect(c.learnerOutcomes).toEqual([]);
     });
+  });
+
+  it('maps every slide 1–110 to exactly one course, with outline lessons covering their span', () => {
+    const owner = new Map<number, number>();
+    M.courses.forEach((c) => {
+      for (let s = c.slideSpan[0]; s <= c.slideSpan[1]; s++) {
+        expect(owner.has(s)).toBe(false);
+        owner.set(s, c.order);
+      }
+      if (c.order !== 4) {
+        const covered = c.lessons.flatMap((l) => l.slides ?? []);
+        expect(covered).toEqual(Array.from({ length: c.slideSpan[1] - c.slideSpan[0] + 1 }, (_, i) => c.slideSpan[0] + i));
+      }
+    });
+    expect(owner.size).toBe(110);
   });
 
   it('gives Course 4 seven imported lessons and two optional labs that do not count', () => {
