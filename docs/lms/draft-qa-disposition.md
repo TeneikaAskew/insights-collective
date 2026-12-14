@@ -1,3 +1,55 @@
+# Round 5 — owner clarification (Dec 14, 2026)
+
+The owner intentionally published the six course rows. They stay published. Nikki Askew is assigned as instructor on all six.
+
+## Instructor assignment
+- Resolved "Nikki Askew" to exactly one profile, `47cf8181-…` (existing roles admin + student; already primary owner of 8 courses). `2ee16190-…` is a different person (Teneika Askew). No roles were added.
+- Assigned through the same admin path the Instructors tab uses (`course_instructors` insert, role `instructor`) while signed in as the QA admin: HTTP 201, 6 rows.
+
+| Course | id suffix | Published/status | Instructor before → after | Sections (published) | Lessons (published) | Enrollments | Progress rows |
+|---|---|---|---|---|---|---|---|
+| Understanding AI & Machine Learning | c1 | true/published | none → Nikki Askew | 1 (0) | 6 (0) | 0 | 0 |
+| Prompt Engineering with Gemini & AI Studio | c2 | true/published | none → Nikki Askew | 1 (0) | 7 (0) | 0 | 0 |
+| Responsible AI: Bias, Trust & Human Judgment | c3 | true/published | none → Nikki Askew | 1 (0) | 4 (0) | 0 | 0 |
+| Build Your First AI Product | c4 | true/published | none → Nikki Askew | 1 (0) | 7 (0) | 0 | 0 |
+| AI, Automation & Intelligent Workflows | c5 | true/published | none → Nikki Askew | 1 (0) | 7 (0) | 0 | 0 |
+| HBCU Horizons: Build a College Discovery App | b2 | true/published | none → Nikki Askew | 1 (0) | 6 (0) | 0 | 0 |
+
+## What "shell" means (proven by readback)
+A published course row whose single section and all lessons exist intact but are unpublished. All 37 lessons are present, attached to the right section, and in the authored order. Nothing in the template or content is missing.
+
+## Template lineage
+`/tmp/lineage/cmp.mjs` rebuilds every course from the authored templates (`AUTHORED_COURSE_TEMPLATES`, `COURSE4_TEMPLATE`, `HBCU_LAB_TEMPLATE`). It deep-compares, for each of the 37 stored lessons: the course title, section id and title, lesson id, position and title, and the full `settings.guidedLesson` (prompts, checkpoints, fields, sources, selected image URLs and bonus labs). It ran under the QA admin's normal session.
+- Before: 36/37 matched. Course 4 stage 7 still stored `bonusLabs[1].status = pending-import`; the template now says `available`. Learners were not affected, because the card checks live availability.
+- Template correction: the four lessons without an image claimed "diagrams or video frames that were not exported". `verified_slide_inventory.csv` shows **0 picture shapes** on slides 21, 22, 37, 64, 95, 96 and 97. These are text-only discussion slides. They now read "No picture on the original slides" (status `text-only-source`), and a test ties that label to the inventory.
+- Five rows were corrected in place by exact id (`…c103`, `…c202`, `…c304`, `…c501`, `…c407`). Only `settings` changed, guarded by an `updated_at` match; every row stayed `published=false`. After: 37/37 match.
+- All 37 lessons, and the Game Lab, render through the same `settings.guidedLesson` → `GuidedLesson` renderer.
+- Stored `published=true` differs from the template's `published=false`. This is intentional by the owner and is preserved.
+
+## Archive inventory (/mnt/user-uploads/project)
+- `Google_AI_Essentials_Courses_1_2_3_5_Authored_Content.zip` (43 entries; 37 `assets/*.jpg`): no member for slides 21, 22, 37, 64 or 95–97.
+- `Google_AI_Essentials_Authoritative_Course_Mapping.zip` (4 entries, including `verified_slide_inventory.csv`): 0 pictures on those slides. Slides 93–94 have 0 text shapes, 0 picture shapes and presenter notes present.
+- `Insights_Collective_Course4_Interactive_Pilot_Revised.zip` (29 entries; assets for slides 68–91 only): nothing for 93–94.
+- `HBCU_Horizons_Full_Lessons_and_Prompt_Cards_1.zip` (7 entries): not slide-based.
+- **Not available here:** the earlier `…Course4_Interactive_Pilot.zip` and `Google AI Essentials v3 compressed.pptx`. The inventory records only text and picture shape counts. Whether slides 93–94 carry a background, video or grouped graphic needs the .pptx, so they stay an author decision.
+
+## Historical private material (no links printed)
+- Commit `3755d936` added `src/data/courseTemplates/imported/authoritative/remaining_courses_content.json`. That file then held 3 personal Gemini/Cloud console link matches; the current file has 0. The two remaining email-style strings are placeholder domains inside teaching examples.
+- `instructor_review.md` and `remaining_courses_content.json` are author-side files in the repository. No app code imports them; the app imports only `remaining_courses_student.json` (presenter notes removed). They are absent from the build.
+- Original slide 47 image: pointer `course2_lesson12_slide47_2.jpg.asset.json` is still in the repo and its CDN object still exists. It is referenced by no code, by no stored lesson (0 of 37 rows), and by nothing in the build. Learners only see the redacted image, and only if it is selected; slide 47 is currently an alternative, not shown.
+- Built-output scan: no private link patterns from our code (the only `@gmail.com` hits are inside third-party library source maps).
+- Owner decisions:
+  - Deleting the original CDN object (`lovable-assets delete`) is irreversible.
+  - Squashing the history at release is not done without approval.
+  - Remove or rename the author-side files.
+
+## Child publication workflow (needs owner approval; not done)
+1. Close the gates: author decisions in `round4-author-decisions.md`, independent learner QA on the private fixture, and slides 93–94.
+2. Owner names which courses to open.
+3. Per course: publish its section, then its lessons by exact id (one transaction per course). Read back the catalog filter and learner playback, as the QA learner, at 1280 and 390 px.
+4. Optional: apply `docs/lms/proposals/course-readiness-enforcement.sql` from the main project first.
+
+
 # Draft QA disposition — Google AI Essentials integration
 
 ## Round 4 corrective execution (Dec 14 2026, from independent Round 3 QA of 579c36fe)

@@ -33,4 +33,12 @@ describe('Imported Course 1 lesson', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Confirm and save checkpoint' }));
     await waitFor(() => expect(onMarkDone).toHaveBeenCalledWith('c1-0', 'checkpoint'));
   });
+
+  it('shows a text-only source lesson without a pending-image placeholder', () => {
+    const config = AUTHORED_COURSE_TEMPLATES[1].lessons[2];
+    render(<GuidedLesson itemId="c1-2" config={config} isCompleted={false} userId="learner-1" onMarkDone={vi.fn()} />);
+    expect(screen.getByText('No picture on the original slides')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /Slides 21, 22 .* are text discussion prompts with no picture/ })).toBeInTheDocument();
+    expect(screen.queryByText(/pending import/i)).toBeNull();
+  });
 });

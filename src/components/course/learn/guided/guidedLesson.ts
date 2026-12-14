@@ -73,7 +73,8 @@ export interface GuidedIllustration {
   sourceLabel?: string;
   capturedAt?: string;
   /** 'pending-import' renders a labeled empty screenshot slot instead of a picture. */
-  assetStatus?: 'pending-import';
+  /** pending-import: an authentic image is still to come; text-only-source: the source slides contain no picture. */
+  assetStatus?: 'pending-import' | 'text-only-source';
 }
 
 export interface GuidedStage {

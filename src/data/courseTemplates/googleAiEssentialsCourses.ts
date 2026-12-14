@@ -72,11 +72,12 @@ function toStage(lesson: PackageLesson, courseNumber: number): GuidedStage {
           sourceLabel: `${SOURCE_DECK}, slide ${image!.slide}`,
         }
       : {
-          title: 'No extracted image for this lesson',
-          alt: `No image was extracted from slides ${lesson.source_slides.join(', ')} for "${lesson.title}".`,
-          annotation: `Source asset needed: these slides hold diagrams or video frames that were not exported as images.${reviewNote(lesson)}`,
+          title: 'Text-only source slides',
+          alt: `Slides ${lesson.source_slides.join(', ')} of ${SOURCE_DECK}, used in "${lesson.title}", are text discussion prompts with no picture.`,
+          annotation: `The original slides for this lesson contain text only and no embedded picture, so there is no image to show.${reviewNote(lesson)}`,
           steps: [],
-          assetStatus: 'pending-import',
+          sourceLabel: `${SOURCE_DECK}, slides ${lesson.source_slides.join(', ')}`,
+          assetStatus: 'text-only-source',
         },
   };
 }

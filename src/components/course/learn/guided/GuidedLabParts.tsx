@@ -94,6 +94,7 @@ export function PendingImportNotice() {
 export function MediaReference({ stage }: { stage: GuidedStage }) {
   const { illustration } = stage;
   const pending = illustration.assetStatus === 'pending-import' && !illustration.imageUrl;
+  const textOnly = illustration.assetStatus === 'text-only-source' && !illustration.imageUrl;
   const source = [illustration.sourceLabel, illustration.capturedAt].filter(Boolean).join(' · ');
   return (
     <figure className="overflow-hidden rounded-2xl border border-border bg-card" data-testid="guided-media">
@@ -102,6 +103,11 @@ export function MediaReference({ stage }: { stage: GuidedStage }) {
           <ImageOff className="h-6 w-6 text-muted-foreground" aria-hidden />
           <p className="text-sm font-medium">Screenshot slot — authentic image pending import</p>
           <p className="max-w-md text-xs text-muted-foreground">{illustration.alt}</p>
+        </div>
+      ) : textOnly ? (
+        <div className="border-b border-border bg-muted p-6 text-sm text-muted-foreground" role="img" aria-label={illustration.alt}>
+          <p className="font-medium text-foreground">No picture on the original slides</p>
+          <p className="mt-1 text-xs">{illustration.sourceLabel}</p>
         </div>
       ) : illustration.imageUrl ? (
         <Dialog>
@@ -142,7 +148,7 @@ export function MediaReference({ stage }: { stage: GuidedStage }) {
         <p className="text-xs font-bold uppercase tracking-wider text-primary">{illustration.title}</p>
         <p className="mt-2 text-sm text-muted-foreground">{illustration.annotation}</p>
         {illustration.imageUrl && source && <p className="mt-2 text-xs text-muted-foreground">Source: {source}</p>}
-        {!illustration.imageUrl && !pending && <p className="mt-2 text-xs text-muted-foreground">Illustration, not a current product screenshot.</p>}
+        {!illustration.imageUrl && !pending && !textOnly && <p className="mt-2 text-xs text-muted-foreground">Illustration, not a current product screenshot.</p>}
       </figcaption>
     </figure>
   );

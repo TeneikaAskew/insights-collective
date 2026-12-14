@@ -1,6 +1,8 @@
 // ABOUTME: Guards the import of the author's Courses 1, 2, 3 and 5 package into guided-lesson templates.
 // ABOUTME: Checks traceability, images and alt text, validation, draft state and that the seed never publishes.
 
+import fs from 'fs';
+import path from 'path';
 import { describe, expect, it } from 'vitest';
 import { getGuidedLesson } from '@/components/course/learn/guided/guidedLesson';
 import content from '../imported/authoritative/remaining_courses_student.json';
@@ -39,7 +41,15 @@ describe('Google AI Essentials Courses 1, 2, 3 and 5', () => {
       expect(s.illustration.alt).toMatch(/slide \d+/);
       expect(s.illustration.sourceLabel).toMatch(/slide \d+/);
     });
-    stages.filter((s) => !s.illustration.imageUrl).forEach((s) => expect(s.illustration.assetStatus).toBe('pending-import'));
+    stages.filter((s) => !s.illustration.imageUrl).forEach((s) => expect(s.illustration.assetStatus).toBe('text-only-source'));
+  });
+
+  it('labels a lesson text-only only when the verified inventory shows no picture on any of its slides', () => {
+    const rows = fs.readFileSync(path.resolve(__dirname, '../imported/authoritative/verified_slide_inventory.csv'), 'utf8').trim().split('\n').slice(1);
+    const pictures = new Map(rows.map((r) => { const c = r.split(','); return [Number(c[0]), Number(c[4])]; }));
+    const textOnly = templates.flatMap((t) => t.lessons.map((l) => l.stage)).filter((s) => s.illustration.assetStatus === 'text-only-source');
+    expect(textOnly.map((s) => s.sources?.[0].slides)).toEqual([[21, 22], [37], [64], [95, 96, 97]]);
+    textOnly.forEach((s) => s.sources![0].slides.forEach((slide) => expect(pictures.get(slide)).toBe(0)));
   });
 
   it('only ever seeds these courses as unpublished drafts, with ids distinct from Course 4', () => {
