@@ -10,4 +10,9 @@
 - Resolve HBCU bonus availability from readable hosted course/module/content rows; allow unpublished records only in the authorized editing outline, never student preview.
 - Require a readable published lesson in a published section on every app-side course publication path; empty delivery must not offer enrollment, playback, or completion because a published shell is not readiness.
 - Ignore obsolete discussion reads after lesson/account changes; expose current failures with retry so navigation cannot report stale errors or false empty discussions.
-- Clear permission state when account/course identity changes and ignore late role results; obsolete authorizations must not enable a different course editor.
+- Clear permission state when account/course identity changes and ignore late role results; obsolete authorizations must not enable a different course editor.- Public course lists (catalog, landing page, site search) go through `filterCatalogReadyCourses`: a stored Published flag needs a readable published section, and a failed readiness read hides courses; enrollment counts only published sections.
+
+# Test harness
+- CI tests that pin working-tree blob ids compute them in-process (sha1 of `blob <len>\0<bytes>`) instead of `git hash-object`, so they run where git subcommands are restricted.
+- Tests that run bash with a controlled PATH spawn it with stdin closed (`stdio: ['ignore', ...]`): bash built with SSH_SOURCE_BASHRC sources the system bashrc for socket stdin and rewrites PATH.
+- Tests that read named historical commits stay as they are; a missing object is an environment gap to report, never to fake.
