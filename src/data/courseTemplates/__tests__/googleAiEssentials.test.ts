@@ -37,7 +37,7 @@ describe('Google AI Essentials pathway', () => {
     const withLabs = COURSE4_LESSONS.filter((l) => l.bonusLabs);
     expect(withLabs).toHaveLength(1);
     expect(withLabs[0]).toBe(COURSE4_LESSONS[6]);
-    expect(withLabs[0].bonusLabs!.map((b) => [b.durationMinutes, b.status])).toEqual([[45, 'available'], [80, 'pending-import']]);
+    expect(withLabs[0].bonusLabs!.map((b) => [b.durationMinutes, b.status])).toEqual([[45, 'available'], [80, 'available']]);
     expect(withLabs[0].bonusLabs![0].href).toBe(`/courses/${AI_GAME_LAB_COURSE_ID}`);
     expect(COURSE4_TEMPLATE.itemIds).toHaveLength(7);
     expect(COURSE4_TEMPLATE.itemIds).not.toContain(AI_GAME_LAB_COURSE_ID);

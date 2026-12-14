@@ -866,6 +866,7 @@ const CourseBuilder = () => {
           onDeleteLesson={deleteLesson}
           onTogglePublishLesson={togglePublishLesson}
           onAddContent={handleAddContentTile}
+          onGuidedSaved={(row) => setModules(prev => prev.map(module => ({ ...module, items: module.items.map(item => item.id === row.id ? { ...item, settings: row.settings, updated_at: row.updated_at } : item) }))) }
         />
       )}
 

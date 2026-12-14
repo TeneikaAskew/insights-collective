@@ -3,8 +3,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CheckCircle2, ExternalLink, Gamepad2, Sparkles, Clock } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { CheckCircle2, ExternalLink, Gamepad2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -20,6 +19,7 @@ import {
   resolveGuidedPrompt,
   type GuidedLessonConfig,
 } from './guidedLesson';
+import { BonusLabCard } from './BonusLabCard';
 
 interface GuidedLessonProps {
   itemId: string;
@@ -27,6 +27,7 @@ interface GuidedLessonProps {
   isCompleted: boolean;
   userId?: string | null;
   onMarkDone: (itemId: string, source?: CompletionSource) => unknown;
+  allowDraftBonus?: boolean;
 }
 
 interface StoredDraft {
@@ -47,7 +48,7 @@ function readDraft(storageKey: string): StoredDraft {
   }
 }
 
-export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }: GuidedLessonProps) {
+export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone, allowDraftBonus = false }: GuidedLessonProps) {
   const location = useLocation();
   const { stage } = config;
   const storageKey = `guided-lesson:${userId || 'guest'}:${config.workshopId}`;
@@ -342,21 +343,7 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone }
           </p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {config.bonusLabs.map((lab) => (
-              <li key={lab.id} className="flex flex-col rounded-xl border border-border bg-card p-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline">Optional</Badge>
-                  <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" aria-hidden />{lab.durationMinutes} min</Badge>
-                </div>
-                <p className="mt-3 font-semibold">{lab.title}</p>
-                <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">{lab.description}</p>
-                {lab.status === 'available' ? (
-                  <Button asChild variant="outline" size="sm" className="mt-3 self-start">
-                    <Link to={lab.href}>Open bonus lab</Link>
-                  </Button>
-                ) : (
-                  <p className="mt-3 text-xs font-medium text-muted-foreground">Coming soon — content pending import</p>
-                )}
-              </li>
+              <BonusLabCard key={lab.id} lab={lab} allowDraft={allowDraftBonus} />
             ))}
           </ul>
         </section>

@@ -2,31 +2,40 @@
 // ABOUTME: Uses an in-memory stand-in for content_items; it shows the editor's logic, not real database persistence.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@/test/utils/test-utils';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AI_GAME_LAB_LESSONS } from '@/data/courseTemplates/aiGameLab';
 
 const db = new Map<string, any>();
 let denyUpdates = false;
-const table = {
-  select: () => ({ eq: (_c: string, id: string) => ({ maybeSingle: async () => ({ data: db.has(id) ? { settings: structuredClone(db.get(id)) } : null, error: null }) }) }),
-  update: (patch: any) => ({
-    eq: (_c: string, id: string) => ({
-      select: async () => {
-        if (denyUpdates || !db.has(id)) return { data: [], error: null };
-        db.set(id, structuredClone(patch.settings));
-        return { data: [{ id }], error: null };
-      },
-    }),
-  }),
+const versions = new Map<string, string>();
+const table = () => {
+  let patch: any;
+  const filters: Record<string, any> = {};
+  const q: any = {
+    select: () => q,
+    eq: (column: string, value: any) => { filters[column] = value; return q; },
+    is: (column: string, value: any) => { filters[column] = value; return q; },
+    update: (value: any) => { patch = value; return q; },
+    maybeSingle: async () => {
+      const id = filters.id;
+      if (!patch) return { data: db.has(id) ? { id, settings: structuredClone(db.get(id)), updated_at: versions.get(id) } : null, error: null };
+      if (denyUpdates || !db.has(id) || versions.get(id) !== filters.updated_at || JSON.stringify(db.get(id)) !== filters.settings) return { data: null, error: null };
+      db.set(id, structuredClone(patch.settings));
+      versions.set(id, versions.get(id) + '-saved');
+      return { data: { id, settings: structuredClone(db.get(id)), updated_at: versions.get(id) }, error: null };
+    },
+  };
+  return q;
 };
-vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: vi.fn(() => table) } }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'instructor' } }) }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: vi.fn(() => table()) } }));
 
 import { GuidedLabEditor } from '../GuidedLabEditor';
 
 let n = 0;
 const ids = () => { n += 1; return [`a-${n}`, `b-${n}`]; };
-const seed = (id: string, i: number) => { db.set(id, { guidedLesson: structuredClone(AI_GAME_LAB_LESSONS[i]) }); return { id, title: 't', type: 'page', settings: structuredClone(db.get(id)) } as any; };
+const seed = (id: string, i: number) => { versions.set(id, 'base'); db.set(id, { guidedLesson: structuredClone(AI_GAME_LAB_LESSONS[i]) }); return { id, updated_at: versions.get(id), title: 't', type: 'page', settings: structuredClone(db.get(id)) } as any; };
 const edit = async (label: string, value: string) => { const f = screen.getByLabelText(label); await userEvent.clear(f); await userEvent.type(f, value); };
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Save lab stage' }));
 

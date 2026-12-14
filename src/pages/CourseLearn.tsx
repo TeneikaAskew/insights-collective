@@ -802,6 +802,7 @@ const CourseLearn = () => {
               hideFooter
               discussionsEnabled={course.settings?.discussions?.enabled !== false}
               watchUserId={user?.id ?? null}
+              allowDraftBonus={effectiveEdit}
             />
 
             <div className="mt-10 flex justify-center">

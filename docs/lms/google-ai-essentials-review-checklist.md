@@ -1,6 +1,6 @@
 # Google AI Essentials — pre-seed review checklist (DRAFT)
 
-Nothing here is seeded or published. Tick each item before any database seed.
+The six hosted course shells exist and read Published as of the Dec 14 retest; their modules/lessons remain unpublished. This checklist is an educational/privacy release gate, not permission to change those flags or repeat the seed.
 
 ## Lessons with no extracted image (source asset needed)
 
@@ -13,7 +13,7 @@ Nothing here is seeded or published. Tick each item before any database seed.
 
 These show a labeled "Source asset needed" slot. No full-slide render or diagram file was supplied; none was generated.
 
-## Accuracy flags for instructor review (shown on each lesson figure)
+## Accuracy flags for instructor review (not shown to learners)
 
 | Course | Lesson id | Lesson | Slides | Flag |
 |---|---|---|---|---|
@@ -32,14 +32,14 @@ Also review: every lesson in Courses 1, 2, 3, 5 carries the note that Google scr
 
 - Personal Gemini chat links (gemini.google.com/app/…) and one Google Cloud console link with session parameters were replaced in the instructor copies with: "personal chat/console link removed for privacy; ask the instructor for the original". Affected: gae-c1-l01, gae-c2-l01, gae-c2-l04, gae-c2-l07.
 - Learners get `remaining_courses_student.json`, which has no presenter-note excerpts. Tests block chat links, console session links and API-key patterns in shipped content.
-- Example addresses alerts@productx.io, reports@yourplatform.com, support@clientcorp.com (gae-c2-l06 notes) are sample data, instructor-only. Confirm.
+- Example addresses in gae-c2-l06 notes and screenshot pixels on slide 47 require author confirmation that they are fictional and authorized. Do not assert they are fictional; the image is student-visible.
 - gae-c3-l01 notes cite a public TikTok creator video. Confirm citation is wanted.
-- The original links remain in git history of this draft (commit 3755d936). Rewrite history before merge if they must not reach the repository.
+- The original links remain in git history of this draft (commit 3755d936). Recommended release approach: squash the reviewed clean tree into main so private-link historical commits do not enter main; do not merge or rewrite history without explicit approval. Review author-only files separately before release.
 - Slide 2 text names the instructor and her credentials; this is source deck content.
 
 ## Seed gate
 
 - `bun scripts/emit-guided-course-seed.ts <course4|hbcu|authored>`: 9 / 8 / 32 upserts, all `published=false`, `status='draft'`.
 - The outline seed target was removed so a rerun can never replace authored Course 1, 2, 3, 5 text.
-- Dry-run 2026-12-14: no live course, module, lesson or ledger row with `a1e55000-…` ids or these titles.
+- Historical pre-seed dry run found no collisions; the hosted records now exist. Do not repeat the seed as part of the retest fixes.
 - Seed SQL targets the live backend even from this draft. Needs explicit approval.

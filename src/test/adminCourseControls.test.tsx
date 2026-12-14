@@ -31,13 +31,13 @@ describe('Admin course controls', () => {
     const coursePage = () => <MemoryRouter><TooltipProvider><AdminCourses /></TooltipProvider></MemoryRouter>;
     const view = render(coursePage());
     fireEvent.click(screen.getByText('Review course'));
-    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish' })).toBeVisible();
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish Review course' })).toBeVisible();
     fixture.courses = [{ ...fixture.courses[0], published: true }];
     view.rerender(coursePage());
-    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Unpublish' })).toBeVisible();
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Unpublish Review course' })).toBeVisible();
     fixture.courses = [{ ...fixture.courses[0], published: false }];
     view.rerender(coursePage());
-    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish' })).toBeVisible();
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish Review course' })).toBeVisible();
   });
 
   it('minimizes and restores the sidebar while retaining named navigation links', () => {
@@ -62,12 +62,12 @@ describe('Admin course controls', () => {
   it('shows a closed eye in the course row when the course is published and an open eye when it is a draft', () => {
     fixture.courses = [{ id: 'course-1', title: 'Review course', description: '', published: true }];
     const publishedView = render(<MemoryRouter><TooltipProvider><AdminCourses /></TooltipProvider></MemoryRouter>);
-    expect(hasClosedEye(screen.getByRole('button', { name: 'Unpublish' }))).toBe(true);
+    expect(hasClosedEye(screen.getByRole('button', { name: 'Unpublish Review course' }))).toBe(true);
     publishedView.unmount();
 
     fixture.courses = [{ id: 'course-1', title: 'Review course', description: '', published: false }];
     render(<MemoryRouter><TooltipProvider><AdminCourses /></TooltipProvider></MemoryRouter>);
-    expect(hasClosedEye(screen.getByRole('button', { name: 'Publish' }))).toBe(false);
+    expect(hasClosedEye(screen.getByRole('button', { name: 'Publish Review course' }))).toBe(false);
   });
 
   it('shows a closed eye on the drawer action for a published course and an open eye after it is unpublished', () => {
@@ -75,10 +75,10 @@ describe('Admin course controls', () => {
     fixture.courses = [{ id: 'course-1', title: 'Review course', description: '', published: true }];
     const view = render(coursePage());
     fireEvent.click(screen.getByText('Review course'));
-    expect(hasClosedEye(within(screen.getByRole('dialog')).getByRole('button', { name: 'Unpublish' }))).toBe(true);
+    expect(hasClosedEye(within(screen.getByRole('dialog')).getByRole('button', { name: 'Unpublish Review course' }))).toBe(true);
 
     fixture.courses = [{ ...fixture.courses[0], published: false }];
     view.rerender(coursePage());
-    expect(hasClosedEye(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish' }))).toBe(false);
+    expect(hasClosedEye(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish Review course' }))).toBe(false);
   });
 });

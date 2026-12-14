@@ -176,8 +176,8 @@ export const COURSE4_BONUS_LABS: GuidedBonusLab[] = [
   },
   {
     id: 'hbcu-horizons', title: 'HBCU Horizons: Build a College Discovery App', durationMinutes: hbcuContent.minutes,
-    // Unpublished until an admin approves it; the link stays inactive until then.
-    status: 'pending-import',
+    // The renderer verifies hosted publication and readable lessons, including legacy seeded metadata.
+    status: 'available',
     href: `/courses/${HBCU_COURSE_ID}`,
     description: 'Design and prototype a strengths-first HBCU discovery app with mentor Coach Nia in Gemini, Stitch, and AI Studio.',
   },

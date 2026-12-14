@@ -3,7 +3,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { FlaskConical } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { saveGuidedSettings, type GuidedSettingsRow } from '@/services/guidedLabSave';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -89,63 +90,74 @@ const FIELDS: { key: keyof GuidedStageDraft; label: string; multiline?: boolean;
   { key: 'annotation', label: 'Walkthrough annotation', multiline: true },
 ];
 
-/**
- * Settings saved in this session, by item id. The builder's lesson list is loaded once and not refreshed
- * after a save here, so without this the editor would reopen with, and later save over, the stale copy.
- */
-const savedSettings = new Map<string, Record<string, any>>();
-export const latestSettings = (item: ContentItem): Record<string, any> =>
-  savedSettings.get(item.id) ?? (item as any).settings ?? {};
-
-export function GuidedLabEditor({ item }: { item: ContentItem }) {
-  const config = getGuidedLesson({ settings: latestSettings(item) } as ContentItem);
-  const [settings, setSettings] = useState<Record<string, any>>(latestSettings(item));
+export function GuidedLabEditor({ item, onSaved }: { item: ContentItem; onSaved?: (row: GuidedSettingsRow) => void }) {
+  const { user } = useAuth();
+  // Kept only in this mounted editor and account, never a module-global cache shared across sessions.
+  const cache = useRef({ userId: user?.id, rows: new Map<string, GuidedSettingsRow>() });
+  if (cache.current.userId !== user?.id) cache.current = { userId: user?.id, rows: new Map() };
+  const cached = cache.current.rows.get(item.id);
+  const initial = cached ?? item;
+  const config = getGuidedLesson({ settings: initial.settings } as ContentItem);
+  const [settings, setSettings] = useState<Record<string, any>>(initial.settings ?? {});
+  const [version, setVersion] = useState<string | null | undefined>(initial.updated_at);
   const [draft, setDraft] = useState<GuidedStageDraft | null>(config ? stageToDraft(config.stage) : null);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
-  const activeItemId = useRef(item.id);
-  activeItemId.current = item.id;
+  const identity = `${user?.id ?? ''}:${item.id}`;
+  const active = useRef({ identity, generation: 0 });
+  if (active.current.identity !== identity) active.current = { identity, generation: active.current.generation + 1 };
+  const mounted = useRef(true);
+  const inFlight = useRef(new Set<string>());
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   useEffect(() => {
-    const current = latestSettings(item);
+    const cached = cache.current.rows.get(item.id);
+    const itemIsNewer = cached && item.updated_at && cached.updated_at && Date.parse(item.updated_at) > Date.parse(cached.updated_at);
+    const row = itemIsNewer ? item : cached ?? item;
+    const current = row.settings ?? {};
     const c = getGuidedLesson({ settings: current } as ContentItem);
     setSettings(current);
+    setVersion(row.updated_at);
     setDraft(c ? stageToDraft(c.stage) : null);
     setStatus(null);
-  }, [item.id]);
+    setSaving(false);
+  }, [identity]);
+
+  useEffect(() => {
+    // A confirmed normal title/body save advances the row timestamp without changing guided settings.
+    // Adopt that version without clearing the instructor's stage draft. Changed settings remain a conflict.
+    if (item.updated_at !== undefined && JSON.stringify(item.settings ?? {}) === JSON.stringify(settings)) {
+      setVersion(item.updated_at);
+      cache.current.rows.set(item.id, { id: item.id, settings, updated_at: item.updated_at });
+    }
+  }, [item.updated_at, item.settings]);
 
   if (!config || !draft) return null;
 
   const save = async () => {
+    const saveKey = `${user?.id ?? ''}:${item.id}`;
+    if (inFlight.current.has(saveKey)) return setStatus({ kind: 'error', text: 'This lesson still has a save in flight. Wait for it to finish before saving again.' });
+    if (!user?.id) return setStatus({ kind: 'error', text: 'Sign in as an authorized instructor before saving.' });
     const result = applyStageDraft(settings, draft);
     if ('error' in result) return setStatus({ kind: 'error', text: result.error });
     const itemId = item.id;
+    const owner = user.id;
+    const generation = active.current.generation;
+    inFlight.current.add(saveKey);
     setSaving(true);
-    // Lost-update guard: the stored settings must still be the version this editor loaded. Another tab or
-    // editor that saved in between makes them differ, and saving would overwrite that work.
-    const current = await supabase.from('content_items').select('settings').eq('id', itemId).maybeSingle();
-    if (current.error || !current.data) {
-      setSaving(false);
-      return setStatus({ kind: 'error', text: 'Could not load this lesson to save it. Check that you can edit this course.' });
+    const saved = await saveGuidedSettings(itemId, settings, version, result.settings);
+    inFlight.current.delete(saveKey);
+    if (!mounted.current || cache.current.userId !== owner) return;
+    if (saved.ok) {
+      cache.current.rows.set(itemId, saved.row);
+      onSaved?.(saved.row);
     }
-    if (JSON.stringify(current.data.settings ?? {}) !== JSON.stringify(settings ?? {})) {
-      setSaving(false);
-      return setStatus({ kind: 'error', text: 'This stage was changed somewhere else since you opened it. Reload the page to get the latest version before saving.' });
-    }
-    const { data, error } = await supabase
-      .from('content_items')
-      .update({ settings: result.settings } as any)
-      .eq('id', itemId)
-      .select('id');
-    // A save that finishes after the instructor switched lessons must not touch the other lesson's editor.
-    if (activeItemId.current !== itemId) return;
+    // A→B→A and account changes are separate editor visits, not merely an equal lesson ID.
+    if (active.current.generation !== generation) return;
     setSaving(false);
-    // Row security can reject an update without an error and change zero rows; treat that as a failed save.
-    if (error || !data || data.length === 0) {
-      return setStatus({ kind: 'error', text: 'Could not save the lab stage. Check that you can edit this course.' });
-    }
-    savedSettings.set(itemId, result.settings);
-    setSettings(result.settings);
+    if (saved.ok === false) return setStatus({ kind: 'error', text: saved.error });
+    setSettings(saved.row.settings);
+    setVersion(saved.row.updated_at);
     setStatus({ kind: 'ok', text: 'Lab stage saved.' });
   };
 

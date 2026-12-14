@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  Search, Edit, Trash2, Plus, FilterX, Download, Users, Award, Eye, EyeOff, BarChart3,
+  Search, Edit, Trash2, Plus, FilterX, Download, Users, Award, Eye, BarChart3,
   FileSpreadsheet, GraduationCap, CheckCircle, ArrowUpDown, ArrowUp, ArrowDown, X,
 } from 'lucide-react';
 import { Hint } from '@/components/ui/hint';
@@ -39,6 +39,7 @@ import { useCourseRosterStats } from '@/hooks/useCourseRosterStats';
 import { getInitials, avatarColor } from '@/utils/adminUiUtils';
 
 import { Course } from '@/types/course';
+import { CoursePublicationControl } from '@/components/admin/CoursePublicationControl';
 import { Spinner } from '@/components/ui/spinner';
 import CourseErrorState from '@/components/course/CourseErrorState';
 
@@ -91,9 +92,9 @@ export default function AdminCourses() {
 
   const handleTogglePublish = async (course: Course) => {
     if (course.published) {
-      await unpublishCourse(course.id);
+      return await unpublishCourse(course.id);
     } else {
-      await publishCourse(course.id);
+      return await publishCourse(course.id);
     }
   };
 
@@ -362,11 +363,10 @@ export default function AdminCourses() {
                                   <Edit className="h-4 w-4" />
                                 </Button>
                               </Hint>
-                              <Hint label={course.published ? 'Hide this course from the catalog' : 'Publish this course (requires an assigned instructor)'}>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={course.published ? 'Unpublish' : 'Publish'} onClick={() => handleTogglePublish(course)}>
-                                  {course.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                </Button>
+                              <Hint label="Open the course without changing its publication status">
+                                <Button variant="outline" size="sm" asChild><Link aria-label={`Preview ${course.title}`} to={`/courses/${course.id}/learn`}>Preview</Link></Button>
                               </Hint>
+                              <CoursePublicationControl course={course} onConfirm={() => handleTogglePublish(course)} />
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                   <Hint label="Delete this course permanently">
@@ -467,7 +467,7 @@ function CourseDetailDrawer({
   enrollmentCount: number;
   avgProgress: number | null;
   onEdit: () => void;
-  onTogglePublish: () => void;
+  onTogglePublish: () => Promise<boolean>;
   onDelete: () => void;
 }) {
   const [sub, setSub] = useState<DrawerSub>('overview');
@@ -529,9 +529,8 @@ function CourseDetailDrawer({
             <Button variant="outline" size="sm" className="rounded-xl bg-card" onClick={onEdit}>
               <Edit className="h-4 w-4 mr-2" /> Edit
             </Button>
-            <Button variant="outline" size="sm" className="rounded-xl bg-card" onClick={onTogglePublish}>
-              {course.published ? <EyeOff className="h-4 w-4 mr-2" /> : <Eye className="h-4 w-4 mr-2" />} {course.published ? 'Unpublish' : 'Publish'}
-            </Button>
+            <Button variant="outline" size="sm" asChild><Link aria-label={`Preview ${course.title}`} to={`/courses/${course.id}/learn`}>Preview</Link></Button>
+            <CoursePublicationControl course={course} onConfirm={onTogglePublish} />
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline" size="sm" className="rounded-xl bg-card text-destructive hover:text-destructive">

@@ -49,9 +49,9 @@ describe('GuidedLesson with product context fields', () => {
   it('shows optional bonus labs only on the final lesson without affecting completion', async () => {
     const onMarkDone = renderLesson(6);
     expect(screen.getByRole('heading', { name: 'Optional bonus labs' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open bonus lab' })).toHaveAttribute('href', '/courses/a17e0000-0000-4000-8000-000000000045');
-    expect(screen.getByText('Coming soon — content pending import')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('link', { name: 'Open bonus lab' }));
+    expect(screen.getByRole('link', { name: 'Open Bonus Lab: Build Your First AI Game' })).toHaveAttribute('href', '/courses/a17e0000-0000-4000-8000-000000000045');
+    expect(await screen.findByText(/Bonus lab is not available|Could not verify bonus lab access/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Open Bonus Lab: Build Your First AI Game' }));
     expect(onMarkDone).not.toHaveBeenCalled();
   });
 

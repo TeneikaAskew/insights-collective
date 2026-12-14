@@ -1,5 +1,48 @@
 # Draft QA disposition — Google AI Essentials integration
 
+## Dec 14 independent retest closure (current draft)
+
+Starting commit: `54a463762b560e511eb8b68a52eb54e587d8b626`. Work remains draft-only. No merge, public deployment, seed rerun, publication toggle, permission change, schema migration, or hosted learner/instructor content write was performed.
+
+| Defect | Disposition | Changed areas | Measured verification | Remaining blocker |
+|---|---|---|---|---|
+| P0-1 HBCU “Coming soon” | Fixed in draft; verified | `BonusLabCard.tsx`, `GuidedLesson.tsx`, `LessonViewer.tsx`, `CourseLearn.tsx`, `googleAiEssentials.ts` | Real seeded Course 4 showcase opens HBCU six-stage lab on desktop and 390px. Legacy pending metadata no longer suppresses a readable lab. Tests cover published-only access, authorized draft preview, missing course/section/lesson and read errors. Game Lab destination unchanged. Seven Course 4 core IDs remain separate from both bonus courses. | Published HBCU shell has no published lessons, so ordinary learner fallback correctly stays unavailable. Authorize module/lesson publication separately, not in this request. |
+| P0-2 Publication confusion | Fixed in draft; verified | `CoursePublicationControl.tsx`, `AdminCourses.tsx` | Preview is a distinct link; Publish/Unpublish have visible labels, course-specific accessible names/tooltips and a confirmation naming the course and catalog consequence. Browser Unpublish → Cancel and Preview tested at both widths with zero attempted hosted writes. Isolated tests execute both confirmation callbacks, cancel and failure; refreshed state closes obsolete confirmation. Actual learner is denied admin page. Catalog canonical published filter regression passes. | Real publication transitions deliberately not exercised. Instructor requirement is still app-side; DB-level enforcement needs the main project. |
+| P0-3 Concurrent guided saves | Fixed in draft; isolated-store verified | `guidedLabSave.ts`, `GuidedLabEditor.tsx`, `LessonEditView.tsx`, `CourseBuilder.tsx` | UPDATE itself matches ID, loaded settings JSON and nullable updated_at. Existing `update_content_items_updated_at` trigger advances the version. Two simultaneous same-version writers: exactly one commits. Tests cover edit A/save/switch/return/edit B/save/remount/readback; stale/no-op/permission/error; delayed A→B and A→B→A; normal body/title version adoption. Stored returned row updates builder settings/version. | Real hosted save/readback and real two-tab timing not executed: user prohibits hosted record edits. No migration is needed for the existing version mechanism. |
+| F1/F2 | Preserved | No new quiz/RLS changes | Course 4 and HBCU admin loads, Game Lab learner mobile load succeed; no role schema-cache or quiz table page exception. Existing general-content/quiz separation remains. | Earlier quiz error root cause remains undetermined. |
+| Authentic visuals | Blocked for source review | `dec14-visual-inventory.md`, review checklist | 37 intended references in Courses 1/2/3/5; 20 selected lesson images and four explicit needed slots. Course 4 seven stages reuse six screenshot files; HBCU six stages reuse three authored screenshots. Image enlargement Enter/Escape and focus restoration tested. | c1-l03 (21–22), c2-l02 (37), c3-l04 (64), c5-l01 (95–97): real source visuals needed. No generated replacement. |
+| Course 4 slides 93/94 | Documented; author review open | visual inventory | Inventory rows 93/94 show visual-only, zero extracted text and zero picture objects. Showcase cites both; no invented content. | Review original slide appearance before claiming full visual coverage. |
+| Accuracy/instructor notes | Current separation verified; review blocked | review checklist | Template regression confirms instructor accuracy flag text is not rendered to learners; source-era learner qualifiers remain. | Author verification of eight accuracy flags, numeric/vendor/ATS/tax claims. |
+| Slide 47 sample addresses | Blocked | review checklist | Existing evidence places sample-looking addresses in student-visible screenshot pixels. No claim of fictional status made. | Author must confirm fictional/authorized use or provide a redacted authentic replacement. |
+| Historical private links | Release gate | review checklist | Current src and compiled JS/HTML/CSS/JSON scans: zero private Gemini chat, Cloud invocation/session links or API-key patterns. | Historical draft commit `3755d936` remains. Recommended: approved squash of reviewed clean tree into main, excluding historical commits; review author-only files. No history rewrite/rotation done. |
+| Reflection/checkpoint persistence | Blocked for live verification | Existing checkpoint tests retained | Isolated tests verify required reflection/confirmation and failure handling. Learner mobile prompt-copy checked without progress saves. | No hosted checkpoint write/readback authorized; no claim of E2E persistence. |
+
+### Actual hosted flags (SELECT only, Dec 14)
+
+All six shells read `published=true`, `status=published`: Course 1, Course 2, Course 3, Course 4, Course 5 and HBCU. This differs from Dottie's earlier Course 1 Draft observation; no toggle was performed here. Each has one module, and respectively 6/7/4/7/7/6 lessons. **Zero lessons are in published modules with published lesson flags across these six courses.** Game Lab remains published with five published lessons.
+
+### Browser verification boundaries
+
+Verification: 147 tests passed in 20 affected files; latest platform typecheck reports build OK. `bun run build` succeeded without publishing. Compiled output scans returned zero private chat/session links and API-key patterns. Independent review identified a removed Eye import and sequential title/body save version synchronization; both were fixed, with a regression for version adoption preserving the stage draft.
+
+Python Playwright, headless Chromium, actual draft code at localhost, hosted reads relayed with original account headers. Existing admin and member accounts were used; all non-read operations were intercepted. Desktop 1280×1800 and mobile 390×844: confirmation/cancel, preview, Course 4 → HBCU, shared stage displays, Enter/Escape image dialog and focus return. 390px member: admin route denied, actual Game Lab Stage 1 of 5, keyboard prompt copy. No page exceptions or attempted hosted writes. Discussion widgets emitted existing navigation-abort fetch console errors; discussion delivery was not verified or modified.
+
+Student preview demonstrably excludes these unpublished core lessons, while admin preview restores the seven-stage outline. Full ordinary-learner HBCU/course navigation is therefore blocked by content publication flags, not disguised as ready.
+
+### Impact / recursion
+
+Impacts admin course actions, guided bonus navigation, guided instructor settings saves and builder row state. Reads existing courses/modules/content_items; atomic update touches only the selected content item's settings and its existing timestamp trigger. No functions call themselves, no new subscriptions, triggers, RPCs, policies or recursive permission checks were introduced. Quiz protections and progression rules remain unchanged.
+
+### Review links (admin account required for unpublished lesson content)
+
+- Admin Courses: https://id-preview-1--6429aca1-fa6f-43b9-a01e-47aa8c8338eb.lovable.app/admin/courses
+- Course 4 showcase: https://id-preview-1--6429aca1-fa6f-43b9-a01e-47aa8c8338eb.lovable.app/courses/a1e55000-0000-4000-8000-0000000000c4/learn/a1e55000-0000-4000-8000-00000000c4a1/a1e55000-0000-4000-8000-00000000c407
+- HBCU course outline: https://id-preview-1--6429aca1-fa6f-43b9-a01e-47aa8c8338eb.lovable.app/courses/a1e55000-0000-4000-8000-0000000000b2/learn
+- Game Lab: https://id-preview-1--6429aca1-fa6f-43b9-a01e-47aa8c8338eb.lovable.app/courses/a17e0000-0000-4000-8000-000000000045/learn
+
+## Historical first independent QA response (superseded where the retest above differs)
+
+
 Response to "Google AI Essentials - Independent Draft QA" (reviewed commit 3b1a3a62). Draft only: no merge, publish,
 seed, RLS or grant change. Database state below was read with SELECT only.
 

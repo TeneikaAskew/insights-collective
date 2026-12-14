@@ -11,6 +11,7 @@ import type { BuilderModule } from './types';
 import { TeachableBreadcrumb } from './TeachableBreadcrumb';
 import { ConfirmDialog } from './ConfirmDialog';
 import { GuidedLabEditor } from '../guided/GuidedLabEditor';
+import type { GuidedSettingsRow } from '@/services/guidedLabSave';
 
 interface LessonEditViewProps {
   courseId?: string;
@@ -25,6 +26,7 @@ interface LessonEditViewProps {
   onDeleteLesson: (id: string) => void;
   onTogglePublishLesson: (id: string, published: boolean) => void;
   onAddContent: (type: ContentItemType, defaultTitle: string, defaultContent?: string) => void;
+  onGuidedSaved?: (row: GuidedSettingsRow) => void;
 }
 
 export function LessonEditView({
@@ -38,6 +40,7 @@ export function LessonEditView({
   onDeleteLesson,
   onTogglePublishLesson,
   onAddContent,
+  onGuidedSaved,
 }: LessonEditViewProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -129,7 +132,7 @@ export function LessonEditView({
                         siblingLessonTitles: siblings,
                       }}
                     />
-                    <GuidedLabEditor item={currentItem} />
+                    <GuidedLabEditor item={currentItem} onSaved={onGuidedSaved} />
                     </>
                   );
                 })()
