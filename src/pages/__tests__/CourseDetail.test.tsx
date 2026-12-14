@@ -265,6 +265,29 @@ describe('CourseDetail', () => {
     expect(screen.getByRole('button', { name: /enroll for free/i })).toBeInTheDocument();
   });
 
+  it('offers no enrollment when only unpublished sections are readable (staff view of an empty published shell)', async () => {
+    vi.mocked(useAuth).mockReturnValue(
+      createMockAuthProvider({ user: authedUser, isAuthenticated: true }) as any
+    );
+    const insert = vi.fn(() => ({ data: null, error: null }));
+    mockTables({
+      ...successTables(),
+      modules: { select: () => ({ data: [{ ...moduleRow, published: false }], error: null }) },
+      enrollments: {
+        select: (_cols?: string, opts?: { head?: boolean }) =>
+          opts?.head ? { count: 0, data: null, error: null } : { data: null, error: null },
+        insert,
+      },
+    });
+
+    render(<CourseDetail />);
+
+    const button = await screen.findByRole('button', { name: 'Curriculum not available yet' });
+    expect(button).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /enroll for free/i })).not.toBeInTheDocument();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
   it('marks the client enrolled only after the insert succeeds', async () => {
     vi.mocked(useAuth).mockReturnValue(
       createMockAuthProvider({ user: authedUser, isAuthenticated: true }) as any

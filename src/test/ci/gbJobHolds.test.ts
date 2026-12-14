@@ -17,6 +17,8 @@ import { bindingProblems } from '../../../scripts/e2e/gb-launch-binding';
 
 const ROOT = path.resolve(__dirname, '../../..');
 const OLD_REF = 'a283f1c3f8758cbf17ecda647f9588cd5b06038c';
+// Same id `git hash-object <path>` prints for an unfiltered file (no .gitattributes here), computed in-process and read-only.
+const gitBlobId = (abs: string) => { const b = fs.readFileSync(abs); return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex'); };
 type Step = { name?: string; id?: string; if?: string; run?: string; uses?: string };
 const steps = (text: string) => YAML.parse(text).jobs['gradebook-journey'].steps as Step[];
 const NEW = steps(fs.readFileSync(path.join(ROOT, '.github/workflows/e2e.yml'), 'utf8'));
@@ -85,7 +87,7 @@ const tree = (dir: string): string[] => (fs.existsSync(dir) ? fs.readdirSync(dir
 
 describe('hold 1: the job psql callers go through the qualified private-psql (actual job run blocks, fake psql)', () => {
   it('pins the frozen SQL and the imported qualified modules', () => {
-    const blob = (f: string) => execFileSync('git', ['hash-object', f], { cwd: ROOT, encoding: 'utf8' }).trim();
+    const blob = (f: string) => gitBlobId(path.join(ROOT, f));
     expect(blob('scripts/gradebook-fixture/journey/private-psql.mjs')).toBe('8077eccfc6f6bc85cd391bc13efff071f3b9f27a');
     expect(blob('scripts/local-db/assert-local-dsn.mjs')).toBe('9632c7b40dc7a7a739f97342592085f975c58913');
     expect(blob('scripts/local-db/local-preseed.sql')).toBe('f0151913221f42f35b16594b8135587980d30137');

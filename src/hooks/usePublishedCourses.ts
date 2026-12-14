@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { createLogger } from '@/utils/logger';
+import { filterCatalogReadyCourses } from '@/utils/catalogReadiness';
 
 const logger = createLogger('usePublishedCourses');
 
@@ -74,7 +75,10 @@ export function usePublishedCourses() {
         return;
       }
 
-      setCourses((data ?? []) as PublishedCourse[]);
+      // A stored Published flag is not readiness: list only courses with a readable published section.
+      const ready = await filterCatalogReadyCourses((data ?? []) as PublishedCourse[]);
+      if (!alive) return;
+      setCourses(ready);
       setLoading(false);
     };
 

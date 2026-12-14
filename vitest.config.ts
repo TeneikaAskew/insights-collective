@@ -1,9 +1,22 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react-swc';
 import path from 'path';
+import fs from 'fs';
+import { searchForWorkspaceRoot } from 'vite';
+
+// node_modules may be a symlink to a directory outside the project (as in the Lovable sandbox). Vite resolves
+// `?url` imports such as the pdf.js worker to their real path, so that one real directory is allowed explicitly.
+const nodeModulesReal = fs.existsSync(path.resolve(__dirname, 'node_modules'))
+  ? fs.realpathSync(path.resolve(__dirname, 'node_modules'))
+  : path.resolve(__dirname, 'node_modules');
 
 export default defineConfig({
   plugins: [react()],
+  server: {
+    fs: {
+      allow: [searchForWorkspaceRoot(__dirname), nodeModulesReal],
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

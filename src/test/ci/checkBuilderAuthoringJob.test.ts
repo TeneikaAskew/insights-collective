@@ -244,8 +244,9 @@ describe('builder-authoring job (proposal; unrun)', () => {
     expect(S[i].if).toBeUndefined();
     for (const later of ['Create owned loopback-binding network', 'D1 stack-ownership record', 'Local actors and reference rows', 'Builder authoring adapter']) expect(idx(later)).toBeGreaterThan(i);
     for (const [rel, want] of PINS) {
-      const r = spawnSync('git', ['hash-object', '--', rel], { cwd: ROOT, encoding: 'utf8' });
-      expect(r.stdout.trim(), rel).toBe(want);
+      // Same id the job's `git hash-object -- "$rel"` prints for these unfiltered files, computed in-process (read-only).
+      const bytes = readFileSync(path.join(ROOT, rel));
+      expect(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'), rel).toBe(want);
     }
     expect(runOf(byName(S, 'Stage evidence'))).toContain('"$E/checks/reused-pins.txt"');
   });

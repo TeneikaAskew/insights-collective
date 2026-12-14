@@ -1,6 +1,7 @@
 // ABOUTME: Controls for the quiz-lifecycle learner auth gate: candidate alignment uses exactly the shared auth-fixtures
 // ABOUTME: rule set, probe/diagnostics print only fixed allowlisted fields, and the gate sits between fixture and browser.
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -43,7 +44,9 @@ describe('candidate alignment', () => {
   // Re-pinned at composition: the seed is exactly the quiz owner's H1 correction plus readiness successor
   // (#153 90c021d, blob 5e573129; published synthetic courses plus one private control). It is no longer the 882 seed.
   it('the fixture seed is exactly the #153 90c021d blob (H1 correction), not the 882 seed', () => {
-    const blob = execFileSync('git', ['hash-object', `${QLC}/fixture.sql`], { cwd: ROOT, encoding: 'utf8' }).trim();
+    // Same id `git hash-object` prints for this unfiltered file, computed in-process (read-only).
+    const bytes = readFileSync(path.join(ROOT, `${QLC}/fixture.sql`));
+    const blob = createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
     expect(blob).toBe('5e573129adc54c43903132b05829a01565b2f8f2');
     const at882 = execFileSync('git', ['show', '882e76d:scripts/local-stack/quiz-lifecycle/fixture.sql'], { cwd: ROOT, encoding: 'utf8' });
     expect(read(`${QLC}/fixture.sql`)).not.toBe(at882);

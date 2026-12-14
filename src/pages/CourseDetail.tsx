@@ -626,8 +626,11 @@ const CourseDetail = () => {
     );
   }
 
+  // Staff can read unpublished sections; only published ones make a course deliverable to learners.
+  const deliverableSectionCount = (modules as any[]).filter((m: any) => m.published === true).length;
+
   const handleEnroll = async () => {
-    if (modules.length === 0) {
+    if (deliverableSectionCount === 0) {
       toast({ title: 'Course not available yet', description: 'No published curriculum is available. Enrollment has not been changed.' });
       return;
     }
@@ -1459,10 +1462,10 @@ const CourseDetail = () => {
                   ) : (
                     <Button
                       onClick={handleEnroll}
-                      disabled={enrolling || modules.length === 0}
+                      disabled={enrolling || deliverableSectionCount === 0}
                       className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-base shadow-none"
                     >
-                      {modules.length === 0 ? 'Curriculum not available yet' : enrolling ? 'Enrolling…' : 'Enroll for free'}
+                      {deliverableSectionCount === 0 ? 'Curriculum not available yet' : enrolling ? 'Enrolling…' : 'Enroll for free'}
                     </Button>
                   )}
                   <Button

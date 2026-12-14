@@ -237,7 +237,9 @@ describe('le_producers maps every pgrep status explicitly (shell stand-in, no re
       seqs === 'none' ? '' : `pgrep() { N=$((N+1)); set -- ${seqs}; [ "$N" -le $# ] && k=$N || k=$#; eval "v=\\\${$k}"; echo RAW-PGREP-OUT; echo RAW-PGREP-ERR >&2; return "$v"; }`,
       "trap 'echo CALLS=$N >&2' EXIT",
     ].join('\n');
-    const r = spawnSync('/bin/bash', ['-e', '-c', `${prelude}\n${body}`], { encoding: 'utf8', env: { PATH: '/nonexistent', EVID: '/nonexistent-evidence' } });
+    // stdin is closed, not node's default socketpair: a bash built with SSH_SOURCE_BASHRC (NixOS) sources the system
+    // bashrc for socket stdin, which rewrites PATH and lets a real pgrep answer the "missing tool" cases.
+    const r = spawnSync('/bin/bash', ['-e', '-c', `${prelude}\n${body}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: '/nonexistent', EVID: '/nonexistent-evidence' } });
     return { status: r.status, out: r.stdout, err: r.stderr, calls: Number(/CALLS=(\d+)/.exec(r.stderr)?.[1] ?? -1) };
   };
   const BODY = String((S.find((s) => s.id === 'le_producers') ?? {}).run ?? '');
