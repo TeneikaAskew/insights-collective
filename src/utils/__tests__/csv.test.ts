@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { toCsv, downloadCsv } from '../csv';
+import { toCsv, downloadCsv, neutralizeFormula } from '../csv';
 
 describe('toCsv', () => {
   it('quotes every cell and joins with commas', () => {
@@ -38,5 +38,29 @@ describe('downloadCsv', () => {
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(clickSpy).toHaveBeenCalledTimes(1);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock');
+  });
+});
+
+
+describe('neutralizeFormula', () => {
+  it('protects every formula marker after each ASCII control and whitespace prefix', () => {
+    const prefixes = ['', ' ', ...Array.from({ length: 32 }, (_, i) => String.fromCharCode(i)),
+      '\u00a0', '\u1680', '\u2003', '\u2028', '\u2029', '\u202f', '\u205f', '\u3000', '\ufeff', ' \t\u0000\u001f\u00a0'];
+    for (const prefix of prefixes) for (const marker of '=+-@') {
+      const input = `${prefix}${marker}SUM(A1)`;
+      expect(neutralizeFormula(input)).toBe(`'${input}`);
+    }
+  });
+
+  it('leaves empty, prefix-only and non-formula cells unchanged', () => {
+    for (const input of ['', ' \t\u0000\u001f\ufeff', '0', 'Name', "'=SUM(A1)",
+      'text=1', '\u007f=1', '\u0085=1', '\u200b=1', '\ud800=1', '😀=1']) {
+      expect(neutralizeFormula(input)).toBe(input);
+    }
+  });
+
+  it('quotes protected headers and cells without losing commas, newlines or embedded quotes', () => {
+    expect(toCsv(['=Header'], [[' \t=SUM("A1",1)\nnext', null, undefined, -2]]))
+      .toBe('"\'=Header"\n"\' \t=SUM(""A1"",1)\nnext","","","\'-2"');
   });
 });
