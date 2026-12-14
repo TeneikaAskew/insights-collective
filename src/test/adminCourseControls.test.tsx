@@ -8,6 +8,11 @@ import AdminLayout from '@/pages/admin/AdminLayout';
 import { TooltipProvider } from '@/components/ui/tooltip';
 
 const fixture = vi.hoisted(() => ({ courses: [] as any[] }));
+
+// lucide's closed eye (EyeOff) is the only eye icon carrying the diagonal slash path.
+const hasClosedEye = (button: HTMLElement) =>
+  Array.from(button.querySelectorAll('svg path')).some(path => path.getAttribute('d') === 'm2 2 20 20');
+
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAdmin: true }) }));
 vi.mock('@/components/layout/AppLayout', () => ({ default: ({ children }: any) => <div>{children}</div> }));
 vi.mock('@/hooks/useCoursesManagement', () => ({ useCoursesManagement: () => ({ courses: fixture.courses, loading: false }) }));
@@ -52,5 +57,28 @@ describe('Admin course controls', () => {
     expect(sidebar).toHaveClass('w-16');
     fireEvent.click(within(sidebar).getByRole('button', { name: 'Expand admin sidebar' }));
     expect(sidebar).toHaveClass('w-56');
+  });
+
+  it('shows a closed eye in the course row when the course is published and an open eye when it is a draft', () => {
+    fixture.courses = [{ id: 'course-1', title: 'Review course', description: '', published: true }];
+    const publishedView = render(<MemoryRouter><TooltipProvider><AdminCourses /></TooltipProvider></MemoryRouter>);
+    expect(hasClosedEye(screen.getByRole('button', { name: 'Unpublish' }))).toBe(true);
+    publishedView.unmount();
+
+    fixture.courses = [{ id: 'course-1', title: 'Review course', description: '', published: false }];
+    render(<MemoryRouter><TooltipProvider><AdminCourses /></TooltipProvider></MemoryRouter>);
+    expect(hasClosedEye(screen.getByRole('button', { name: 'Publish' }))).toBe(false);
+  });
+
+  it('shows a closed eye on the drawer action for a published course and an open eye after it is unpublished', () => {
+    const coursePage = () => <MemoryRouter><TooltipProvider><AdminCourses /></TooltipProvider></MemoryRouter>;
+    fixture.courses = [{ id: 'course-1', title: 'Review course', description: '', published: true }];
+    const view = render(coursePage());
+    fireEvent.click(screen.getByText('Review course'));
+    expect(hasClosedEye(within(screen.getByRole('dialog')).getByRole('button', { name: 'Unpublish' }))).toBe(true);
+
+    fixture.courses = [{ ...fixture.courses[0], published: false }];
+    view.rerender(coursePage());
+    expect(hasClosedEye(within(screen.getByRole('dialog')).getByRole('button', { name: 'Publish' }))).toBe(false);
   });
 });

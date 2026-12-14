@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
-  Search, Edit, Trash2, Plus, FilterX, Download, Users, Award, Eye, BarChart3,
+  Search, Edit, Trash2, Plus, FilterX, Download, Users, Award, Eye, EyeOff, BarChart3,
   FileSpreadsheet, GraduationCap, CheckCircle, ArrowUpDown, ArrowUp, ArrowDown, X,
 } from 'lucide-react';
 import { Hint } from '@/components/ui/hint';
@@ -364,7 +364,7 @@ export default function AdminCourses() {
                               </Hint>
                               <Hint label={course.published ? 'Hide this course from the catalog' : 'Make this course visible in the catalog'}>
                                 <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg" aria-label={course.published ? 'Unpublish' : 'Publish'} onClick={() => handleTogglePublish(course)}>
-                                  <Eye className="h-4 w-4" />
+                                  {course.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                 </Button>
                               </Hint>
                               <AlertDialog>
@@ -527,7 +527,7 @@ function CourseDetailDrawer({
               <Edit className="h-4 w-4 mr-2" /> Edit
             </Button>
             <Button variant="outline" size="sm" className="rounded-xl bg-card" onClick={onTogglePublish}>
-              <Eye className="h-4 w-4 mr-2" /> {course.published ? 'Unpublish' : 'Publish'}
+              {course.published ? <EyeOff className="h-4 w-4 mr-2" /> : <Eye className="h-4 w-4 mr-2" />} {course.published ? 'Unpublish' : 'Publish'}
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
