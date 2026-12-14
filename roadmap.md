@@ -11,6 +11,6 @@
 - Instructor review per docs/lms/google-ai-essentials-review-checklist.md (4 missing source assets, accuracy flags, privacy items)
 - Admin review of slide image rights before publishing Course 4
 - [x] Independent QA (Dottie) F1–F3 code fixes + tests; F4–F6 data/docs fixes — see docs/lms/draft-qa-disposition.md
-- Signed-in non-admin learner check of Game Lab and quiz restriction — waits on a learner test account
+- [x] Learner check of Game Lab and quiz answer-key restriction (e2e-member)
 - Real-persistence check of lab-stage editing — waits on a disposable backend (owner approval)
 - Git-history remediation for commit 3755d936 private links — waits on owner choice (squash-merge vs rewrite)
