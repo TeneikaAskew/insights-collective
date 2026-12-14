@@ -203,7 +203,7 @@ Never replace a failing assertion with a meaningless one or claim a command/brow
     title: 'Showcase — reflect and share honestly',
     durationMinutes: 5,
     tool: 'Your portfolio',
-    toolUrl: '/portfolio',
+    toolUrl: '/portfolio-explorer',
     icon: 'Award',
     objective: 'Create a concise case study that shows what you made, what you verified, and what you would improve next.',
     instructions: [

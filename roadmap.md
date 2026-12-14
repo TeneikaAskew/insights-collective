@@ -6,4 +6,4 @@
 - [x] Seed and publish the course through the managed database mechanism without changing RLS.
 - [x] Add documentation and focused unit/component/E2E coverage.
 - [x] Verify focused tests, existing course regressions, typecheck/build, live data, and catalog UI.
-- [ ] Report the exact course links, changed files, impact surface, and remaining limitations.
+- [x] Report the exact course links, changed files, impact surface, and remaining limitations.

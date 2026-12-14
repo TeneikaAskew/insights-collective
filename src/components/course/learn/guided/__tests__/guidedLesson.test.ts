@@ -14,6 +14,7 @@ describe('guided lesson data', () => {
     expect(AI_GAME_LAB_TEMPLATE.lessons.map((lesson) => lesson.stage.tool)).toEqual([
       'Gemini', 'Google Stitch', 'Google AI Studio', 'Google Antigravity', 'Your portfolio',
     ]);
+    expect(AI_GAME_LAB_TEMPLATE.lessons[4].stage.toolUrl).toBe('/portfolio-explorer');
   });
 
   it('recognizes only valid guided settings and leaves ordinary pages unchanged', () => {
