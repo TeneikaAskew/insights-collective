@@ -12,6 +12,8 @@
 - Ignore obsolete discussion reads after lesson/account changes; expose current failures with retry so navigation cannot report stale errors or false empty discussions.
 - Clear permission state when account/course identity changes and ignore late role results; obsolete authorizations must not enable a different course editor.
 - Public course lists (catalog, landing page, site search) go through `filterCatalogReadyCourses`: a stored Published flag needs a readable published section, and a failed readiness read hides courses; enrollment counts only published sections.
+- Keep staff teaching notes behind separate course/lesson-authorized RPCs and storage, never learner settings or device storage; absent schema must disable editing rather than fall back publicly.
+- Keep lesson editor tab panels mounted but hidden to preserve drafts; cited instruction changes require explicit source-to-step review so links cannot silently drift to other claims.
 
 # Test harness
 - CI tests that pin working-tree blob ids compute them in-process (sha1 of `blob <len>\0<bytes>`) instead of `git hash-object`, so they run where git subcommands are restricted.

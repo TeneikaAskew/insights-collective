@@ -228,7 +228,14 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone, 
               <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
                 {index + 1}
               </span>
-              <span>{instruction}</span>
+              <div className="min-w-0">
+                <p>{instruction}</p>
+                {stage.citations?.filter((citation) => citation.instructionIndex === index && /^https:\/\//.test(citation.url)).map((citation) => (
+                  <a key={citation.url} href={citation.url} target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm text-primary underline underline-offset-4 break-words">
+                    {citation.label}
+                  </a>
+                ))}
+              </div>
             </li>
           ))}
         </ol>

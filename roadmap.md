@@ -1,13 +1,13 @@
-# Integration QA — current work
+# Integration narrative and instructor-notes correction
 
-- [x] Round 4: matched baseline vs candidate full-suite attribution; 13 harness failures fixed; 18 remain identical to baseline (git init policy, missing historical commits).
-- [x] Catalog, landing, search and enrollment fail closed for stored-Published courses with no published section.
-- [x] Private QA fixture under QA instructor; real two-tab/sequential/delayed saves; QA learner checkpoint, denial and 390px checks.
-- [x] Proposed DB enforcement + rollback written and tested in a throwaway local database (not applied).
-- [x] Eight teaching claims checked against sources; author decision sheet written.
-- Owner: choose instructors and per-course Draft/release for the six shells (and Game Lab instructor) — blocked on owner.
-- Owner: approve applying `docs/lms/proposals/course-readiness-enforcement.sql` from main — blocked on approval.
-- Independent retest with the kept private fixture, then run `scripts/qa/round4-fixture-cleanup.mjs` — waiting on Dottie.
-- Author: four missing visuals, slides 93–94, sampling-control wording, C5 statistics, slide 47 addresses — waiting on author.
-- Owner: slide 47 original pointer/CDN removal and history squash at release — waiting on owner.
-- Release hold — remains; no merge or app publication.
+- [x] Restore Course 5 claims with scoped attribution and clickable citations; preserve original sources privately.
+- [x] Review all 57 excerpts and lab sources; adapt useful narrative and produce per-lesson coverage.
+- [x] Add reusable private Instructor notes interface, secure additive SQL proposal and rollback/import plan (main-project application required).
+- [x] Synchronize only changed existing lesson settings with guarded readback, preserving all publication and learner records.
+- [x] Focused 61 tests + 41 existing builder persistence tests; desktop/mobile real-role previews and independent code review (findings fixed).
+- [x] Full suite rerun: 3,597 passed, 18 residual security/history failures plus missing-history suite; no introduced failures. Production build/privacy scan passed.
+- [x] Reviewed draft and evidence ready for the final scoped commit.
+- Main-project readiness enforcement and instructor-notes schema application — blocked in this draft.
+- Independent Dottie retest and supported real-Git/CI regression validation — remain release gates.
+- Slide 47 hosted original removal — needs verified dependencies and retained private original; no deletion in this request.
+- Release hold: no child activation or application publication until required gates pass.

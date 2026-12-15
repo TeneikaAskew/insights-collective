@@ -86,6 +86,8 @@ export interface GuidedStage {
   icon: GuidedIconName;
   objective: string;
   instructions: string[];
+  /** Public, verified references adjacent to the instruction they support. */
+  citations?: { instructionIndex: number; label: string; url: string }[];
   promptTemplate: string;
   expectedOutput: string;
   checkpointLabel: string;

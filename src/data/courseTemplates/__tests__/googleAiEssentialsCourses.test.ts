@@ -99,11 +99,41 @@ describe('Google AI Essentials pre-seed quality gate', () => {
     expect(text).toMatch(/If it does not, compare two runs/);
   });
 
-  it('ships no unsourced Course 5 automation percentages but keeps the attributed AWS claim', () => {
+  it('attributes the Course 5 percentages with their correct scope instead of deleting sourced narrative', () => {
     const lesson = content.courses.flatMap((c) => c.lessons).find((l) => l.id === 'gae-c5-l05')!;
-    const learner = JSON.stringify({ e: lesson.student_explanation, s: lesson.slide_text_provenance });
-    ['27%', '80%', '20%', '15%', '40%', '25%'].forEach((n) => expect(learner).not.toContain(n));
-    expect(lesson.student_explanation).toContain('Amazon Web Services');
+    const text = lesson.student_explanation;
+    expect(text).toContain('27 users over two weeks');
+    expect(text).toContain('27% of task suspensions took more than two hours before resumption');
+    expect(text).toContain('not 27% of work time lost');
+    expect(text).toContain('other productive work');
+    expect(text).toContain('Swami Sivasubramanian, then AWS VP of AI & Data');
+    expect(text).toContain('80% low-value');
+    expect(text).toContain('20% more interesting');
+    expect(text).toContain('not a universally validated workforce statistic');
+    expect(text).toContain('average of one hour per day coding');
+    expect(text).toContain('does not mean “seven hours lost”');
+    ['15%', '40%', '25%'].forEach((n) => expect(text).not.toContain(n));
+    const citations = AUTHORED_COURSE_TEMPLATES[5].lessons[4].stage.citations!;
+    expect(citations.map((c) => c.url)).toContain('https://www.erichorvitz.com/CHI_2007_Iqbal_Horvitz.pdf');
+    expect(citations.some((c) => c.url.startsWith('https://aws.amazon.com/') && c.instructionIndex === 3)).toBe(true);
+    expect(citations.filter((c) => c.instructionIndex === 2)).toHaveLength(2);
+  });
+
+  it('preserves useful analogies while correcting probability, reproducibility and factuality claims', () => {
+    const text = AUTHORED_COURSE_TEMPLATES[2].lessons[5].stage.instructions.join(' ');
+    expect(text).toContain('coffee order');
+    expect(text).toContain('cumulative probability mass, not a percentage of the vocabulary');
+    expect(text).toContain('do not guarantee identical output');
+    expect(text).toContain('does not assure factuality');
+    expect(text).toContain('watching someone type an email');
+    expect(text).toContain('50–100 tokens');
+    expect(text).toContain('does not guarantee faster total completion');
+  });
+
+  it('adapts the original active-learning timing for independent learners', () => {
+    expect(AUTHORED_COURSE_TEMPLATES[2].lessons[2].stage.instructions.join(' ')).toContain('3 minutes listing');
+    expect(AUTHORED_COURSE_TEMPLATES[2].lessons[3].stage.instructions.join(' ')).toContain('5 minutes for a genuine draft');
+    expect(AUTHORED_COURSE_TEMPLATES[5].lessons[0].stage.instructions.join(' ')).toContain('Keep the total work identical');
   });
 
   it('gives learners a plain qualifier for flagged lessons and keeps the flag text instructor-only', () => {

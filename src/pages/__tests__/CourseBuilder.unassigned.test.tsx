@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { mockSupabaseClient } from '@/test/mocks/supabase';
@@ -7,6 +8,11 @@ import { createBuilderDb } from './fakeUnassignedBuilderDb';
 import { useCoursePermissions } from '@/hooks/useCoursePermissions';
 import CourseBuilder from '../CourseBuilder';
 import CanvasContentService from '@/services/canvasContentService';
+
+// Match the application provider boundary; retain all real builder persistence assertions.
+const render = (ui: React.ReactNode) => rtlRender(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>,
+);
 
 vi.mock('@/hooks/useCoursePermissions', () => ({ useCoursePermissions: vi.fn() }));
 vi.mock('@/contexts/AuthContext', async (original) => ({ ...(await original<any>()), useAuth: () => ({ user: { id: 'u1' } }) }));

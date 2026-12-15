@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import type { ContentItem } from '@/types/canvas';
 import { getGuidedLesson, type GuidedStage } from '@/components/course/learn/guided/guidedLesson';
 
@@ -23,6 +24,8 @@ export interface GuidedStageDraft {
   expectedOutput: string;
   checkpointLabel: string;
   annotation: string;
+  citations?: string;
+  citationsReviewed?: boolean;
 }
 
 export function stageToDraft(s: GuidedStage): GuidedStageDraft {
@@ -37,6 +40,8 @@ export function stageToDraft(s: GuidedStage): GuidedStageDraft {
     expectedOutput: s.expectedOutput,
     checkpointLabel: s.checkpointLabel,
     annotation: s.illustration.annotation,
+    citations: (s.citations ?? []).map((c) => `${c.instructionIndex + 1} | ${c.label} | ${c.url}`).join('\n'),
+    citationsReviewed: false,
   };
 }
 
@@ -54,6 +59,19 @@ export function applyStageDraft(
   if (missing) return { error: `${missing[0]} is required.` };
   if (!instructions.length) return { error: 'Add at least one instruction line.' };
   const gl = settings.guidedLesson;
+  const citationLines = (d.citations ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
+  const citations: NonNullable<GuidedStage['citations']> = [];
+  for (const line of citationLines) {
+    const [step, label, url, ...extra] = line.split('|').map((part) => part.trim());
+    const index = Number(step) - 1;
+    if (extra.length || !Number.isInteger(index) || index < 0 || index >= instructions.length || !label || !/^https:\/\/[^\s]+$/.test(url ?? '')) {
+      return { error: 'Each citation needs a valid step number, label and https:// link, separated by |.' };
+    }
+    citations.push({ instructionIndex: index, label, url });
+  }
+  if (gl.stage.citations?.length && JSON.stringify(instructions) !== JSON.stringify(gl.stage.instructions) && !d.citationsReviewed) {
+    return { error: 'Review the citation step numbers after changing instructions, then confirm each reference still supports its step.' };
+  }
   const next = {
     ...settings,
     guidedLesson: {
@@ -66,6 +84,7 @@ export function applyStageDraft(
         toolUrl: d.toolUrl.trim(),
         objective: d.objective.trim(),
         instructions,
+        ...(citations.length || gl.stage.citations?.length ? { citations } : {}),
         promptTemplate: d.promptTemplate,
         expectedOutput: d.expectedOutput.trim(),
         checkpointLabel: d.checkpointLabel.trim(),
@@ -88,6 +107,7 @@ const FIELDS: { key: keyof GuidedStageDraft; label: string; multiline?: boolean;
   { key: 'expectedOutput', label: 'Expected output', multiline: true },
   { key: 'checkpointLabel', label: 'Checkpoint the learner confirms' },
   { key: 'annotation', label: 'Walkthrough annotation', multiline: true },
+  { key: 'citations', label: 'Learner citations', multiline: true, hint: 'One reference per line: step number | source label | https:// link. Numbers refer to the instruction lines above.' },
 ];
 
 export function GuidedLabEditor({ item, onSaved }: { item: ContentItem; onSaved?: (row: GuidedSettingsRow) => void }) {
@@ -172,7 +192,7 @@ export function GuidedLabEditor({ item, onSaved }: { item: ContentItem; onSaved?
       </p>
       {FIELDS.map((f) => {
         const id = `gl-${f.key}`;
-        const props = { id, value: draft[f.key], onChange: (e: any) => setDraft({ ...draft, [f.key]: e.target.value }) };
+        const props = { id, value: String(draft[f.key] ?? ''), onChange: (e: any) => setDraft({ ...draft, [f.key]: e.target.value, citationsReviewed: false }) };
         return (
           <div key={f.key} className="space-y-1.5">
             <Label htmlFor={id}>{f.label}</Label>
@@ -181,6 +201,10 @@ export function GuidedLabEditor({ item, onSaved }: { item: ContentItem; onSaved?
           </div>
         );
       })}
+      {!!config.stage.citations?.length && <div className="flex items-start gap-2">
+        <Checkbox id="gl-citations-reviewed" checked={!!draft.citationsReviewed} onCheckedChange={(checked) => setDraft({ ...draft, citationsReviewed: checked === true })} />
+        <Label htmlFor="gl-citations-reviewed" className="text-sm leading-relaxed">I checked that each citation supports the instruction at its listed step number.</Label>
+      </div>}
       <div className="flex items-center gap-3">
         <Button type="button" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save lab stage'}</Button>
         {status && (

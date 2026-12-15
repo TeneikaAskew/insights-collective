@@ -120,8 +120,8 @@
      ],
      "duration_minutes_estimate": 16,
      "objective": "Differentiate fixed rules from learned/pattern-based behavior and identify combinations of both.",
-     "student_explanation": "The source uses rapid “AI or Automation?” audience prompts and image-based examples: email suggestions, a sensor, sorting bins, habit notifications, calendar reminders, and a more contextual assistant. The presentation notes repeatedly distinguish the automated workflow from any pattern-recognition component. A system may contain both.",
-     "guided_activity": "For each source example, identify the input, the trigger, any prediction or interpretation, and the resulting action. Classify the COMPONENTS as AI, automation, or both instead of forcing a single blanket label.",
+     "student_explanation": "The source uses rapid “AI or Automation?” audience prompts and image-based examples: email suggestions, a sensor, sorting bins, habit notifications, calendar reminders, and a more contextual assistant. The presentation notes repeatedly distinguish the automated workflow from any pattern-recognition component. A system may contain both.\n\nClassify the components, not just the product name. A sensor that opens a door follows a rule; recognizing the type of animal would require a different capability. A meeting reminder can be a time-based rule, while a suggested email reply may use learned language patterns. These are teaching cases, not verified descriptions of any vendor’s implementation. Automation can run with or without a person present; “manned versus unmanned” does not distinguish it from AI.",
+     "guided_activity": "For each source example, identify the input, the trigger, any prediction or interpretation, and the resulting action. Classify the COMPONENTS as AI, automation, or both instead of forcing a single blanket label. Before reading the examples, write down your first AI-or-automation guess. Then mark which step follows a fixed rule and which step would need inference. Explain one case that combines both.",
      "reflection_question": "A reminder fires five minutes before a meeting. What additional capability would make it plausibly AI-assisted?",
      "expected_deliverable": "A classification table covering at least four source scenarios, with a reason for each choice.",
      "editable_prompt": "Evaluate this workflow: [DESCRIBE WORKFLOW]. Separate its sensing/input, rule triggers, learned interpretation or prediction, and actions. Label each component AI, automation, both or uncertain. Explain what additional evidence would resolve uncertainty.",
@@ -238,7 +238,7 @@
      ],
      "duration_minutes_estimate": 15,
      "objective": "Distinguish supervised, unsupervised, and reinforcement learning by data and feedback.",
-     "student_explanation": "The deck contrasts supervised learning (labeled examples), unsupervised learning (patterns in unlabeled data), and reinforcement learning (action and feedback). It illustrates them through tax-software scenarios: classifying income, noticing unusual expenses, and iterating choices. These are instructional examples, not verified claims about any named vendor’s implementation.",
+     "student_explanation": "The deck contrasts supervised learning (labeled examples), unsupervised learning (patterns in unlabeled data), and reinforcement learning (action and feedback). It illustrates them through tax-software scenarios: classifying income, noticing unusual expenses, and iterating choices. These are instructional examples, not verified claims about any named vendor’s implementation.\n\nAs a hypothetical tax-learning analogy, supervised learning could categorize labeled income entries; unsupervised learning could flag unusual expense patterns; reinforcement learning explores actions and feedback in a controlled simulation. These examples explain learning methods, not how a specific tax product works. They do not guarantee correct deductions or legal compliance; never experiment with real filings.",
      "guided_activity": "Sort three cases: categorizing labeled receipts, grouping spending patterns without labels, and learning actions from reward signals. Explain why each belongs in its category.",
      "reflection_question": "Which learning setup needs examples with known answers?",
      "expected_deliverable": "Three labeled scenario cards and explanations.",
@@ -287,7 +287,7 @@
      ],
      "duration_minutes_estimate": 13,
      "objective": "Describe the role of LLMs and distinguish language generation from other ML and automation.",
-     "student_explanation": "The slide introduces LLMs as systems that can interpret and generate text and applies this to conversational assistance for tax questions. It also introduces the possibility of combining ML techniques. Do not infer that an LLM automatically contains the other three learning mechanisms or that a tax chatbot can file accurately without verified sources and human review.",
+     "student_explanation": "The slide introduces LLMs as systems that can interpret and generate text and applies this to conversational assistance for tax questions. It also introduces the possibility of combining ML techniques. Do not infer that an LLM automatically contains the other three learning mechanisms or that a tax chatbot can file accurately without verified sources and human review.\n\nImagine asking a tax assistant, “What deductions might apply to a freelancer?” An LLM can help explain language or draft questions, while rules and other models may handle classification. A conversational answer is not tax authority: check current primary guidance and consult qualified advice before acting.",
      "guided_activity": "Sketch a conversational tax-help workflow that separates the language interface, verified rule lookup, calculations, and human review. Identify where mistakes could occur.",
      "reflection_question": "Why is a fluent answer not proof that a tax calculation is correct?",
      "expected_deliverable": "A four-part workflow map with an explicit verification step.",
@@ -344,7 +344,7 @@
      ],
      "duration_minutes_estimate": 12,
      "objective": "Identify ranking, suggestions, and language predictions in familiar search experiences.",
-     "student_explanation": "The source asks learners whether they use Google Search, introduces ranking, and includes a “hold up wait a minute…” autocomplete-style audience exercise. This is a familiar analogy for predictive behavior; avoid claiming that all search ranking operates as a single model or by popularity alone.",
+     "student_explanation": "The source asks learners whether they use Google Search, introduces ranking, and includes a “hold up wait a minute…” autocomplete-style audience exercise. This is a familiar analogy for predictive behavior; avoid claiming that all search ranking operates as a single model or by popularity alone.\n\nTry predicting the next words after “Hold up, wait a minute.” Now add a setting or speaker and predict again. Different context changes plausible continuations; this illustrates prediction, not understanding or truth. Search ranking also involves many signals, not simply popularity. A newer or reasoning-focused model does not remove the need for useful context and evaluation.",
      "guided_activity": "Write a short query, predict how autocomplete might finish it, and compare that with a context-rich request. Observe the difference between finding documents, ranking results, and generating an answer.",
      "reflection_question": "How do ranking and text generation differ?",
      "expected_deliverable": "A three-column comparison: prediction, search result, generated response.",
@@ -406,7 +406,7 @@
      "duration_minutes_estimate": 10,
      "objective": "Discuss responsible use of AI in personal communication and recognize a generic AI response.",
      "student_explanation": "Week 2 opens with “AI & dating: dealbreaker or not?” and the icebreaker “What’s the worst response you’ve seen from ChatGPT?” The instructor demonstration begins with a poor prompt, observes generic output, and then has learners suggest refinements.",
-     "guided_activity": "Compare two hypothetical messages—one generic and one specific. Discuss what disclosure, consent, and authentic personal voice would mean in a dating or relationship context.",
+     "guided_activity": "Compare two hypothetical messages—one generic and one specific. Discuss what disclosure, consent, and authentic personal voice would mean in a dating or relationship context. Self-paced demo: give the model “Tell me about business.” Save the generic answer, identify two missing pieces of context, and refine the prompt yourself. If you have a partner, compare proposed fixes; otherwise write the audience’s possible questions in your own notes. Clear structure helps but cannot guarantee a good answer.",
      "reflection_question": "Does sounding polished automatically make a message authentic?",
      "expected_deliverable": "A brief personal-use guideline and one revised prompt.",
      "editable_prompt": "Help me create a thoughtful, authentic message about [SITUATION]. Ask what I actually feel and what tone I use before drafting. Give two options but do not invent personal experiences or facts.",
@@ -488,8 +488,8 @@
      ],
      "duration_minutes_estimate": 14,
      "objective": "Find a time-consuming task and apply prompting to a low-risk practical need.",
-     "student_explanation": "The deck asks what everyone needs more of—time—and has learners list frustrating home and work tasks. Source activities include shopping lists, vacation planners, reusable email drafts, fake meeting-summary practice, and moving-house task lists.",
-     "guided_activity": "Choose one low-risk repetitive task. Describe the input, output, and the time you currently spend. Use the structured prompt, review the result, and record the changes still needed.",
+     "student_explanation": "The deck asks what everyone needs more of—time—and has learners list frustrating home and work tasks. Source activities include shopping lists, vacation planners, reusable email drafts, fake meeting-summary practice, and moving-house task lists.\n\nUseful everyday trials include a shopping list for a meal plan, trip ideas, an email template, a fictional meeting summary, or a moving-house checklist. Use familiar language and just the relevant context: the model is not a mind reader and extra “just in case” detail can obscure the task. Never upload private meeting records without permission.",
+     "guided_activity": "Choose one low-risk repetitive task. Describe the input, output, and the time you currently spend. Use the structured prompt, review the result, and record the changes still needed. Spend 3 minutes listing three frustrating home tasks and three work tasks. Spend 5 minutes comparing them with a partner—or ranking them yourself—and 5 minutes choosing a safe trial. Within a 10-minute optional challenge, produce one usable draft; treat “a task that usually takes 30 minutes” as your own estimate, not promised savings. Measure actual review and correction time.",
      "reflection_question": "What time-saving claim can you actually verify rather than assume?",
      "expected_deliverable": "A before/after task plan and one checked AI output.",
      "editable_prompt": "I spend approximately [TIME] each week on [TASK]. Inputs I already have: [INPUTS]. Help me draft a repeatable, low-risk workflow that saves effort. Show what I must check manually, and do not claim time saved until I measure it.",
@@ -536,7 +536,7 @@
      "duration_minutes_estimate": 12,
      "objective": "Use AI as an editor while retaining authenticity and factual accuracy.",
      "student_explanation": "The deck offers a hands-on LinkedIn headline or resume bullet improvement. It asks learners to draft, polish, and compare alternatives, and emphasizes greater clarity and measurable outcomes when those outcomes actually exist.",
-     "guided_activity": "Write one genuine experience bullet. Ask for three stronger phrasings without adding facts. Verify every action, number and achievement against your own experience.",
+     "guided_activity": "Write one genuine experience bullet. Ask for three stronger phrasings without adding facts. Verify every action, number and achievement against your own experience. Time-box the exercise: 5 minutes for a genuine draft and 5 minutes to polish or compare alternatives. Try either a LinkedIn headline emphasizing real leadership experience or a resume bullet showing an outcome you can substantiate. If you are working alone, read both versions aloud and explain which better represents you.",
      "reflection_question": "What would make an AI-written resume bullet misleading?",
      "expected_deliverable": "Original and revised bullet with a fact-check note.",
      "editable_prompt": "Rewrite this resume or LinkedIn line to communicate my contribution clearly. Original: [TEXT]. Give three alternatives without introducing new tools, responsibilities, metrics or achievements. Identify any facts I should verify.",
@@ -581,7 +581,7 @@
      ],
      "duration_minutes_estimate": 13,
      "objective": "Explain the difference between grounding sources and formatting outputs.",
-     "student_explanation": "The slide contrasts Google/Search/Maps grounding, grounding using user-provided documents, and structured output such as JSON. The distinction is source of evidence versus output format; a JSON result is not necessarily factually correct.",
+     "student_explanation": "The slide contrasts Google/Search/Maps grounding, grounding using user-provided documents, and structured output such as JSON. The distinction is source of evidence versus output format; a JSON result is not necessarily factually correct.\n\nGrounding is like asking a friend to look something up before answering, or handing them your notes and asking them to answer from those notes. You still need to check what they found and whether it supports the answer. A JSON schema is a container for an answer, not evidence that its contents are true. Search, Maps and document-grounding availability depends on the chosen product and model.",
      "guided_activity": "Write a prompt requiring a source-supported answer about a current topic and a fixed JSON structure with fields claim, source, uncertainty. Check whether each claim really has evidence.",
      "reflection_question": "Can structured JSON be factually wrong?",
      "expected_deliverable": "A simple JSON schema and a source-verification checklist.",
@@ -635,8 +635,8 @@
      ],
      "duration_minutes_estimate": 18,
      "objective": "Recognize generation parameters, their trade-offs, and the need to test outputs.",
-     "student_explanation": "The deck discusses temperature, token limits, seed, top-p, top-k and streaming, as well as structured output, code execution and function calling. These controls are model-specific: Google's current documentation says some newer Gemini models ignore or fix temperature, top-p and top-k, while output token limits, structured output and system instructions remain the dependable controls. Check which settings your chosen model actually supports before comparing them, and treat the deck's numerical limits as source-era context.",
-     "guided_activity": "If your model supports temperature, run the same benign prompt at two supported temperature settings, holding other settings constant. If it does not, compare two runs that differ only in a supported control, such as the output token limit or a structured-output instruction, or simply run the same prompt twice. Compare style, consistency and factual accuracy; do not assume any setting makes an answer true.",
+     "student_explanation": "Generation controls are model-specific. Check the selected model’s documentation and visible controls before testing temperature, output token limits, seed, top-p, top-k, streaming, structured output, code execution or function calling. Some Gemini models ignore or fix temperature, top-p and top-k; other controls also have model-specific support and limits. Do not copy the deck’s numeric ranges as current limits.\n\nTemperature is like a coffee order: “black coffee, as usual” suggests less variation, while “surprise me with something from the menu” suggests more variety. Where supported, lower temperature often reduces sampling variability; it does not assure factuality, precise reproducibility, legal correctness or safe code. Higher temperature may produce more diverse phrasing, not better ideas by definition.\n\nAn output token limit caps generated tokens, not exact words. For a short social post, you might trial 50–100 tokens; for a longer draft, try around 2,000 tokens if supported. These are illustrative starting points, not universal limits, and truncation may cut an answer short. Token-to-word ratios vary by language and tokenizer. A seed can encourage repeatability where supported, but identical settings and seed do not guarantee identical output.\n\nTop-p (nucleus sampling) filters candidates by cumulative probability mass, not a percentage of the vocabulary: if candidates have probabilities 0.30, 0.20 and 0.10, a threshold of 0.50 can retain the first two, not “the top 50% of words.” Top-k limits the candidate set to the k most probable next tokens where supported. Neither setting verifies truth, and their interaction depends on the model.\n\nStreaming is like watching someone type an email rather than receiving the finished printout: chunks appear as they are generated, not necessarily one whole word at a time. It improves perceived feedback but does not guarantee faster total completion or accurate content. Structured output constrains format; code execution runs code only in a supported tool environment; function calling proposes a call that the application must validate and execute with appropriate permission. None is a blanket permission to act. Use fictional monitoring alerts for practice, never real addresses or private customer reports.",
+     "guided_activity": "If your model supports temperature, run the same benign coffee-menu or vacation-planning prompt at two supported settings, holding other settings constant. If it does not, compare two runs that differ only in a supported control such as the output token limit or structured output, or run the same prompt twice. Record model/version, visible controls and all settings. Compare variability, completeness and verified facts. Try a short versus longer token cap and note truncation. If streaming is available, compare how chunks appear with a completed response. Use a fictional alert with sender “Monitoring system,” a made-up quota and no contact details to practice extracting structured fields. Do not assume any setting makes an answer true.",
      "reflection_question": "Which setting influences variability, and what still requires human verification?",
      "expected_deliverable": "A small two-run comparison and an observation about limits.",
      "editable_prompt": "I will compare outputs of the same prompt under two model settings. Prompt: [TASK]. Create an evaluation table with settings used, factual accuracy, completeness, style and variability. Do not assume any setting guarantees correctness.",
@@ -679,7 +679,19 @@
       "Google interfaces, model controls, and parameter limits can change; verify the live UI before teaching."
      ],
      "content_status": "authored_adaptation_review_required",
-     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation"
+     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation",
+     "learner_citations": [
+      {
+       "instructionIndex": 0,
+       "label": "Google: model-specific generation parameters",
+       "url": "https://docs.cloud.google.com/gemini/platform/models/capabilities/content-generation-parameters"
+      },
+      {
+       "instructionIndex": 3,
+       "label": "Google: top-p, top-k and seed explanations",
+       "url": "https://docs.cloud.google.com/gemini/platform/models/prompts/adjust-parameter-values"
+      }
+     ]
     },
     {
      "id": "gae-c2-l07",
@@ -699,8 +711,8 @@
      ],
      "duration_minutes_estimate": 18,
      "objective": "Iterate prompts and evaluate generated claims before using them.",
-     "student_explanation": "The deck includes a vacation-itinerary temperature comparison; summarizing meetings, recommending books, and promotion-email challenges; a discussion of hallucinations; and examples about recovering time and increasing earning opportunities. The instructional thread is that the first prompt is rarely final.",
-     "guided_activity": "Pick one source challenge. Write Version 1, review output for omissions and invented details, then create Version 2 with context and constraints. Compare the versions using three criteria.",
+     "student_explanation": "The deck includes a vacation-itinerary temperature comparison; summarizing meetings, recommending books, and promotion-email challenges; a discussion of hallucinations; and examples about recovering time and increasing earning opportunities. The instructional thread is that the first prompt is rarely final.\n\nExamples to refine include “I want to be healthier” into a request for a 30-minute cycling routine that fits a stated schedule, or “Give me marketing tips” into five low-cost strategies for a specified audience. Treat health suggestions as general ideas, not medical advice, and marketing or income forecasts as hypotheses, not promises. Prompt quality matters, but even a clear prompt cannot eliminate hallucinations.",
+     "guided_activity": "Pick one source challenge. Write Version 1, review output for omissions and invented details, then create Version 2 with context and constraints. Compare the versions using three criteria. Use 5 minutes for a first prompt and 5 minutes for refinement. Choose a fictional meeting summary, three books based on your interests, a promotion request, or a five-day Italy itinerary. Verify books, places and claims; do not invent personal achievements. If you can change temperature, compare supported settings without labeling lower temperature “more factual.” If you cannot, use the supported-controls alternative from the previous lesson. Alone, write the feedback you would ask a partner to give, then revise.",
      "reflection_question": "What evidence would be needed before trusting a recommendation?",
      "expected_deliverable": "Two prompt versions, a comparison rubric, and a verification note.",
      "editable_prompt": "Help me improve this first draft: [PROMPT]. Ask about missing context, audience, output format and evaluation criteria. Produce a revised prompt and explain the changes, then propose a way to check factual claims.",
@@ -776,7 +788,7 @@
      ],
      "duration_minutes_estimate": 14,
      "objective": "Recognize that AI harm can arise from design assumptions and how outputs are interpreted.",
-     "student_explanation": "The responsible-AI section opens with “Bias & Harm.” The surrounding material asks learners to consider harmful experiences and who may be affected by a system’s outputs. Bias is both a model/data and a product-design question.",
+     "student_explanation": "The responsible-AI section opens with “Bias & Harm.” The surrounding material asks learners to consider harmful experiences and who may be affected by a system’s outputs. Bias is both a model/data and a product-design question.\n\nA fabricated service-animal video may appear humorous but could encourage suspicion of people with legitimate needs or erode trust in real visual evidence. These are possible harms to analyze, not claims that a particular policy change occurred. Ask who could be affected before sharing.",
      "guided_activity": "Choose a hypothetical AI product. Identify its intended users, one excluded user group, and one possibly harmful failure.",
      "reflection_question": "Who could be disadvantaged even if the product seems useful to its designers?",
      "expected_deliverable": "One user-impact scenario and mitigation.",
@@ -891,7 +903,7 @@
      ],
      "duration_minutes_estimate": 18,
      "objective": "Apply a practical review checklist to AI features before sharing them.",
-     "student_explanation": "The deck asks “How can we reduce bias or harm in products?” and presenter notes emphasize accuracy, bias, harm, privacy, overtrust, revision and human judgment. These safeguards apply from ideation through testing and deployment.",
+     "student_explanation": "The deck asks “How can we reduce bias or harm in products?” and presenter notes emphasize accuracy, bias, harm, privacy, overtrust, revision and human judgment. These safeguards apply from ideation through testing and deployment.\n\nBefore using or sharing an output: check facts, dates and numbers; examine assumptions about people; consider confusion or unfair treatment; protect privacy and consent; avoid treating confidence as evidence; revise when needed; and apply human judgment before public or official use.",
      "guided_activity": "Apply seven checks to a hypothetical AI college advisor: accuracy, fairness, harm, privacy, overtrust, iteration and human review. Rewrite one risky message into a more careful one.",
      "reflection_question": "Which information should not be placed into a public AI tool without proper safeguards?",
      "expected_deliverable": "A completed seven-item review and a revised message.",
@@ -932,7 +944,7 @@
      "duration_minutes_estimate": 12,
      "objective": "Define automation as rule-driven execution and distinguish it from AI-driven inference.",
      "student_explanation": "The automation section asks for learners’ definitions and describes machines or software following rules to mimic repetitive actions. This lesson intentionally uses an accessible introductory framing.",
-     "guided_activity": "List two tasks you could automate without AI. For each, write the trigger, action and expected result.",
+     "guided_activity": "List two tasks you could automate without AI. For each, write the trigger, action and expected result. Self-paced context-switching experiment: in one run, type numbers 1–10, then letters A–J, then FOCUS five times. Time it and count errors. In a second run, alternate the number and letter streams while inserting FOCUS until five repetitions are complete, then finish the other streams. Keep the total work identical. Compare your time and errors, note the practice/order effect, and do not generalize your result to all workers.",
      "reflection_question": "Can a fixed schedule automate a task without learning from data?",
      "expected_deliverable": "Two trigger-action examples.",
      "editable_prompt": "Describe a repeatable task I do: [TASK]. Propose a trigger, fixed decision rules, action and exception handling without using AI unless it is actually necessary.",
@@ -967,7 +979,7 @@
      ],
      "duration_minutes_estimate": 15,
      "objective": "Identify automated confirmations and recognize why timing can affect trust and user experience.",
-     "student_explanation": "The source uses job applications as an everyday workflow: a submitted application can trigger a confirmation email, while a rejection delivered too quickly can feel impersonal. The discussion centers on business process and empathy, not a universal claim that all employers use the same automation.",
+     "student_explanation": "The source uses job applications as an everyday workflow: a submitted application can trigger a confirmation email, while a rejection delivered too quickly can feel impersonal. The discussion centers on business process and empathy, not a universal claim that all employers use the same automation.\n\nAfter a job application confirmation, a rejection ten minutes later can feel impersonal. Speed alone does not tell you whether a rule, an AI system or a human made the decision. Map what is observable and what you would need to investigate; preserve empathy and an appeal or escalation path.",
      "guided_activity": "Draw the job-application confirmation workflow, then revise a poorly timed automated rejection journey to include humane communication and clear expectations.",
      "reflection_question": "Why might a technically correct automation produce a poor user experience?",
      "expected_deliverable": "A simple workflow with two experience improvements.",
@@ -1018,7 +1030,7 @@
      ],
      "duration_minutes_estimate": 18,
      "objective": "Document a real process before proposing tools or automation.",
-     "student_explanation": "The deck stresses that effective automation begins by understanding an activity’s workflow. It also includes an exercise comparing sequential and context-switched tasks, demonstrating the cost of switching attention.",
+     "student_explanation": "The deck stresses that effective automation begins by understanding an activity’s workflow. It also includes an exercise comparing sequential and context-switched tasks, demonstrating the cost of switching attention.\n\nA template helps only when people use it consistently. Before connecting tools, agree on field meanings, responsibilities and exception handling; otherwise an automated flow can amplify an unclear business process.",
      "guided_activity": "Describe a five-step process you perform often. Mark its trigger, inputs, decisions, outputs and exception cases. Identify one point that needs human judgment.",
      "reflection_question": "What can go wrong if an automated process encodes a misunderstood workflow?",
      "expected_deliverable": "A five-step process map and one exception.",
@@ -1119,7 +1131,7 @@
      ],
      "duration_minutes_estimate": 17,
      "objective": "Identify where predictions, rules, workflow actions, and human oversight complement one another.",
-     "student_explanation": "The deck argues that AI and automation can work together to reduce repetitive, low-value tasks and the cost of context switching, so people can spend more time on higher-value work. Amazon Web Services has described developers spending the majority of their time on tedious, undifferentiated tasks such as learning codebases, writing documentation, testing, deployments and fixing vulnerabilities. Use these as reasons to examine your own workflow, not as measured universal facts.",
+     "student_explanation": "AI and automation can remove repetitive tasking, help people reclaim time and create space for higher-value work. Combine rule-based steps, AI interpretation and human review deliberately; measure outcomes rather than assuming an automated task saves time.\n\nIqbal and Horvitz’s CHI 2007 field study followed 27 users over two weeks. Its summary reports that 27% of task suspensions took more than two hours before resumption. This is a delay in returning to the suspended task—not 27% of work time lost or two hours of wasted work. The interval could include other productive work, and this small field study is not a universal workforce estimate.\n\nIn his November 2024 opinion piece, Swami Sivasubramanian, then AWS VP of AI & Data, framed employees’ work as approximately 80% low-value, repetitive tasks and 20% more interesting, higher-value activities. His question was whether AI could help flip that ratio. Treat this 80/20 split as his framing and aspiration, not a universally validated workforce statistic or a promise that AI will remove jobs or all routine tasks.\n\nIn its December 3, 2024 announcement, AWS reported that developers said they spent an average of one hour per day coding, with other work including learning codebases, documentation, testing, deployment, troubleshooting and fixing vulnerabilities. This does not mean “seven hours lost”: these are also parts of software development. It explains AWS’s rationale for assistance beyond coding, not an independently established productivity baseline for every team.\n\nAI agents can coordinate multiple steps and, where appropriate, parallel tasks; they still need permissions, verified outputs, error handling and human escalation. Consider communications, coding/debugging, documentation and alerts/monitoring as possible use cases, without assigning an unverified industry percentage to each. Start with one safe workflow, measure review time and errors, and decide whether the reclaimed time supports work you value.",
      "guided_activity": "Design a hypothetical support-ticket flow with a rule-driven intake, optional AI classification, automated routing and human escalation. Label each stage and explain why it belongs there.",
      "reflection_question": "At what point should human escalation override a confident prediction?",
      "expected_deliverable": "A labeled AI-plus-automation flowchart.",
@@ -1143,7 +1155,7 @@
       },
       {
        "slide": 104,
-       "text": "AI isn’t taking jobs – it’s taking away tasking | Context switching adds extra work | Much of employees’ time goes to low-value, repetitive tasks rather than higher-value work [unsourced percentages in the source slide omitted]"
+       "text": "Learner clarification: task-resumption delay and attributed executive framing; original slide and notes retained verbatim in the private authoritative archive."
       },
       {
        "slide": 105,
@@ -1151,14 +1163,36 @@
       },
       {
        "slide": 106,
-       "text": "AI & Automation Use Cases | Communications | Coding/Debugging | Documentation | Alerts/Monitoring | * AI Agents are also on the rise! Allowing for parallel task processing in workflows! [unsourced percentage split in the source slide omitted]"
+       "text": "Communications; Coding/Debugging; Documentation; Alerts/Monitoring; AI agents and parallel task processing. Original numeric breakdown retained privately pending source/context; no measured industry split asserted here."
       }
      ],
      "accuracy_flags": [
-      "Statistics presented in the deck require source verification before presenting as confirmed facts."
+      "Distinguish the CHI field-study population and task-resumption delay from lost work; treat the executive 80/20 split as attributed framing and the AWS coding figure as its report."
      ],
      "content_status": "authored_adaptation_review_required",
-     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation"
+     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation",
+     "learner_citations": [
+      {
+       "instructionIndex": 1,
+       "label": "Iqbal & Horvitz (CHI 2007): results and summary",
+       "url": "https://www.erichorvitz.com/CHI_2007_Iqbal_Horvitz.pdf"
+      },
+      {
+       "instructionIndex": 2,
+       "label": "Swami Sivasubramanian: November 2024 opinion piece",
+       "url": "https://www.businessinsider.com/gen-ai-job-promotion-not-replacement-aws-vice-president-2024-11"
+      },
+      {
+       "instructionIndex": 2,
+       "label": "Swami Sivasubramanian: public post",
+       "url": "https://www.linkedin.com/posts/swaminathansivasubramanian_ai-can-be-used-to-create-job-promotion-not-activity-7266480167026331648-N1uy"
+      },
+      {
+       "instructionIndex": 3,
+       "label": "AWS: December 3, 2024 developer announcement",
+       "url": "https://aws.amazon.com/about-aws/whats-new/2024/12/amazon-q-developer-generate-documentation-source-code/"
+      }
+     ]
     },
     {
      "id": "gae-c5-l06",

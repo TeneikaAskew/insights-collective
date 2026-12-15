@@ -53,7 +53,9 @@ function toStage(lesson: PackageLesson, courseNumber: number): GuidedStage {
     toolUrl: 'https://gemini.google.com/',
     icon: COURSE_ICONS[courseNumber] ?? 'Lightbulb',
     objective: lesson.objective,
-    instructions: [lesson.student_explanation, lesson.guided_activity],
+    instructions: [...lesson.student_explanation.split('\n\n'), lesson.guided_activity],
+    ...('learner_citations' in lesson && lesson.learner_citations?.length
+      ? { citations: lesson.learner_citations } : {}),
     promptSummary: (lesson.editable_prompt.match(/^.*?[.!?](\s|$)/)?.[0] ?? lesson.editable_prompt).trim(),
     promptTemplate: lesson.editable_prompt,
     expectedOutput: lesson.expected_deliverable,
