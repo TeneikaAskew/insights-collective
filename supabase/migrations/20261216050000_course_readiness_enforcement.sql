@@ -1,7 +1,7 @@
 -- ABOUTME: PROPOSED (not applied) database enforcement for course publication and enrollment readiness.
 -- ABOUTME: Apply only from the main project through db-migrate.yml after owner approval; rollback is at the end.
 --
--- Status: review candidate. Not a migration file, not applied to the live database, not part of any draft change.
+-- Status: draft migration for review; not applied to the live database.
 -- Recursion check: every function is SECURITY DEFINER with a fixed search_path and only READS modules, content_items,
 -- course_instructors and courses; none writes a table or is called from a policy, so no RLS or trigger recursion.
 -- Impact: course publish paths (admin Courses, course builder, any direct API write), learner self-enrollment,
@@ -12,7 +12,8 @@ CREATE OR REPLACE FUNCTION public.course_has_deliverable_lesson(p_course_id uuid
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT EXISTS (
     SELECT 1 FROM public.content_items ci JOIN public.modules m ON m.id = ci.module_id
-    WHERE m.course_id = p_course_id AND m.published = true AND ci.published = true
+    WHERE m.course_id = p_course_id AND ci.course_id = p_course_id
+      AND m.published = true AND ci.published = true
   );
 $$;
 
@@ -22,6 +23,8 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS
 $$;
 
 -- 2. Block a NEW transition to published without an instructor and a deliverable lesson.
+-- Fresh course seeders must insert as unpublished, then publish only after a module
+-- and lesson are already published; never create a published parent before its children.
 CREATE OR REPLACE FUNCTION public.enforce_course_publication_readiness()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
