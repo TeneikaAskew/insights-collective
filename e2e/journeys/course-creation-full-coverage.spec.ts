@@ -5,10 +5,11 @@
 // ABOUTME: external_url, external_tool) and cleans up on completion.
 import { test, expect } from '../fixtures/page-helpers';
 import { randomUUID } from 'node:crypto';
-
-const SUPABASE_URL = 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-const ANON =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdXF2aHNjdWl5Y3ZkcnRpcXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQyMDU0MTUsImV4cCI6MjA1OTc4MTQxNX0.CbAWzKbUfbqYKAZr93jAQm8z8chbNoTe0EnK-E_4u9w';
+import {
+  SUPABASE_URL,
+  supabaseHeaders as headers,
+  signInWithPassword,
+} from '../helpers/supabase-env';
 
 // Enum values from content_item_type. Every one MUST be covered.
 const CONTENT_TYPES = [
@@ -21,24 +22,8 @@ const CONTENT_TYPES = [
 ] as const;
 type ContentType = (typeof CONTENT_TYPES)[number];
 
-function headers(token: string, prefer?: string) {
-  const h: Record<string, string> = {
-    apikey: ANON,
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json',
-  };
-  if (prefer) h.Prefer = prefer;
-  return h;
-}
-
 async function signIn(email: string, password: string): Promise<string> {
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: ANON },
-    body: JSON.stringify({ email, password }),
-  });
-  if (!r.ok) throw new Error(`sign-in failed for ${email}: ${await r.text()}`);
-  return (await r.json()).access_token as string;
+  return (await signInWithPassword(email, password)).accessToken;
 }
 
 // Insert a row and return { id }. We generate the primary key client-side and

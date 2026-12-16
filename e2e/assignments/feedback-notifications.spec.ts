@@ -11,10 +11,11 @@
 import { test, expect } from '../fixtures/page-helpers';
 import { goto } from '../fixtures/page-helpers';
 import { Routes } from '../helpers/route-helpers';
-
-const SUPABASE_URL = 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-const ANON =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdXF2aHNjdWl5Y3ZkcnRpcXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQyMDU0MTUsImV4cCI6MjA1OTc4MTQxNX0.CbAWzKbUfbqYKAZr93jAQm8z8chbNoTe0EnK-E_4u9w';
+import {
+  SUPABASE_URL,
+  supabaseHeaders,
+  signInRole,
+} from '../helpers/supabase-env';
 
 // Seeded in e2e/fixtures/seed.sql: the member's submission for an assignment that
 // carries a module_id, which is what the notification link is built from.
@@ -22,28 +23,14 @@ const SUBMISSION_ID = 'cccc5555-5555-5555-5555-555555555555';
 const ASSIGNMENT_ID = 'cccc4444-4444-4444-4444-444444444444';
 const MODULE_ID = '770e8400-e29b-41d4-a716-446655440001';
 const COURSE_ID = '660e8400-e29b-41d4-a716-446655440001';
-const INSTRUCTOR_ID = '30609adf-dc50-4b57-a456-1f38201e40de'; // e2e-instructor@insightscollective.org
-const STUDENT_ID = '575f018c-fa13-4e36-959f-7aba223b1e53'; // e2e-member@insightscollective.org
+
+let INSTRUCTOR_ID = '';
+let STUDENT_ID = '';
 
 const DEEP_LINK = `/courses/${COURSE_ID}/modules/${MODULE_ID}/assignments/${ASSIGNMENT_ID}`;
 
 function headers(token: string) {
-  return {
-    apikey: ANON,
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json',
-    Prefer: 'return=representation',
-  };
-}
-
-async function signIn(email: string, password: string): Promise<string> {
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: ANON },
-    body: JSON.stringify({ email, password }),
-  });
-  if (!r.ok) throw new Error(`sign-in failed for ${email}: ${await r.text()}`);
-  return (await r.json()).access_token as string;
+  return supabaseHeaders(token, 'return=representation');
 }
 
 async function insertComment(token: string, body: Record<string, unknown>) {
@@ -100,15 +87,14 @@ test.describe.configure({ mode: 'serial' });
 
 test.describe('Assignment feedback notifications (student inbox)', () => {
   test.beforeAll(async () => {
-    const shared = process.env.E2E_TEST_PASSWORD;
-    instructorToken = await signIn(
-      process.env.E2E_INSTRUCTOR_EMAIL || 'e2e-instructor@insightscollective.org',
-      process.env.E2E_INSTRUCTOR_PASSWORD || shared || '',
-    );
-    studentToken = await signIn(
-      process.env.E2E_MEMBER_EMAIL || 'e2e-member@insightscollective.org',
-      process.env.E2E_MEMBER_PASSWORD || shared || '',
-    );
+    const instructor = await signInRole('instructor');
+    instructorToken = instructor.accessToken;
+    INSTRUCTOR_ID = instructor.userId;
+
+    const student = await signInRole('member');
+    studentToken = student.accessToken;
+    STUDENT_ID = student.userId;
+
     // One second back, so the window cannot exclude a row written in the same tick.
     startedAt = new Date(Date.now() - 1000).toISOString();
   });
@@ -205,7 +191,7 @@ test.describe('Assignment feedback notifications (student inbox)', () => {
   // Regression: clearing a rubric used to send "Your instructor added rubric
   // feedback on your submission." with no rubric behind the link.
   test('removing rubric feedback does not notify the student', async () => {
-    const submission = 'c4f2a012-07aa-4cf9-837b-0d16abd7c0c4'; // member, Data Cleaning Exercise
+    const submission = SUBMISSION_ID;
     const patch = (rubric: unknown) =>
       fetch(`${SUPABASE_URL}/rest/v1/assignment_submissions?id=eq.${submission}`, {
         method: 'PATCH',

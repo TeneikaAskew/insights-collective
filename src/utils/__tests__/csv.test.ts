@@ -1,5 +1,26 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { toCsv, downloadCsv } from '../csv';
+import { toCsv, downloadCsv, neutralizeFormula } from '../csv';
+
+describe('neutralizeFormula', () => {
+  it('prefixes cells starting with formula characters', () => {
+    expect(neutralizeFormula('=SUM(A1:A2)')).toBe("'=SUM(A1:A2)");
+    expect(neutralizeFormula('+1+1')).toBe("'+1+1");
+    expect(neutralizeFormula('-1+1')).toBe("'-1+1");
+    expect(neutralizeFormula('@SUM(A1)')).toBe("'@SUM(A1)");
+  });
+
+  it('prefixes formula characters preceded by whitespace or ASCII control characters', () => {
+    expect(neutralizeFormula('  =cmd')).toBe("'  =cmd");
+    expect(neutralizeFormula('\t+cmd')).toBe("'\t+cmd");
+    expect(neutralizeFormula('\u0000\u001f=1+1')).toBe("'\u0000\u001f=1+1");
+  });
+
+  it('leaves normal strings untouched', () => {
+    expect(neutralizeFormula('hello world')).toBe('hello world');
+    expect(neutralizeFormula('123.45')).toBe('123.45');
+    expect(neutralizeFormula('')).toBe('');
+  });
+});
 
 describe('toCsv', () => {
   it('quotes every cell and joins with commas', () => {
