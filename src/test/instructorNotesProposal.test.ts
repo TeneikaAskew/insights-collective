@@ -1,8 +1,8 @@
-// ABOUTME: Checks the unapplied proposal's least-privilege and revision architecture without executing DDL.
+// ABOUTME: Checks the archived, out-of-release-scope notes proposal's least-privilege and revision architecture without executing DDL.
 // ABOUTME: Production policy behavior remains a required real-role check after main-project application.
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-const sql = fs.readFileSync('docs/lms/proposals/lesson-instructor-notes.sql', 'utf8');
+const sql = fs.readFileSync('docs/lms/archive/instructor-notes/lesson-instructor-notes-OLD.sql', 'utf8');
 it('does not grant anonymous reads or authenticated direct writes', () => {
   expect(sql).toContain('GRANT SELECT ON TABLE public.lesson_instructor_notes TO authenticated');
   expect(sql).not.toMatch(/GRANT (?:ALL|INSERT|UPDATE|DELETE).*TO authenticated/);
@@ -33,7 +33,7 @@ it('makes exactly one initial or stale-revision writer win without self-updating
   expect(trigger).not.toMatch(/UPDATE public.lesson_instructor_notes|INSERT INTO public.lesson_instructor_notes/);
   expect(sql).toContain('Notes identity is immutable');
 });
-const rollback = fs.readFileSync('docs/lms/proposals/lesson-instructor-notes-rollback.sql', 'utf8');
+const rollback = fs.readFileSync('docs/lms/archive/instructor-notes/lesson-instructor-notes-rollback-OLD.sql', 'utf8');
 it('ties every note to its own lesson and course so access cannot cross courses', () => {
   expect(sql).toContain('lesson_id uuid PRIMARY KEY REFERENCES public.content_items(id)');
   expect(sql).toContain('WHERE id = NEW.lesson_id AND course_id = NEW.course_id');

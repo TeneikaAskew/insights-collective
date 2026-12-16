@@ -18,7 +18,20 @@ import { assertParsedSchema, getSchema } from './schema';
  */
 const KNOWN_RPCS = new Set<string>(DB_FUNCTIONS as string[]);
 
+/**
+ * Functions the application calls when present but that are not installed in the database yet.
+ *
+ * The mock answers them exactly as the live API does today: PostgREST's "function not found".
+ * Code that calls one must therefore work without it. An entry is removed in the same change that
+ * refreshes db-functions.json after the function is installed; src/test/rpcAwaitingInstall.test.ts fails while a
+ * name sits in both lists.
+ */
+export const RPCS_AWAITING_INSTALL: readonly string[] = ['catalog_ready_course_ids'];
+
 async function defaultRpc(name: string) {
+  if (RPCS_AWAITING_INSTALL.includes(name) && !KNOWN_RPCS.has(name)) {
+    return { data: null, error: { code: 'PGRST202', message: `Could not find the function public.${name} in the schema cache` } };
+  }
   assertKnownRpc(name);
   return { data: null, error: null };
 }

@@ -2,6 +2,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+// @ts-expect-error plain ESM helper without type declarations
+import { revisionPlugin } from "./scripts/release/revision-plugin.mjs";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -17,6 +19,8 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
+    // Serves /revision.json (commit id only) so QA can confirm which commit it is looking at.
+    revisionPlugin(),
     mode === 'development' &&
     componentTagger(),
   ].filter(Boolean),

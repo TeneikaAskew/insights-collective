@@ -54,7 +54,7 @@ At review time: Secret Detection passed; Dependency Vulnerability Scan failed; C
 `main` at `594026bc` passes Test (Node 20 and 22) and contains `trufflehogExceptions`, `gbJobHolds` and `checkLearnerAuthGate`, the three files behind the 18 sandbox failures. That shows those tests pass in real CI on `main`. It does **not** cover the application changes in this draft: PR #219 carries only the two SQL files, and this draft is 26 commits ahead of its merge base (`bdf049b8`) with `main` one commit ahead. Gate G3 stays open until the draft's tree runs in CI on a branch targeting `main`.
 
 ## Prepared, not wired: lesson-level catalog readiness
-`docs/lms/proposals/catalog-readiness-aggregate.patch` makes the public catalog use `catalog_ready_course_ids` (a published lesson in a published section) and fail closed on any error other than "function absent", where it keeps the current published-section check. It is held back because the repository's test harness refuses calls to functions that are not in the live database. Apply it after the readiness file is live and the function fixture is refreshed.
+`docs/lms/archive/catalog-readiness-aggregate-OLD.patch` (since applied to the application in this draft) makes the public catalog use `catalog_ready_course_ids` (a published lesson in a published section) and fail closed on any error other than "function absent", where it keeps the current published-section check. It is held back because the repository's test harness refuses calls to functions that are not in the live database. Apply it after the readiness file is live and the function fixture is refreshed.
 
 ## Order of the remaining steps
 1. Add the F-A line to PR #219; let CI finish; resolve or explicitly accept the Dependency scan with the owner.
@@ -73,3 +73,10 @@ Read again through the public GitHub API; still two added files, still draft, no
 - The draft's reference copies in `docs/lms/proposals/` were replaced with the PR's bytes (no second migration file was added), and the static checks were updated to the patched wording.
 - F-B still applies after the workflow runs (function fixture refresh).
 - Checks on that head when read: Lint, Secret Detection and License passed; Dependency Vulnerability Scan failed (`release/dependency-advisories.md`); Test (Node 20/22), Validate and CodeQL were still running.
+
+## Addendum, 2026-12-16 23:30 UTC — scope change and PR head
+
+- Owner scope change: instructor notes are removed from the release. Findings F-A and the notes rows of the tables above no longer gate anything; the notes file must not be applied.
+- PR #219 as read through the public API at 23:30 UTC: head `f54f780ddfc780930bac193b7b736506be83ba5f`, two files. Commit `46eb4e7b` (23:21) removed `20261216050100_lesson_instructor_notes.sql`; commit `f54f780d` (23:25) restored it "per updated owner preference". The branch therefore does not match the stated one-file scope and needs to be narrowed again.
+- The readiness file at that head is byte-identical to `docs/lms/proposals/course-readiness-enforcement.sql` and already defines `catalog_ready_course_ids`, which the application now calls.
+- Checks on `f54f780d`: CodeQL, Lint, Secret Detection, License Compliance passed; Dependency Vulnerability Scan failed (as on `main`); Test (Node 20/22) and Validate Pull Request were still running.

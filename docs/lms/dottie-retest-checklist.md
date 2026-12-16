@@ -8,9 +8,9 @@ Commit and preview: the latest integration draft commit named in the owner repor
 
 That review covered 37 lessons and 5 stages as an admin on desktop, at historical commit `23aa405d`. It is not a learner sign-off. Still to verify, fresh, on the latest commit:
 - [ ] Real ordinary learner and real unrelated instructor (not admin): access to the six held courses, builder and quiz answer keys, through pages and direct data requests (section B).
-- [ ] Exact 390 px width for every learner-facing page checked (sections B and C).
+- [ ] Exact 390 px width for every learner-facing page checked (sections B and C). `scripts/qa/learner-release-check.py` gives a first pass at 1280 px and 390 px and proves the commit and the account's stored role; it does not replace the page-by-page check.
 - [ ] Hosted checkpoint and reflection save, reload and readback on the private fixture only (section E).
-- [ ] The 42 instructor notes after the database change and import (section F); until then only the fail-closed panel can be checked.
+- [ ] Instructor notes are out of the release: the lesson editor shows no Instructor notes tab and nothing in the app asks for notes storage (section F).
 - [ ] Full privacy, citation and asset scan of the build and the served pages (sections D and G).
 - [ ] CI on the exact application commit, full history: all jobs, including the 18 tests that cannot run in the draft sandbox and the dependency scan (not green today).
 - [ ] Activation files: `node scripts/release/emit-course-activation-sql.mjs --check`, and that no file names a Game Lab id (section H).
@@ -44,14 +44,16 @@ That review covered 37 lessons and 5 stages as an admin on desktop, at historica
 ## E. Saving and conflicts (private fixture only)
 - [ ] Reflection and checkpoint save and read back after reload as the QA learner, on both fixture lessons.
 - [ ] Two tabs saving the same builder lesson: exactly one succeeds, the other is told to reload; no silent overwrite.
-- [ ] Switching between Learner content and Instructor notes tabs keeps unsaved edits.
 
-## F. Instructor notes (after runbook steps 1 and 4 only)
-- [ ] Admin and roster instructor read and save; reload returns the saved text.
-- [ ] Unrelated instructor, learner and anonymous: no panel, refused read and save, no rows.
-- [ ] Two simultaneous saves from the same revision: one winner, one conflict.
+## F. Instructor notes (removed from the release)
+- [ ] The lesson editor shows learner content only: no Instructor notes tab, section or message, as admin and as roster instructor.
+- [ ] No request to notes storage appears in the browser's network list while editing or learning.
 - [ ] No note text in any learner response or in the built site.
-- [ ] Until the notes database change is applied, the panel says notes are unavailable and stores nothing.
+
+## Exact commit and role (run first)
+- [ ] `<preview>/revision.json` shows the commit under test and `"dirty": false`.
+- [ ] `python3 scripts/qa/learner-release-check.py --origin <preview> --expect-commit <sha> --role student --expect held` ends with 0 failed, as the ordinary QA learner; the same with `--role instructor` as the unrelated QA instructor. Screenshots and a report are written to the `--out` folder.
+- [ ] Catalog, signed out and signed in: only courses with a playable lesson are listed. Before the readiness change is applied the browser's request to `catalog_ready_course_ids` answers "not found" once per page load and the catalog uses the published-section check; that one failed request is expected.
 
 ## Course 1 optional extra (slide 94 recording)
 - [ ] "Large Language Models and Hybrid Systems" shows the lesson picture, then an "Optional extra" video card with a written description, the slide 94 source line and a credit link to Transformer Explainer.
@@ -62,7 +64,7 @@ That review covered 37 lessons and 5 stages as an admin on desktop, at historica
 - [ ] Built site contains no personal chat or console links, no author-only files, no staff notes, no unredacted slide 47.
 
 ## H. Release mechanics (read-only review)
-- [ ] `docs/lms/main-project-release-runbook.md` order: database changes, permission tests and CI, independent QA, notes import, served release, activation, learner tests.
+- [ ] `docs/lms/main-project-release-runbook.md` order: readiness database change, permission tests and CI, independent QA, (no notes step), served release, activation, learner tests.
 - [ ] Each `docs/lms/release/activation/*-activate.sql` lists only its own course's lesson ids and refuses unfilled placeholders; each rollback stops on intervening writes in strict mode.
 - [ ] `node scripts/release/verify-served-frontend.mjs https://insightscollective.org` reports the reviewed release only after step 5; before it, "NOT THE REVIEWED RELEASE".
 
@@ -72,6 +74,6 @@ Release blockers: any B, D, E, F, G or H failure; any C failure that hides or co
 
 > Dottie — please run an independent retest of the Google AI Essentials integration draft.
 > Commit: `<full SHA from the latest owner report>` · Preview: `<draft preview link>`
-> Checklist: `docs/lms/dottie-retest-checklist.md` (the open list at the top, sections A–E, G and H now; F after the notes database change is applied).
+> Checklist: `docs/lms/dottie-retest-checklist.md` (the open list at the top, "Exact commit and role" first, then sections A–H; instructor notes are no longer part of the release).
 > Use only the QA admin, QA instructor and QA learner accounts and the private fixture course; credentials are in the project QA secrets. Please don't enrol in, publish or edit the six imported courses or Game Lab, and don't touch real learner records.
 > Please send back, per section: pass/fail, the screen width used, and for any failure the exact page and what you saw. Nothing will be activated for students until your findings are in.

@@ -11,7 +11,6 @@ import { UnifiedCanvasEditor } from '@/components/ui/unified-canvas-editor';
 import { QuizContentEditor } from '@/components/course/builder/QuizContentEditor';
 import type { ContentItem, ContentItemType } from '@/types/canvas';
 import { AiContentDialog, type AiContentContext } from '@/components/course/builder/AiContentDialog';
-import { InstructorNotesPanel } from './InstructorNotesPanel';
 import {
   useLessonSaveState,
   type LessonFields,
@@ -29,7 +28,6 @@ export interface LessonEditorPaneProps {
   onDelete?: (itemId: string) => void;
   /** Optional context that gives the AI generator richer prompts. */
   aiContext?: Omit<AiContentContext, 'lessonTitle' | 'lessonType'>;
-  showInstructorNotes?: boolean;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -156,7 +154,7 @@ export function LessonSaveStatusLine({
   );
 }
 
-export function LessonEditorPane({ item, saveQueue, onDelete, aiContext, showInstructorNotes = true }: LessonEditorPaneProps) {
+export function LessonEditorPane({ item, saveQueue, onDelete, aiContext }: LessonEditorPaneProps) {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiApplying, setAiApplying] = useState(false);
   const itemId = item?.id ?? null;
@@ -298,11 +296,6 @@ export function LessonEditorPane({ item, saveQueue, onDelete, aiContext, showIns
             </div>
           </div>
         )}
-
-        {showInstructorNotes && <details className="border-t border-border pt-4">
-          <summary className="cursor-pointer text-sm font-medium text-primary">Instructor notes</summary>
-          <div className="pt-4"><InstructorNotesPanel courseId={item.course_id} lessonId={item.id} /></div>
-        </details>}
 
         <AiContentDialog
           open={aiOpen}

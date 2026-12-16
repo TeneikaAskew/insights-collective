@@ -139,7 +139,7 @@ describe('release runbook', () => {
 
   it('orders migrations, permission tests and CI, independent QA, served release, activation, then learner tests', () => {
     const position = (pattern: RegExp) => headings.findIndex((h) => pattern.test(h));
-    const order = [/Database changes/, /Permission tests and CI/, /Independent QA/, /Serve the approved release/, /Exact-ID activation/, /Same-build learner tests/].map(position);
+    const order = [/Database change/, /Permission tests and CI/, /Independent QA/, /Serve the approved release/, /Exact-ID activation/, /Same-build learner tests/].map(position);
     expect(order.every((index) => index >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });

@@ -2,7 +2,7 @@
 // ABOUTME: Read-only check that a served site (or a build folder) carries the reviewed release's fail-closed course code
 // ABOUTME: and none of the private authoring material. It only sends GET requests and never signs in or writes anything.
 //
-// Usage: node scripts/release/verify-served-frontend.mjs <https origin | build dir> [--compare-dir <build of the approved commit>]
+// Usage: node scripts/release/verify-served-frontend.mjs <https origin | build dir> [--compare-dir <build of the approved commit>] [--expect-commit <40-char sha>]
 // Exit 0 only when every required marker is present and no forbidden pattern is found (and, with --compare-dir,
 // the served entry files are the same as that build's). Runbook step 5 runs it against the published site while
 // students are still held; activation (step 6) is refused until its result is recorded.
@@ -18,13 +18,14 @@ export const REQUIRED_MARKERS = [
   ['enrollment attempt refused without published curriculum', 'No published curriculum is available'],
   ['text-only slides shown as text cards', 'No picture on the original slides'],
   ['optional extra media card', 'guided-supplementary-media'],
-  ['staff notes fail closed without their storage', 'Instructor notes are unavailable until the approved main-project setup is applied'],
+  ['catalog checks for a playable lesson', 'catalog_ready_course_ids'],
 ];
 export const FORBIDDEN = [
   ['personal Gemini chat link', /gemini\.google\.com\/(?:u\/\d+\/)?app\/[0-9a-f]{8,}/],
   ['personal cloud console link', /console\.cloud\.google\.com\/[^\s"']*inv=/],
   ['author-only file name', /remaining_courses_content|instructor_review\.md|presenter_note_excerpts|instructor-notes-prepared/],
   ['unredacted slide 47 asset', /4a7dbf97-40cf-4e5b-ba06-83adefa285a0/],
+  ['instructor notes storage or screen (out of this release)', /lesson_instructor_notes|get_lesson_instructor_notes|save_lesson_instructor_notes|Save instructor notes/],
 ];
 const MAX_FILES = 600;
 const sha = (text) => createHash('sha256').update(text).digest('hex');
@@ -85,7 +86,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       same = JSON.stringify(built.entries) === JSON.stringify(served.entries);
       console.log(`${same ? 'same' : 'DIFFERENT'}  entry files compared with ${compareDir}`);
     }
-    const ok = verdict.ok && same;
+    let commitOk = true;
+    const expected = process.argv.includes('--expect-commit') ? process.argv[process.argv.indexOf('--expect-commit') + 1] : null;
+    if (expected) {
+      let revision = { commit: 'unreadable', dirty: null };
+      try { revision = JSON.parse(await (isOrigin ? originReader(target) : dirReader(target))('/revision.json')); } catch { /* reported below */ }
+      commitOk = /^[0-9a-f]{40}$/.test(expected) && revision.commit === expected && revision.dirty !== true;
+      console.log(`${commitOk ? 'same' : 'DIFFERENT'}  commit ${revision.commit}${revision.dirty ? ' with uncommitted changes' : ''}; expected ${expected}`);
+    }
+    const ok = verdict.ok && same && commitOk;
     console.log(ok ? 'SERVED RELEASE VERIFIED' : 'NOT THE REVIEWED RELEASE: keep students held.');
     process.exit(ok ? 0 : 1);
   } catch (error) {

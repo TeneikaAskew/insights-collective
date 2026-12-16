@@ -1,13 +1,13 @@
 # Google AI Essentials integration — open work
 
 - [x] Round 6: text-only slides as text cards, claim qualifiers with references, ten hosted lessons synced (37/37 match), readiness proposal reviewed and tightened, new readiness/notes/picture checks, artifact scan, runbook and retest checklist.
-- Main project: apply readiness enforcement, then instructor notes, verify live, import 42 notes (docs/lms/main-project-release-runbook.md) — cannot be done from a draft.
+- Main project: apply the readiness change only, verify live, refresh the function list (docs/lms/main-project-release-runbook.md) — cannot be done from a draft. PR #219's head again carries the notes file (f54f780d); it must be narrowed before merge.
 - Real Git/CI run of the full suite (18 sandbox-only failures must pass there) — needs repository access.
 - Dottie's independent retest (docs/lms/dottie-retest-checklist.md) — waits on her.
 - Controlled activation of 6 sections + 37 lessons and the application release — only after the gates above.
 - [x] Round 7: Nikki primary owner on seven courses, Course 5 instructor/team example, slide 47 original removed after preservation (docs/lms/round7-owner-decisions.md).
 - [x] Slide 94 Transformer Explainer video and poster added to Course 1 LLM lesson as an optional extra (docs/lms/round7-owner-decisions.md).
 - [x] PR #219 reviewed read-only (docs/lms/pr219-review.md): one required change (remove default table privileges on the notes table), function fixture refresh after applying; notes answers now checked for lesson identity and revision.
-- After readiness is live: apply docs/lms/proposals/catalog-readiness-aggregate.patch (lesson-level catalog readiness).
+- [x] Round 9 (owner scope change, 2026-12-16): instructor notes removed from the release and the editor, catalog asks the lesson-level readiness check with a fail-closed fallback, /revision.json commit stamp, learner/instructor release check at 1280 and 390 px.
 - [x] Round 8 (Dottie HOLD, 2026-12-16): exact-ID activation and rollback files with pre-state checks and audit snapshot, runbook reordered so the reviewed app is served before any lesson is public, seeds publish the parent last, served-release check, retest gaps listed (docs/lms/round8-release-gates.md).
 - Dependency scan is red on main and PR #219: in-range dependency PR against main, and an owner decision on React Router 7 (docs/lms/release/dependency-advisories.md).

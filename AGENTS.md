@@ -11,9 +11,10 @@
 - Require a readable published lesson in a published section on every app-side course publication path; empty delivery must not offer enrollment, playback, or completion because a published shell is not readiness.
 - Ignore obsolete discussion reads after lesson/account changes; expose current failures with retry so navigation cannot report stale errors or false empty discussions.
 - Clear permission state when account/course identity changes and ignore late role results; obsolete authorizations must not enable a different course editor.
-- Public course lists (catalog, landing page, site search) go through `filterCatalogReadyCourses`: a stored Published flag needs a readable published section, and a failed readiness read hides courses; enrollment counts only published sections.
-- Keep staff teaching notes behind separate course/lesson-authorized RPCs and storage, never learner settings or device storage; absent schema must disable editing rather than fall back publicly.
-- Keep lesson editor tab panels mounted but hidden to preserve drafts; cited instruction changes require explicit source-to-step review so links cannot silently drift to other claims.
+- Public course lists (catalog, landing page, site search) go through `filterCatalogReadyCourses`: it asks `catalog_ready_course_ids` (published lesson in a published section) and uses the published-section read only when that function is not installed; any other failure hides courses.
+- A function the app calls before it is installed is listed in `RPCS_AWAITING_INSTALL` (test double answers "not found", as live does) and removed when `db-functions.json` gains it, so tests never claim an uninstalled function exists.
+- Instructor notes are out of the product: no app file mounts the archived notes panel or service and no notes table, RPC or migration is added; private notes never go into learner settings, the bundle or device storage.
+- Cited instruction changes require explicit source-to-step review so links cannot silently drift to other claims.
 - Imported lessons whose source slides hold no picture render the slide words as native text cards (`illustration.slideText`), never an image slot; a missing picture is claimed only when the source inventory shows one.
 - Database helpers created for triggers revoke EXECUTE from `anon` and `authenticated` explicitly; this project's default privileges grant them directly, so revoking from PUBLIC alone leaves them callable.
 - Course seeds insert the parent as a draft, then children, and publish the parent last; reruns never change stored publication flags, because the readiness rule refuses a published parent without a published lesson.
