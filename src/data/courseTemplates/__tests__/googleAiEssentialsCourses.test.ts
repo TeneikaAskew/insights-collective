@@ -112,7 +112,9 @@ describe('Google AI Essentials pre-seed quality gate', () => {
     expect(text).toContain('not a universally validated workforce statistic');
     expect(text).toContain('average of one hour per day coding');
     expect(text).toContain('does not mean “seven hours lost”');
-    ['15%', '40%', '25%'].forEach((n) => expect(text).not.toContain(n));
+    expect(text).toContain('instructor/team-supplied example');
+    expect(text).toContain('Communications 15%, Coding/Debugging 20%, Documentation 40% and Alerts/Monitoring 25%');
+    expect(text).toContain('not a measured industry statistic');
     const citations = AUTHORED_COURSE_TEMPLATES[5].lessons[4].stage.citations!;
     expect(citations.map((c) => c.url)).toContain('https://www.erichorvitz.com/CHI_2007_Iqbal_Horvitz.pdf');
     expect(citations.some((c) => c.url.startsWith('https://aws.amazon.com/') && c.instructionIndex === 3)).toBe(true);

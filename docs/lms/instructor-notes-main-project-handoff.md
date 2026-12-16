@@ -24,7 +24,7 @@
 - Prepared sanitized teaching notes cover **42 exact existing lessons**: C1 6, C2 7, C3 4, C4 7, C5 7, HBCU 6, Game 5. These notes have **not been imported**.
 - Main-project import command, after schema and role QA: `bun scripts/qa/import-instructor-notes.mjs --file=/mnt/documents/.lovable/private-authoring/instructor-notes-prepared.json` (dry-run); then the same command with `--apply`. The designated admin password comes only from the process’s QA secret, never logs/chat.
 - The script validates the reviewed source hash, all 42 authorized course/lesson pairs and field lengths. It requires revision 0 and stops rather than overwriting an instructor’s existing notes. Each write uses the protected save RPC and readback. A partial failure stops; preserve completed rows, reconcile exact IDs, and do not blindly restart/import over them.
-- Source-era incorrect claims are quoted only in staff source notes with correction warnings. Slide 106’s 15/20/40/25 figures remain pending source/context with no invented category mapping. Raw private addresses and personal source links are retained only in the authoritative archive, not the sanitized teaching-note payload.
+- Source-era incorrect claims are quoted only in staff source notes with correction warnings. Slide 106’s 15/20/40/25 figures are the owner-confirmed instructor/team example (Communications 15, Coding/Debugging 20, Documentation 40, Alerts/Monitoring 25), labelled as such with no methodology claimed. Raw private addresses and personal source links are retained only in the authoritative archive, not the sanitized teaching-note payload.
 
 ## Required real-role verification after application
 
@@ -47,7 +47,7 @@ Use the existing production backend and designated private QA fixture, not anoth
 ## Rollback and release gates
 
 The proposed rollback revokes authenticated table/RPC access but preserves notes in place; re-grant the reviewed privileges to restore. A destructive uninstall is not supplied. The separate course-readiness enforcement proposal is still required before child activation. This notes migration, live role/conflict QA, independent retest, full real-Git/CI regression validation and historical-asset privacy disposition remain gates; parent publication intent and Nikki’s roster are preserved.
-Prepared private payload SHA-256: `fdcd2476934c43deab9c7bd5ed3b45d8711f644dba3a6e8f02aa02eed4d2d3b9`; 42 rows. This is a preparation checksum, not evidence of database import.
+Prepared private payload SHA-256: `0e5d186c938882e940c50c51e51f6b5c4f5d5d6ace17388e57a7013e66205066`; 42 rows. This is a preparation checksum, not evidence of database import.
 
 ## Dottie safe fixture handoff
 

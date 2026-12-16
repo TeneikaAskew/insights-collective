@@ -25,7 +25,7 @@ Commit and preview are recorded at the top of `docs/lms/round6-current-state.md`
 - [ ] Reference links beside claims open the stated public source (C1 l4, C2 l5, C2 l6, C3 l2, C3 l3, C5 l4, C5 l5).
 
 ## D. Content accuracy (learner text)
-- [ ] C5 l5: 27% is a share of task suspensions resumed after more than two hours (27 users, two weeks), not lost work time; 80/20 is attributed framing; AWS one hour per day is AWS's report; no 15/20/40/25 split.
+- [ ] C5 l5: 27% is a share of task suspensions resumed after more than two hours (27 users, two weeks), not lost work time; 80/20 is attributed framing; AWS one hour per day is AWS's report; the 15/20/40/25 split (Communications 15%, Coding/Debugging 20%, Documentation 40%, Alerts/Monitoring 25%) appears only as an "instructor/team-supplied example", not as an industry statistic.
 - [ ] C2 l6: controls are model-specific; top-p is cumulative probability; seed does not guarantee identical output; low temperature does not assure facts.
 - [ ] C3 l3: Mata v. Avianca, June 22 2023, $5,000 penalty, matches the cited order.
 - [ ] C3 l2, C5 l4, C1 l4–5, C2 l5: each states what is and is not verified.

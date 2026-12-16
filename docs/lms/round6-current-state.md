@@ -69,12 +69,12 @@ Earlier reports said slides 93–94 held no media. That over-read the supplied i
 | Section and lesson activation (6 + 37) | Not done | All gates, then runbook step 6 |
 | Application merge / publish | Not done | After the gates |
 
-## 7. Owner decisions still open
+## 7. Owner decisions — resolved Dec 16, 2026 (see `round7-owner-decisions.md`)
 
-- **D1** Make Nikki the primary owner (`instructor_id`) of the seven courses as well, or leave roster-only. Not needed for her (admin); needed before any non-admin instructor is assigned.
-- **D2** Slide 94 Transformer Explainer poster/video: omit, or place in Course 1's LLM lesson, and supply the deck or the two media files.
-- **D3** Delete the unredacted slide 47 pointer and hosted copy once a private original is confirmed.
-- **D4** The 15/20/40/25 use-case figures: supply the source, or confirm they are illustrative.
+- **D1** Done: Nikki is primary owner of all seven.
+- **D2** Approved (Course 1 LLM lesson, supplementary); **not imported** — the media pack was not available to the draft.
+- **D3** Done: hosted original and pointer removed after a byte-identical private copy was verified.
+- **D4** Done: instructor/team-supplied example, shown with that attribution.
 
 ## Change impact
 

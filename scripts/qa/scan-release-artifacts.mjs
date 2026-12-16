@@ -18,12 +18,8 @@ const rules = [
   ['staff notes storage in learner bundle data', /"(?:teaching_notes|discussion_prompts|demo_steps)"\s*:\s*"[^"]{20,}/],
 ];
 
-const pointer = 'src/assets/guided-labs/gae/course2_lesson12_slide47_2.jpg.asset.json';
-const literals = [];
-if (fs.existsSync(pointer)) {
-  const original = JSON.parse(fs.readFileSync(pointer, 'utf8'));
-  for (const key of ['asset_id', 'r2_key', 'url']) if (original[key]) literals.push([`unredacted slide 47 ${key}`, String(original[key])]);
-}
+// The unredacted slide 47 hosted object and its pointer are removed; its identity stays here so a build can never reintroduce it.
+const literals = [['unredacted slide 47 asset_id', '4a7dbf97-40cf-4e5b-ba06-83adefa285a0']];
 let notesChecked = 0;
 if (notesArg && fs.existsSync(notesArg)) {
   const strings = [];

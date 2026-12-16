@@ -9,6 +9,7 @@ const dir = path.resolve('src/assets/guided-labs/gae');
 const pointers = fs.readdirSync(dir).filter((f) => f.endsWith('.asset.json'));
 const mapSource = fs.readFileSync('src/data/courseTemplates/googleAiEssentialsAssets.ts', 'utf8');
 const ORIGINAL_SLIDE_47 = 'course2_lesson12_slide47_2.jpg.asset.json';
+const ORIGINAL_SLIDE_47_ASSET_ID = '4a7dbf97-40cf-4e5b-ba06-83adefa285a0';
 const read = (file: string) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
 
 function sourceFiles(root: string): string[] {
@@ -20,21 +21,21 @@ function sourceFiles(root: string): string[] {
 }
 
 describe('imported course picture pointers', () => {
-  it('loads every pointer except the unredacted slide 47 original, which nothing imports', () => {
+  it('loads every pointer, and the unredacted slide 47 original pointer is absent and imported by nothing', () => {
     const unused = pointers.filter((f) => !mapSource.includes(`/gae/${f}'`));
-    expect(unused).toEqual([ORIGINAL_SLIDE_47]);
+    expect(unused).toEqual([]);
+    expect(pointers).not.toContain(ORIGINAL_SLIDE_47);
     const importers = sourceFiles('src').filter((file) => fs.readFileSync(file, 'utf8').includes(ORIGINAL_SLIDE_47));
     expect(importers).toEqual([]);
   });
 
   it('serves the redacted copy for slide 47 and never the original object', () => {
-    const original = read(ORIGINAL_SLIDE_47);
     const redacted = read('slide47-privacy-redacted.png.asset.json');
     const shown = GAE_ASSETS['assets/course2_lesson12_slide47_2.jpg'];
     expect(shown.url).toBe(redacted.url);
-    expect(redacted.asset_id).not.toBe(original.asset_id);
+    expect(redacted.asset_id).not.toBe(ORIGINAL_SLIDE_47_ASSET_ID);
     Object.values(GAE_ASSETS).forEach((asset) => {
-      expect(asset.url).not.toBe(original.url);
+      expect(asset.url).not.toContain(ORIGINAL_SLIDE_47_ASSET_ID);
       expect(asset.url).toBeTruthy();
     });
   });

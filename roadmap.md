@@ -5,4 +5,5 @@
 - Real Git/CI run of the full suite (18 sandbox-only failures must pass there) — needs repository access.
 - Dottie's independent retest (docs/lms/dottie-retest-checklist.md) — waits on her.
 - Controlled activation of 6 sections + 37 lessons and the application release — only after the gates above.
-- Owner decisions D1–D4 in docs/lms/round6-current-state.md.
+- [x] Round 7: Nikki primary owner on seven courses, Course 5 instructor/team example, slide 47 original removed after preservation (docs/lms/round7-owner-decisions.md).
+- Slide 94 Transformer Explainer video and poster into Course 1 LLM lesson — waits on the media pack being attached.
