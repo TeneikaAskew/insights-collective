@@ -1,0 +1,147 @@
+diff --git a/src/test/catalogReadiness.test.ts b/src/test/catalogReadiness.test.ts
+index f0e94c2a..7fe56e52 100644
+--- a/src/test/catalogReadiness.test.ts
++++ b/src/test/catalogReadiness.test.ts
+@@ -1,31 +1,41 @@
+-// ABOUTME: Catalog readiness rule: a stored Published flag lists a course only with a readable published section,
+-// ABOUTME: and a failed availability read hides courses instead of listing unverified ones.
++// ABOUTME: Catalog readiness rule: a stored Published flag lists a course only with a published lesson in a published
++// ABOUTME: section (or, where that aggregate is absent, a readable published section); failed reads hide courses.
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+ 
+ const fixture = vi.hoisted(() => ({
+   rows: [] as { course_id: string }[],
+   error: null as { message: string } | null,
+   filters: [] as unknown[][],
++  rpc: { data: null as unknown, error: { code: 'PGRST202', message: 'not found' } as { code?: string; message: string } | null },
++  rpcCalls: [] as unknown[][],
++  moduleReads: 0,
+ }));
+ vi.mock('@/integrations/supabase/client', () => ({
+-  supabase: { from: (table: string) => {
+-    if (table !== 'modules') throw new Error(`Unexpected table ${table}`);
+-    const builder: any = {
+-      select: () => builder,
+-      eq: (...a: unknown[]) => { fixture.filters.push(['eq', ...a]); return builder; },
+-      in: (...a: unknown[]) => { fixture.filters.push(['in', ...a]); return builder; },
+-      then: (resolve: any, reject: any) => Promise.resolve({ data: fixture.rows, error: fixture.error }).then(resolve, reject),
+-    };
+-    return builder;
+-  } },
++  supabase: {
++    rpc: (...a: unknown[]) => { fixture.rpcCalls.push(a); return Promise.resolve(fixture.rpc); },
++    from: (table: string) => {
++      if (table !== 'modules') throw new Error(`Unexpected table ${table}`);
++      fixture.moduleReads += 1;
++      const builder: any = {
++        select: () => builder,
++        eq: (...a: unknown[]) => { fixture.filters.push(['eq', ...a]); return builder; },
++        in: (...a: unknown[]) => { fixture.filters.push(['in', ...a]); return builder; },
++        then: (resolve: any, reject: any) => Promise.resolve({ data: fixture.rows, error: fixture.error }).then(resolve, reject),
++      };
++      return builder;
++    },
++  },
+ }));
+ import { filterCatalogReadyCourses } from '@/utils/catalogReadiness';
+ 
+ const courses = [{ id: 'empty-shell' }, { id: 'ready' }];
+ 
+-beforeEach(() => { fixture.rows = []; fixture.error = null; fixture.filters = []; });
++beforeEach(() => {
++  fixture.rows = []; fixture.error = null; fixture.filters = []; fixture.rpcCalls = []; fixture.moduleReads = 0;
++  fixture.rpc = { data: null, error: { code: 'PGRST202', message: 'not found' } };
++});
+ 
+-describe('catalog readiness', () => {
++describe('catalog readiness without the database aggregate', () => {
+   it('hides a published course whose sections are all unpublished', async () => {
+     fixture.rows = [{ course_id: 'ready' }];
+     expect(await filterCatalogReadyCourses(courses)).toEqual([{ id: 'ready' }]);
+@@ -40,3 +50,37 @@ describe('catalog readiness', () => {
+     expect(await filterCatalogReadyCourses(courses)).toEqual([]);
+   });
+ });
++
++describe('catalog readiness with the database aggregate', () => {
++  it('lists only courses the database reports as having a published lesson, even with a published section', async () => {
++    fixture.rpc = { data: ['ready'], error: null };
++    fixture.rows = [{ course_id: 'ready' }, { course_id: 'empty-shell' }];
++    expect(await filterCatalogReadyCourses(courses)).toEqual([{ id: 'ready' }]);
++    expect(fixture.rpcCalls).toEqual([['catalog_ready_course_ids', { p_course_ids: ['empty-shell', 'ready'] }]]);
++    expect(fixture.moduleReads).toBe(0);
++  });
++  it('hides every course when the database reports none ready', async () => {
++    fixture.rpc = { data: [], error: null };
++    fixture.rows = [{ course_id: 'ready' }];
++    expect(await filterCatalogReadyCourses(courses)).toEqual([]);
++  });
++  it('never lists an id the caller did not ask about', async () => {
++    fixture.rpc = { data: ['ready', 'someone-elses-course'], error: null };
++    expect(await filterCatalogReadyCourses(courses)).toEqual([{ id: 'ready' }]);
++  });
++  it.each([
++    ['a denied call', { code: '42501', message: 'permission denied' }],
++    ['a server failure', { code: 'XX000', message: 'internal' }],
++    ['a network failure with no code', { message: 'Failed to fetch' }],
++  ])('fails closed on %s instead of falling back to the weaker section check', async (_label, error) => {
++    fixture.rpc = { data: null, error };
++    fixture.rows = [{ course_id: 'ready' }, { course_id: 'empty-shell' }];
++    expect(await filterCatalogReadyCourses(courses)).toEqual([]);
++    expect(fixture.moduleReads).toBe(0);
++  });
++  it('fails closed on an answer that is not a list', async () => {
++    fixture.rpc = { data: null, error: null };
++    fixture.rows = [{ course_id: 'ready' }];
++    expect(await filterCatalogReadyCourses(courses)).toEqual([]);
++  });
++});
+diff --git a/src/utils/catalogReadiness.ts b/src/utils/catalogReadiness.ts
+index c5a1c1e3..dd50d995 100644
+--- a/src/utils/catalogReadiness.ts
++++ b/src/utils/catalogReadiness.ts
+@@ -5,18 +5,40 @@ import { createLogger } from '@/utils/logger';
+ 
+ const logger = createLogger('catalogReadiness');
+ 
++// PostgREST and Postgres codes for "this function does not exist here".
++const AGGREGATE_ABSENT = ['PGRST202', '42883'];
++
+ /**
+- * Keep only courses with at least one published section. Public visitors cannot read lesson rows
+- * (content_items is enrollment-scoped), so a published section is the strongest readiness signal
+- * the browser can verify; full lesson-level readiness needs a database aggregate.
++ * Keep only courses that are ready for the public catalog.
++ *
++ * Where the database offers `catalog_ready_course_ids`, readiness is a published lesson inside a
++ * published section. Public visitors cannot read lesson rows themselves (content_items is
++ * enrollment-scoped), so where that aggregate is absent the strongest signal the browser can
++ * verify is a published section. Any other failed read hides the courses.
+  */
+ export async function filterCatalogReadyCourses<T extends { id: string }>(courses: T[]): Promise<T[]> {
+   if (courses.length === 0) return courses;
++  const ids = courses.map((c) => c.id);
++
++  const aggregate = await supabase.rpc('catalog_ready_course_ids' as never, { p_course_ids: ids } as never);
++  if (!aggregate.error) {
++    if (!Array.isArray(aggregate.data)) {
++      logger.warn('Course availability answer was not a list; hiding unverified courses');
++      return [];
++    }
++    const ready = new Set(aggregate.data as unknown as string[]);
++    return courses.filter((c) => ready.has(c.id));
++  }
++  if (!AGGREGATE_ABSENT.includes((aggregate.error as { code?: string }).code ?? '')) {
++    logger.warn('Could not verify course availability; hiding unverified courses:', aggregate.error);
++    return [];
++  }
++
+   const { data, error } = await supabase
+     .from('modules')
+     .select('course_id')
+     .eq('published', true)
+-    .in('course_id', courses.map((c) => c.id));
++    .in('course_id', ids);
+   if (error) {
+     logger.warn('Could not verify course availability; hiding unverified courses:', error);
+     return [];

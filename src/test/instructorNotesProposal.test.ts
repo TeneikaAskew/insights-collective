@@ -9,6 +9,14 @@ it('does not grant anonymous reads or authenticated direct writes', () => {
   expect(sql).not.toMatch(/GRANT.*TO anon/);
   expect(sql).toContain('FOR SELECT TO authenticated');
 });
+it('removes the default table privileges before granting read alone', () => {
+  // New public tables here start with every privilege for anon and authenticated; RLS does not cover TRUNCATE.
+  const revoke = 'REVOKE ALL ON public.lesson_instructor_notes FROM PUBLIC, anon, authenticated;';
+  expect(sql).toContain(revoke);
+  expect(sql.indexOf('CREATE TABLE public.lesson_instructor_notes')).toBeLessThan(sql.indexOf(revoke));
+  expect(sql.indexOf(revoke)).toBeLessThan(sql.indexOf('GRANT SELECT ON public.lesson_instructor_notes TO authenticated'));
+  expect((sql.match(/GRANT [^;]*ON public\.lesson_instructor_notes TO (?:anon|authenticated)/g) ?? [])).toHaveLength(1);
+});
 it('checks authenticated identity and exact course/lesson ownership and roster role', () => {
   expect(sql).toContain('auth.uid() IS NOT NULL');
   expect(sql).toContain('i.id = p_lesson_id AND c.id = p_course_id');

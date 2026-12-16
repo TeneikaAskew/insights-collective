@@ -8,9 +8,9 @@ Scope: the six imported courses, their six sections and 37 lessons, the existing
 
 | Gate | State on 2026-12-16 |
 |---|---|
-| G1 Readiness enforcement applied and verified live | Not applied (prepared, reviewed, parses) |
-| G2 Instructor-notes schema applied and role-verified live | Not applied (prepared, reviewed, parses) |
-| G3 Full suite green in real Git/CI with full history | Not run: no GitHub connection is available to this workspace |
+| G1 Readiness enforcement applied and verified live | Not applied; in draft PR #219, reviewed in `pr219-review.md` |
+| G2 Instructor-notes schema applied and role-verified live | Not applied; in draft PR #219, needs the table-privilege revoke (`pr219-review.md` F-A) |
+| G3 Full suite green in real Git/CI with full history | Open: `main` passes the three sandbox-bound files in CI, but this draft's tree has not run there (see `pr219-review.md`) |
 | G4 Independent retest by Dottie on the exact commit and preview | Not done |
 | G5 Release artifact privacy scan | Passed on the draft build; repeat on the release build |
 | G6 Historical private copies: owner decision recorded | Open (see `round6-current-state.md`) |
@@ -47,7 +47,7 @@ Review changes made in this round: helper functions are revoked from `anon` and 
 
 1. Copy `docs/lms/proposals/lesson-instructor-notes.sql` to `supabase/migrations/<next version>_lesson_instructor_notes.sql`; dispatch `db-migrate.yml` with `verify_table: lesson_instructor_notes`.
 2. Verify: ledger row; `relrowsecurity = true`; one SELECT policy; `has_table_privilege('anon', 'public.lesson_instructor_notes', 'select') = false`; `has_table_privilege('authenticated', ..., 'insert') = false`; both RPCs not executable by `anon`.
-3. Regenerate the managed database types through the platform.
+3. Regenerate the managed database types through the platform, and refresh `src/test/fixtures/db-functions.json` (`node scripts/audit/refresh-db-functions.mjs`) so the CI function check matches the live database; then apply `proposals/catalog-readiness-aggregate.patch`.
 4. Role matrix on the private fixture (see `instructor-notes-main-project-handoff.md`): admin and roster instructor read/save; unrelated instructor, learner and anonymous denied on RPC and table; two simultaneous saves give exactly one winner and one conflict.
 5. Import the 42 prepared notes: dry run, then `--apply`, with `scripts/qa/import-instructor-notes.mjs`. It requires revision 0 and stops rather than overwrite.
 

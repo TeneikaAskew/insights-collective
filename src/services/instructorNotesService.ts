@@ -29,12 +29,25 @@ function notesError(error: { code?: string; message?: string } | null): Error {
 }
 
 // The generated types will include these RPCs only after the main-project migration.
+// A saved answer is trusted only when it is for the lesson that was asked about and carries a usable revision;
+// anything else would let a later save overwrite the wrong notes or skip the conflict check.
+function confirmedRow(data: unknown, courseId: string, lessonId: string, minimumRevision: number): InstructorNotesRow {
+  const row = data as InstructorNotesRow;
+  const fields = Object.keys(EMPTY_INSTRUCTOR_NOTES) as (keyof InstructorNotesDraft)[];
+  if (!row || typeof row !== 'object' || row.course_id !== courseId || row.lesson_id !== lessonId
+    || !Number.isSafeInteger(row.revision) || row.revision < minimumRevision
+    || fields.some((field) => typeof row[field] !== 'string')) {
+    throw notesError(null);
+  }
+  return row;
+}
+
 const notesRpc = (name: string, args: Record<string, unknown>) => supabase.rpc(name as never, args as never);
 
 export async function readInstructorNotes(courseId: string, lessonId: string): Promise<InstructorNotesRow> {
   const { data, error } = await notesRpc('read_lesson_instructor_notes', { p_course_id: courseId, p_lesson_id: lessonId });
   if (error || !data) throw notesError(error);
-  return data as unknown as InstructorNotesRow;
+  return confirmedRow(data, courseId, lessonId, 0);
 }
 
 export async function saveInstructorNotes(courseId: string, lessonId: string, revision: number, draft: InstructorNotesDraft): Promise<InstructorNotesRow> {
@@ -46,5 +59,5 @@ export async function saveInstructorNotes(courseId: string, lessonId: string, re
     p_course_id: courseId, p_lesson_id: lessonId, p_expected_revision: revision, p_notes: draft,
   });
   if (error || !data) throw notesError(error);
-  return data as unknown as InstructorNotesRow;
+  return confirmedRow(data, courseId, lessonId, revision + 1);
 }

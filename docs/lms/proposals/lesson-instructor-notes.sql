@@ -14,6 +14,9 @@ CREATE TABLE public.lesson_instructor_notes (
   updated_by uuid NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+-- This project's default privileges grant every table privilege on new public tables to anon and authenticated,
+-- including TRUNCATE, which row-level security does not cover; remove them before granting read alone.
+REVOKE ALL ON public.lesson_instructor_notes FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.lesson_instructor_notes TO authenticated;
 GRANT ALL ON public.lesson_instructor_notes TO service_role;
 ALTER TABLE public.lesson_instructor_notes ENABLE ROW LEVEL SECURITY;

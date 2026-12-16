@@ -63,3 +63,29 @@ it.each(['ordinary learner', 'unrelated instructor', 'anonymous visitor'])('neve
   await expect(readInstructorNotes('course', 'lesson')).rejects.toThrow('assigned instructors');
   await expect(saveInstructorNotes('course', 'lesson', 0, EMPTY_INSTRUCTOR_NOTES)).rejects.toThrow('assigned instructors');
 });
+
+const saved = { ...EMPTY_INSTRUCTOR_NOTES, revision: 1, course_id: 'course', lesson_id: 'lesson' };
+it.each([
+  ['another lesson', { ...saved, lesson_id: 'other-lesson' }],
+  ['another course', { ...saved, course_id: 'other-course' }],
+  ['no revision', { ...saved, revision: undefined }],
+  ['a field that is not text', { ...saved, teaching_notes: null }],
+])('refuses a read answer for %s instead of showing it as this lesson\'s notes', async (_label, row) => {
+  f.rpc.mockResolvedValue({ data: row, error: null });
+  await expect(readInstructorNotes('course', 'lesson')).rejects.toThrow('Could not confirm');
+});
+it('refuses a save answer whose revision did not advance', async () => {
+  f.rpc.mockResolvedValue({ data: { ...saved, revision: 2 }, error: null });
+  await expect(saveInstructorNotes('course', 'lesson', 2, EMPTY_INSTRUCTOR_NOTES)).rejects.toThrow('Could not confirm');
+});
+it.each([
+  ['an unknown server error', { code: 'XX000', message: 'boom' }],
+  ['a network failure', { message: 'Failed to fetch' }],
+])('keeps the draft and reports %s without retrying or storing elsewhere', async (_label, error) => {
+  const setItem = vi.spyOn(Storage.prototype, 'setItem');
+  f.rpc.mockResolvedValue({ data: null, error });
+  await expect(saveInstructorNotes('course', 'lesson', 1, EMPTY_INSTRUCTOR_NOTES)).rejects.toThrow('Your draft remains here');
+  expect(f.rpc).toHaveBeenCalledTimes(1);
+  expect(setItem).not.toHaveBeenCalled();
+  setItem.mockRestore();
+});

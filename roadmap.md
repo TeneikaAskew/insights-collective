@@ -7,3 +7,5 @@
 - Controlled activation of 6 sections + 37 lessons and the application release — only after the gates above.
 - [x] Round 7: Nikki primary owner on seven courses, Course 5 instructor/team example, slide 47 original removed after preservation (docs/lms/round7-owner-decisions.md).
 - [x] Slide 94 Transformer Explainer video and poster added to Course 1 LLM lesson as an optional extra (docs/lms/round7-owner-decisions.md).
+- [x] PR #219 reviewed read-only (docs/lms/pr219-review.md): one required change (remove default table privileges on the notes table), function fixture refresh after applying; notes answers now checked for lesson identity and revision.
+- After readiness is live: apply docs/lms/proposals/catalog-readiness-aggregate.patch (lesson-level catalog readiness).

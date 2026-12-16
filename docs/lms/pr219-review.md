@@ -1,0 +1,66 @@
+<!-- ABOUTME: Review of GitHub PR #219 (two additive database changes) against the live schema, read-only. -->
+<!-- ABOUTME: Lists findings by severity, what CI on the PR does and does not prove, and the order of the remaining steps. -->
+# PR #219 review — course readiness and instructor notes (2026-12-16)
+
+Reviewed: PR #219, head `3ee82f0fa0a1673af4e476ccffcdb44d79567b3d` on `fix/google-ai-course-release-gates-20261216`, base `main` at `594026bc0fd95c2f761c84b394da5bc85978eefc`. Draft, open, two added files, 217 lines, nothing else. Read through the public GitHub API and read-only queries on the live database. Nothing was applied, deployed or written from this draft.
+
+## Identity
+
+| PR file | Compared with | Result |
+|---|---|---|
+| `20261216050000_course_readiness_enforcement.sql` | `docs/lms/proposals/course-readiness-enforcement.sql` at `846f9fa5` | Identical except the missing final newline |
+| `20261216050100_lesson_instructor_notes.sql` | `docs/lms/proposals/lesson-instructor-notes.sql` at `846f9fa5` | Identical |
+
+Versions `20261216050000` and `20261216050100` are later than the live ledger's latest (`20261214073132`) and unused in `supabase/migrations/`. `db-migrate.yml` inserts the ledger row first inside `psql --single-transaction`, so the notes file's own `BEGIN … COMMIT` commits schema and ledger together.
+
+## Findings
+
+### F-A (fix before applying) — notes table keeps the default privileges for `anon` and `authenticated`
+Live `pg_default_acl` for `postgres` in `public` grants `arwdDxt` on every new table to `anon` and `authenticated`. The notes file creates the table and then only *adds* `GRANT SELECT … TO authenticated`; it never removes the defaults. After applying as written:
+- `has_table_privilege('anon', 'public.lesson_instructor_notes', 'select')` is **true** and `has_table_privilege('authenticated', …, 'insert')` is **true**, so the runbook's own step 3.2 check fails.
+- Row-level security still denies every row read and write outside the one staff SELECT policy, so no note is readable or writable by a learner through the API. The gap is least privilege: TRUNCATE is not covered by row-level security, and any later permissive policy would immediately take effect for `anon`.
+
+Required change, directly after `CREATE TABLE` and before the `GRANT SELECT` (already made in the draft's proposal, with a test):
+```sql
+REVOKE ALL ON public.lesson_instructor_notes FROM PUBLIC, anon, authenticated;
+```
+
+### F-B (after applying, before CI is trusted again) — committed function list
+`src/test/mocks/supabase.ts` rejects any `supabase.rpc` name missing from `src/test/fixtures/db-functions.json`, and CI runs `node scripts/audit/refresh-db-functions.mjs --check` against the live database. Once either file is applied the live function list changes, so that check fails on `main` until the fixture is refreshed and committed. Do that in the same PR as soon as the workflow has run, before merging the application.
+
+### F-C (low) — stale header in the readiness file
+Lines 1–4 still say "PROPOSED (not applied)" and "Not a migration file". Reword when the file is next touched; it changes no behavior.
+
+### F-D (low) — roster role not filtered in `course_has_instructor`
+The publication rule accepts any roster row, while the enrollment and notes rules require `role = 'instructor'`. All seven live roster rows are `instructor`, so there is no present difference. Optional: add `AND ci.role = 'instructor'` for consistency.
+
+### Checked and found sound
+- Signatures called exist live: `has_role(uuid, app_role)`, `has_admin_access(uuid)`, `is_course_instructor(uuid, uuid)`; columns `courses.published/instructor_id`, `modules.course_id/published`, `content_items.id/course_id/module_id/published`, `course_instructors.course_id/user_id/role`.
+- Enrollment rule cannot be sidestepped by editing a row: `enrollments` has an INSERT policy (`auth.uid() = user_id`) and two SELECT policies, no UPDATE or DELETE policy.
+- Enrolled learners are exempt before any rejection (unique `(user_id, course_id)`), so the 34 existing enrollments and re-saves are unaffected.
+- Course visibility in the app never depends on `courses.status`, so a trigger on `published` alone covers publication.
+- Every SECURITY DEFINER function pins `search_path`; trigger and helper functions are revoked from `PUBLIC`, `anon` and `authenticated`; only `catalog_ready_course_ids` (ids only) is callable by browser roles.
+- Notes writes go only through the guarded writer: authorization first, exactly five text fields, 20,000-character cap, revision compare-and-swap with one winner, identity immutable, lesson tied to its course.
+- No policy on an existing table is created, altered or dropped; no existing row is written.
+
+### Known limits (not defects)
+- Unpublishing the last lesson of an already published course is not blocked; the course then stops accepting new enrollments and leaves the catalog through the app-side readiness filter.
+- A direct database session without a signed-in user (SQL editor) is treated like a learner by the enrollment rule; use the service role for server jobs.
+- Deleting a lesson or course deletes its notes (`ON DELETE CASCADE`); export before any such deletion.
+
+## What CI on PR #219 proves
+At review time: Secret Detection passed; Dependency Vulnerability Scan failed; CodeQL, Lint, License and Validate were still running. The Dependency scan also fails on `main` at `594026bc`, so it is pre-existing and not caused by this PR, but it is a real open security item and is not waived here.
+
+`main` at `594026bc` passes Test (Node 20 and 22) and contains `trufflehogExceptions`, `gbJobHolds` and `checkLearnerAuthGate`, the three files behind the 18 sandbox failures. That shows those tests pass in real CI on `main`. It does **not** cover the application changes in this draft: PR #219 carries only the two SQL files, and this draft is 26 commits ahead of its merge base (`bdf049b8`) with `main` one commit ahead. Gate G3 stays open until the draft's tree runs in CI on a branch targeting `main`.
+
+## Prepared, not wired: lesson-level catalog readiness
+`docs/lms/proposals/catalog-readiness-aggregate.patch` makes the public catalog use `catalog_ready_course_ids` (a published lesson in a published section) and fail closed on any error other than "function absent", where it keeps the current published-section check. It is held back because the repository's test harness refuses calls to functions that are not in the live database. Apply it after the readiness file is live and the function fixture is refreshed.
+
+## Order of the remaining steps
+1. Add the F-A line to PR #219; let CI finish; resolve or explicitly accept the Dependency scan with the owner.
+2. Dispatch `db-migrate.yml` on the PR branch for the readiness file, verify live (runbook 2.3–2.4).
+3. Dispatch for the notes file, verify live (runbook 3.2), including the two `has_table_privilege` checks being false.
+4. Refresh and commit `db-functions.json` (F-B); regenerate database types.
+5. From this draft: role matrix on the private fixture, then import the 42 notes with `scripts/qa/import-instructor-notes.mjs` (dry run, then `--apply`).
+6. Apply the catalog patch; run the draft's tree in CI against `main`.
+7. Dottie's retest on the exact commit and preview; only then the exact-ID activation and the application release.
