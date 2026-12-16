@@ -4,18 +4,18 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 const sql = fs.readFileSync('docs/lms/proposals/lesson-instructor-notes.sql', 'utf8');
 it('does not grant anonymous reads or authenticated direct writes', () => {
-  expect(sql).toContain('GRANT SELECT ON public.lesson_instructor_notes TO authenticated');
+  expect(sql).toContain('GRANT SELECT ON TABLE public.lesson_instructor_notes TO authenticated');
   expect(sql).not.toMatch(/GRANT (?:ALL|INSERT|UPDATE|DELETE).*TO authenticated/);
   expect(sql).not.toMatch(/GRANT.*TO anon/);
   expect(sql).toContain('FOR SELECT TO authenticated');
 });
 it('removes the default table privileges before granting read alone', () => {
   // New public tables here start with every privilege for anon and authenticated; RLS does not cover TRUNCATE.
-  const revoke = 'REVOKE ALL ON public.lesson_instructor_notes FROM PUBLIC, anon, authenticated;';
+  const revoke = 'REVOKE ALL ON TABLE public.lesson_instructor_notes FROM PUBLIC, anon, authenticated;';
   expect(sql).toContain(revoke);
   expect(sql.indexOf('CREATE TABLE public.lesson_instructor_notes')).toBeLessThan(sql.indexOf(revoke));
-  expect(sql.indexOf(revoke)).toBeLessThan(sql.indexOf('GRANT SELECT ON public.lesson_instructor_notes TO authenticated'));
-  expect((sql.match(/GRANT [^;]*ON public\.lesson_instructor_notes TO (?:anon|authenticated)/g) ?? [])).toHaveLength(1);
+  expect(sql.indexOf(revoke)).toBeLessThan(sql.indexOf('GRANT SELECT ON TABLE public.lesson_instructor_notes TO authenticated'));
+  expect((sql.match(/GRANT [^;]*ON (?:TABLE )?public\.lesson_instructor_notes TO (?:anon|authenticated)/g) ?? [])).toHaveLength(1);
 });
 it('checks authenticated identity and exact course/lesson ownership and roster role', () => {
   expect(sql).toContain('auth.uid() IS NOT NULL');
@@ -49,7 +49,10 @@ it('authorizes before reading or writing and removes anonymous execution from ev
     expect(text.indexOf('can_access_lesson_instructor_notes')).toBeGreaterThan(-1);
     expect(text.indexOf('can_access_lesson_instructor_notes')).toBeLessThan(text.search(/SELECT to_jsonb|INSERT INTO|UPDATE public/));
   }
-  expect((sql.match(/REVOKE ALL ON FUNCTION[^;]*FROM PUBLIC, anon/g) ?? [])).toHaveLength(4);
+  // Default privileges grant EXECUTE to browser roles directly, so each function is reset before any explicit grant.
+  expect((sql.match(/REVOKE ALL ON FUNCTION[^;]*FROM PUBLIC, anon, authenticated;/g) ?? [])).toHaveLength(4);
+  expect(sql).not.toMatch(/GRANT EXECUTE[^;]*TO[^;]*\banon\b/);
+  expect(sql).not.toMatch(/GRANT EXECUTE ON FUNCTION public\.validate_lesson_instructor_notes/);
   (sql.match(/SECURITY DEFINER[^\n]*/g) ?? []).forEach((line) => expect(line).toContain('SET search_path = public'));
 });
 it('rolls back by removing access while keeping every stored note', () => {

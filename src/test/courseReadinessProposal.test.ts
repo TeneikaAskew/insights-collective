@@ -13,6 +13,8 @@ describe('course readiness enforcement proposal', () => {
     expect(publish).toContain('NOT public.course_has_instructor(NEW.id, NEW.instructor_id)');
     expect(publish).toContain('NOT public.course_has_deliverable_lesson(NEW.id)');
     expect(body('course_has_deliverable_lesson')).toContain('m.published = true AND ci.published = true');
+    // Both the section and the lesson must belong to the requested course, so a lesson filed under another course's section never counts.
+    expect(body('course_has_deliverable_lesson')).toContain('m.course_id = p_course_id AND ci.course_id = p_course_id');
     expect(live).toContain('BEFORE INSERT OR UPDATE OF published ON public.courses');
   });
 

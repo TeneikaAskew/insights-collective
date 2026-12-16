@@ -64,3 +64,12 @@ At review time: Secret Detection passed; Dependency Vulnerability Scan failed; C
 5. From this draft: role matrix on the private fixture, then import the 42 notes with `scripts/qa/import-instructor-notes.mjs` (dry run, then `--apply`).
 6. Apply the catalog patch; run the draft's tree in CI against `main`.
 7. Dottie's retest on the exact commit and preview; only then the exact-ID activation and the application release.
+
+## Update after the PR was patched (head `65f5b737b06fe5ab68621cdf066e204e7fc646e8`)
+
+Read again through the public GitHub API; still two added files, still draft, nothing applied.
+- F-A is closed in the PR: the notes file now runs `REVOKE ALL ON TABLE public.lesson_instructor_notes FROM PUBLIC, anon, authenticated` before the single `GRANT SELECT … TO authenticated`, and resets EXECUTE on all four functions for `PUBLIC, anon, authenticated` before granting the three callable ones to `authenticated, service_role`. `validate_lesson_instructor_notes()` gets no grant. The read policy's helper stays executable by `authenticated`, which the policy needs.
+- Readiness: `course_has_deliverable_lesson` now requires `m.course_id = p_course_id AND ci.course_id = p_course_id`, so a lesson filed under another course's section never counts.
+- The draft's reference copies in `docs/lms/proposals/` were replaced with the PR's bytes (no second migration file was added), and the static checks were updated to the patched wording.
+- F-B still applies after the workflow runs (function fixture refresh).
+- Checks on that head when read: Lint, Secret Detection and License passed; Dependency Vulnerability Scan failed (`release/dependency-advisories.md`); Test (Node 20/22), Validate and CodeQL were still running.

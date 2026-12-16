@@ -2,7 +2,18 @@
 <!-- ABOUTME: Lists what to verify, with which role, and what counts as a release blocker; holds no credentials. -->
 # Independent retest checklist (Dottie)
 
-Commit and preview are recorded at the top of `docs/lms/round6-current-state.md`. Use the designated QA admin, QA instructor and ordinary QA learner accounts; passwords come from the project's QA secrets, never chat or logs. Use the private fixture course `2b03903a-5d2b-45e8-a2f0-5df2d35f45d2` for anything that saves. Do not use or change real learner records.
+Commit and preview: the latest integration draft commit named in the owner report for `docs/lms/round8-release-gates.md`, not the historical `23aa405d` reviewed on 2026-12-16. Use the designated QA admin, QA instructor and ordinary QA learner accounts; passwords come from the project's QA secrets, never chat or logs. Use the private fixture course `2b03903a-5d2b-45e8-a2f0-5df2d35f45d2` for anything that saves. Do not use or change real learner records.
+
+## Open from the 2026-12-16 report (verdict HOLD)
+
+That review covered 37 lessons and 5 stages as an admin on desktop, at historical commit `23aa405d`. It is not a learner sign-off. Still to verify, fresh, on the latest commit:
+- [ ] Real ordinary learner and real unrelated instructor (not admin): access to the six held courses, builder and quiz answer keys, through pages and direct data requests (section B).
+- [ ] Exact 390 px width for every learner-facing page checked (sections B and C).
+- [ ] Hosted checkpoint and reflection save, reload and readback on the private fixture only (section E).
+- [ ] The 42 instructor notes after the database change and import (section F); until then only the fail-closed panel can be checked.
+- [ ] Full privacy, citation and asset scan of the build and the served pages (sections D and G).
+- [ ] CI on the exact application commit, full history: all jobs, including the 18 tests that cannot run in the draft sandbox and the dependency scan (not green today).
+- [ ] Activation files: `node scripts/release/emit-course-activation-sql.mjs --check`, and that no file names a Game Lab id (section H).
 
 ## A. State (read-only)
 - [ ] Nikki Askew is on the instructor roster of all seven courses (six imported + Game Lab); no other roster entries.
@@ -15,7 +26,7 @@ Commit and preview are recorded at the top of `docs/lms/round6-current-state.md`
 - [ ] Direct data requests for the six courses' sections and lessons return nothing.
 - [ ] Quiz answer column is refused; no answers retrievable.
 - [ ] Game Lab still plays for an enrolled learner.
-- [ ] Known open gap until the readiness change is applied: a learner can still create an enrollment row for a held course through a direct request (they still see no lessons). Confirm it is closed after step 2 of the runbook.
+- [ ] Known open gap until the readiness change is applied: a learner can still create an enrollment row for a held course through a direct request (they still see no lessons). Confirm it is closed in step 2 of the runbook (after the readiness change is applied in step 1).
 
 ## C. Admin / instructor preview of all 37 lessons, desktop and 390 px
 - [ ] Each lesson opens; picture or text card, prompt, reflection and checkpoint render; no horizontal scrolling.
@@ -35,12 +46,12 @@ Commit and preview are recorded at the top of `docs/lms/round6-current-state.md`
 - [ ] Two tabs saving the same builder lesson: exactly one succeeds, the other is told to reload; no silent overwrite.
 - [ ] Switching between Learner content and Instructor notes tabs keeps unsaved edits.
 
-## F. Instructor notes (after runbook step 3 only)
+## F. Instructor notes (after runbook steps 1 and 4 only)
 - [ ] Admin and roster instructor read and save; reload returns the saved text.
 - [ ] Unrelated instructor, learner and anonymous: no panel, refused read and save, no rows.
 - [ ] Two simultaneous saves from the same revision: one winner, one conflict.
 - [ ] No note text in any learner response or in the built site.
-- [ ] Until step 3, the panel says notes are unavailable and stores nothing.
+- [ ] Until the notes database change is applied, the panel says notes are unavailable and stores nothing.
 
 ## Course 1 optional extra (slide 94 recording)
 - [ ] "Large Language Models and Hybrid Systems" shows the lesson picture, then an "Optional extra" video card with a written description, the slide 94 source line and a credit link to Transformer Explainer.
@@ -50,12 +61,17 @@ Commit and preview are recorded at the top of `docs/lms/round6-current-state.md`
 ## G. Privacy
 - [ ] Built site contains no personal chat or console links, no author-only files, no staff notes, no unredacted slide 47.
 
-Release blockers: any B, D, E, F or G failure; any C failure that hides or corrupts lesson content.
+## H. Release mechanics (read-only review)
+- [ ] `docs/lms/main-project-release-runbook.md` order: database changes, permission tests and CI, independent QA, notes import, served release, activation, learner tests.
+- [ ] Each `docs/lms/release/activation/*-activate.sql` lists only its own course's lesson ids and refuses unfilled placeholders; each rollback stops on intervening writes in strict mode.
+- [ ] `node scripts/release/verify-served-frontend.mjs https://insightscollective.org` reports the reviewed release only after step 5; before it, "NOT THE REVIEWED RELEASE".
+
+Release blockers: any B, D, E, F, G or H failure; any C failure that hides or corrupts lesson content.
 
 ## Copy-ready request
 
 > Dottie — please run an independent retest of the Google AI Essentials integration draft.
-> Commit: `<full SHA from round6-current-state.md>` · Preview: `<draft preview link>`
-> Checklist: `docs/lms/dottie-retest-checklist.md` (sections A–E and G now; F after the notes database change is applied).
+> Commit: `<full SHA from the latest owner report>` · Preview: `<draft preview link>`
+> Checklist: `docs/lms/dottie-retest-checklist.md` (the open list at the top, sections A–E, G and H now; F after the notes database change is applied).
 > Use only the QA admin, QA instructor and QA learner accounts and the private fixture course; credentials are in the project QA secrets. Please don't enrol in, publish or edit the six imported courses or Game Lab, and don't touch real learner records.
 > Please send back, per section: pass/fail, the screen width used, and for any failure the exact page and what you saw. Nothing will be activated for students until your findings are in.

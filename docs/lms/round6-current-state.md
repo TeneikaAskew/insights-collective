@@ -1,5 +1,7 @@
 <!-- ABOUTME: Authoritative state of the Google AI Essentials integration on 2026-12-16: what is verified, what was done this round, what blocks release. -->
 <!-- ABOUTME: Every state line comes from a live read this round; nothing here claims a database change, release or student activation that did not happen. -->
+> Step numbers in this dated record refer to the runbook as it was on 2026-12-16 morning; the current order is in `main-project-release-runbook.md`.
+
 # Round 6 — current state, actions and blockers (2026-12-16)
 
 Retest target: the tip of draft branch `thr_funcmb77tetz` (the commit containing this file; its full SHA is in the owner report). Preview: the integration draft preview. Previous reviewed commit: `e6022973460be64d1f5dede7bfb3bd1cf8a5fdeb`.

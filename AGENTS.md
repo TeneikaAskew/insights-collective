@@ -16,6 +16,8 @@
 - Keep lesson editor tab panels mounted but hidden to preserve drafts; cited instruction changes require explicit source-to-step review so links cannot silently drift to other claims.
 - Imported lessons whose source slides hold no picture render the slide words as native text cards (`illustration.slideText`), never an image slot; a missing picture is claimed only when the source inventory shows one.
 - Database helpers created for triggers revoke EXECUTE from `anon` and `authenticated` explicitly; this project's default privileges grant them directly, so revoking from PUBLIC alone leaves them callable.
+- Course seeds insert the parent as a draft, then children, and publish the parent last; reruns never change stored publication flags, because the readiness rule refuses a published parent without a published lesson.
+- Course activation SQL is generated from an exact-ID manifest with stored pre-state checks and an audit snapshot; never hand-write a section-wide publication update, since it would publish rows nobody reviewed.
 
 # Test harness
 - CI tests that pin working-tree blob ids compute them in-process (sha1 of `blob <len>\0<bytes>`) instead of `git hash-object`, so they run where git subcommands are restricted.

@@ -9,3 +9,5 @@
 - [x] Slide 94 Transformer Explainer video and poster added to Course 1 LLM lesson as an optional extra (docs/lms/round7-owner-decisions.md).
 - [x] PR #219 reviewed read-only (docs/lms/pr219-review.md): one required change (remove default table privileges on the notes table), function fixture refresh after applying; notes answers now checked for lesson identity and revision.
 - After readiness is live: apply docs/lms/proposals/catalog-readiness-aggregate.patch (lesson-level catalog readiness).
+- [x] Round 8 (Dottie HOLD, 2026-12-16): exact-ID activation and rollback files with pre-state checks and audit snapshot, runbook reordered so the reviewed app is served before any lesson is public, seeds publish the parent last, served-release check, retest gaps listed (docs/lms/round8-release-gates.md).
+- Dependency scan is red on main and PR #219: in-range dependency PR against main, and an owner decision on React Router 7 (docs/lms/release/dependency-advisories.md).
