@@ -28,7 +28,7 @@ const KNOWN_RPCS = new Set<string>(DB_FUNCTIONS as string[]);
  */
 export const RPCS_AWAITING_INSTALL: readonly string[] = ['catalog_ready_course_ids'];
 
-async function defaultRpc(name: string) {
+async function defaultRpc(name: string): Promise<{ data: any; error: any }> {
   if (RPCS_AWAITING_INSTALL.includes(name) && !KNOWN_RPCS.has(name)) {
     return { data: null, error: { code: 'PGRST202', message: `Could not find the function public.${name} in the schema cache` } };
   }
