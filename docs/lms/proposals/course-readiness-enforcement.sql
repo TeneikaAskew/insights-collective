@@ -46,7 +46,18 @@ CREATE TRIGGER enforce_course_publication_readiness
 CREATE OR REPLACE FUNCTION public.enforce_enrollment_readiness()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
-  IF public.has_admin_access(auth.uid()) OR public.is_course_instructor(auth.uid(), NEW.course_id) THEN
+  -- Trusted server-side jobs use the service role; browser sessions never carry that role.
+  IF coalesce(auth.role(), '') = 'service_role' THEN
+    RETURN NEW;
+  END IF;
+  -- Saving an enrollment that already exists (upsert) is not a new enrollment; enrolled learners are never blocked.
+  IF EXISTS (SELECT 1 FROM public.enrollments e WHERE e.user_id = NEW.user_id AND e.course_id = NEW.course_id) THEN
+    RETURN NEW;
+  END IF;
+  -- is_course_instructor reads the course owner and course_assignments only, so the instructor roster is checked here too.
+  IF public.has_admin_access(auth.uid()) OR public.is_course_instructor(auth.uid(), NEW.course_id)
+     OR EXISTS (SELECT 1 FROM public.course_instructors ci
+                WHERE ci.course_id = NEW.course_id AND ci.user_id = auth.uid() AND ci.role = 'instructor') THEN
     RETURN NEW;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM public.courses c WHERE c.id = NEW.course_id AND c.published = true)
@@ -70,8 +81,12 @@ RETURNS SETOF uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public
 $$;
 REVOKE ALL ON FUNCTION public.catalog_ready_course_ids(uuid[]) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.catalog_ready_course_ids(uuid[]) TO anon, authenticated;
-REVOKE ALL ON FUNCTION public.course_has_deliverable_lesson(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION public.course_has_instructor(uuid, uuid) FROM PUBLIC;
+-- This project's default privileges grant EXECUTE on new public functions to anon and authenticated directly,
+-- so revoking from PUBLIC alone would leave the helpers callable through the API.
+REVOKE ALL ON FUNCTION public.course_has_deliverable_lesson(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.course_has_instructor(uuid, uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.enforce_course_publication_readiness() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.enforce_enrollment_readiness() FROM PUBLIC, anon, authenticated;
 
 -- ROLLBACK (run in this order to remove everything above):
 -- DROP TRIGGER IF EXISTS enforce_enrollment_readiness ON public.enrollments;
@@ -82,11 +97,7 @@ REVOKE ALL ON FUNCTION public.course_has_instructor(uuid, uuid) FROM PUBLIC;
 -- DROP FUNCTION IF EXISTS public.course_has_instructor(uuid, uuid);
 -- DROP FUNCTION IF EXISTS public.course_has_deliverable_lesson(uuid);
 
--- OWNER-APPROVED DATA RECONCILIATION (separate step, NOT part of the schema change; record pre-state first):
--- Make the six held shells Draft/unavailable while preserving all content rows:
--- UPDATE public.courses SET published = false, status = 'draft', updated_at = now()
---  WHERE id IN ('a1e55000-0000-4000-8000-0000000000c1','a1e55000-0000-4000-8000-0000000000c2','a1e55000-0000-4000-8000-0000000000c3',
---               'a1e55000-0000-4000-8000-0000000000c4','a1e55000-0000-4000-8000-0000000000c5','a1e55000-0000-4000-8000-0000000000b2')
---    AND published = true;   -- expected: 6 rows
--- Rollback of that data step (restores the recorded 2026-12-14 pre-state exactly):
--- UPDATE public.courses SET published = true, status = 'published', updated_at = now() WHERE id IN (<same six ids>);
+-- DATA: this schema change writes no course, section, lesson, enrollment or progress row.
+-- The owner intentionally published the six imported course parents, so they are NOT set back to Draft.
+-- Section and lesson activation is a separate, owner-approved, exact-ID step recorded in
+-- docs/lms/main-project-release-runbook.md and runs only after every release gate passes.

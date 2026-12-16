@@ -130,6 +130,54 @@ describe('Google AI Essentials pre-seed quality gate', () => {
     expect(text).toContain('does not guarantee faster total completion');
   });
 
+  it('shows the words of the text-only source slides, split per text shape and unedited', () => {
+    const stage = (n: 1 | 2 | 3 | 5, id: string) => AUTHORED_COURSE_TEMPLATES[n].lessons.map((l) => l.stage).find((s) => s.id === id)!;
+    expect(stage(1, 'gae-c1-l03').illustration.slideText).toEqual([
+      { slide: 21, lines: ['What is AI?', 'Tell me what you think?'] },
+      { slide: 22, lines: ['Machines learning and adapting to make decisions mimicking humans'] },
+    ]);
+    expect(stage(2, 'gae-c2-l02').illustration.slideText).toEqual([
+      { slide: 37, lines: ['Context', 'What’s the scenario?', 'Instruct', 'What should the response include/exclude (examples)?', 'Refine', 'Iterate and improve'] },
+    ]);
+    expect(stage(3, 'gae-c3-l04').illustration.slideText!.map((c) => [c.slide, c.lines.length])).toEqual([[64, 2]]);
+    expect(stage(5, 'gae-c5-l01').illustration.slideText!.map((c) => [c.slide, c.lines.length])).toEqual([[95, 2], [96, 1], [97, 4]]);
+    const all = templates.flatMap((t) => t.lessons.map((l) => l.stage));
+    all.filter((s) => s.illustration.imageUrl).forEach((s) => expect(s.illustration.slideText).toBeUndefined());
+    expect(JSON.stringify(all)).not.toMatch(/Source asset needed|No extracted image/);
+  });
+
+  it('qualifies the flagged claims in the learner text itself and cites a public source beside them', () => {
+    const stage = (n: 1 | 2 | 3 | 5, id: string) => AUTHORED_COURSE_TEMPLATES[n].lessons.map((l) => l.stage).find((s) => s.id === id)!;
+    const text = (n: 1 | 2 | 3 | 5, id: string) => stage(n, id).instructions.join(' ');
+    expect(text(1, 'gae-c1-l04')).toContain('not verified claims about any named vendor');
+    expect(text(1, 'gae-c1-l05')).toContain('has not been verified as a description of any real tax product');
+    expect(text(2, 'gae-c2-l05')).toContain('as they looked when it was written');
+    expect(text(3, 'gae-c3-l02')).toContain('one dated fact check of one clip');
+    const legal = text(3, 'gae-c3-l03');
+    expect(legal).toContain('Mata v. Avianca');
+    expect(legal).toContain('June 22, 2023');
+    expect(legal).toContain('$5,000 penalty');
+    expect(legal).toContain('nothing inherently improper about using a reliable AI tool');
+    expect(legal).toContain('has not been independently re-verified');
+    const ats = text(5, 'gae-c5-l04');
+    expect(ats).toContain('not a verified description of a named product');
+    expect(ats).toContain('not a measurement of how any particular applicant tracking system');
+    const cited: [1 | 2 | 3 | 5, string, string][] = [
+      [1, 'gae-c1-l04', 'developers.google.com'], [2, 'gae-c2-l05', 'ai.google.dev'], [3, 'gae-c3-l02', 'leadstories.com'],
+      [3, 'gae-c3-l03', 'uscourts.gov'], [5, 'gae-c5-l04', 'hbs.edu'],
+    ];
+    cited.forEach(([n, id, host]) => {
+      const s = stage(n, id);
+      expect(s.citations!.length).toBeGreaterThan(0);
+      s.citations!.forEach((c) => {
+        expect(c.url).toMatch(/^https:\/\//);
+        expect(c.url).toContain(host);
+        // The reference sits on an explanation paragraph, never on the activity step.
+        expect(c.instructionIndex).toBeLessThan(s.instructions.length - 1);
+      });
+    });
+  });
+
   it('adapts the original active-learning timing for independent learners', () => {
     expect(AUTHORED_COURSE_TEMPLATES[2].lessons[2].stage.instructions.join(' ')).toContain('3 minutes listing');
     expect(AUTHORED_COURSE_TEMPLATES[2].lessons[3].stage.instructions.join(' ')).toContain('5 minutes for a genuine draft');

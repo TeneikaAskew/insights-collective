@@ -75,6 +75,8 @@ export interface GuidedIllustration {
   /** 'pending-import' renders a labeled empty screenshot slot instead of a picture. */
   /** pending-import: an authentic image is still to come; text-only-source: the source slides contain no picture. */
   assetStatus?: 'pending-import' | 'text-only-source';
+  /** Verbatim text of text-only source slides, one entry per slide and one line per text shape; rendered as native text cards. */
+  slideText?: { slide: number; lines: string[] }[];
 }
 
 export interface GuidedStage {

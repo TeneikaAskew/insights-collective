@@ -274,7 +274,14 @@
       "Illustrative tax use cases in slides are teaching examples, not confirmed product-implementation facts."
      ],
      "content_status": "authored_adaptation_review_required",
-     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation"
+     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation",
+     "learner_citations": [
+      {
+       "instructionIndex": 0,
+       "label": "Google for Developers: What is machine learning?",
+       "url": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml"
+      }
+     ]
     },
     {
      "id": "gae-c1-l05",
@@ -287,7 +294,7 @@
      ],
      "duration_minutes_estimate": 13,
      "objective": "Describe the role of LLMs and distinguish language generation from other ML and automation.",
-     "student_explanation": "The slide introduces LLMs as systems that can interpret and generate text and applies this to conversational assistance for tax questions. It also introduces the possibility of combining ML techniques. Do not infer that an LLM automatically contains the other three learning mechanisms or that a tax chatbot can file accurately without verified sources and human review.\n\nImagine asking a tax assistant, “What deductions might apply to a freelancer?” An LLM can help explain language or draft questions, while rules and other models may handle classification. A conversational answer is not tax authority: check current primary guidance and consult qualified advice before acting.",
+     "student_explanation": "The slide introduces LLMs as systems that can interpret and generate text and applies this to conversational assistance for tax questions. It also introduces the possibility of combining ML techniques. Do not infer that an LLM automatically contains the other three learning mechanisms or that a tax chatbot can file accurately without verified sources and human review.\n\nImagine asking a tax assistant, “What deductions might apply to a freelancer?” An LLM can help explain language or draft questions, while rules and other models may handle classification. A conversational answer is not tax authority: check current primary guidance and consult qualified advice before acting. The slide’s tax-assistant scenario is a teaching illustration from the deck; it has not been verified as a description of any real tax product.",
      "guided_activity": "Sketch a conversational tax-help workflow that separates the language interface, verified rule lookup, calculations, and human review. Identify where mistakes could occur.",
      "reflection_question": "Why is a fluent answer not proof that a tax calculation is correct?",
      "expected_deliverable": "A four-part workflow map with an explicit verification step.",
@@ -581,7 +588,7 @@
      ],
      "duration_minutes_estimate": 13,
      "objective": "Explain the difference between grounding sources and formatting outputs.",
-     "student_explanation": "The slide contrasts Google/Search/Maps grounding, grounding using user-provided documents, and structured output such as JSON. The distinction is source of evidence versus output format; a JSON result is not necessarily factually correct.\n\nGrounding is like asking a friend to look something up before answering, or handing them your notes and asking them to answer from those notes. You still need to check what they found and whether it supports the answer. A JSON schema is a container for an answer, not evidence that its contents are true. Search, Maps and document-grounding availability depends on the chosen product and model.",
+     "student_explanation": "The slide contrasts Google/Search/Maps grounding, grounding using user-provided documents, and structured output such as JSON. The distinction is source of evidence versus output format; a JSON result is not necessarily factually correct. The deck shows Google’s controls as they looked when it was written; current names, locations and model support may differ, so check the live product and its documentation.\n\nGrounding is like asking a friend to look something up before answering, or handing them your notes and asking them to answer from those notes. You still need to check what they found and whether it supports the answer. A JSON schema is a container for an answer, not evidence that its contents are true. Search, Maps and document-grounding availability depends on the chosen product and model.",
      "guided_activity": "Write a prompt requiring a source-supported answer about a current topic and a fixed JSON structure with fields claim, source, uncertainty. Check whether each claim really has evidence.",
      "reflection_question": "Can structured JSON be factually wrong?",
      "expected_deliverable": "A simple JSON schema and a source-verification checklist.",
@@ -617,7 +624,19 @@
       "Google interfaces, model controls, and parameter limits can change; verify the live UI before teaching."
      ],
      "content_status": "authored_adaptation_review_required",
-     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation"
+     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation",
+     "learner_citations": [
+      {
+       "instructionIndex": 1,
+       "label": "Google: Grounding with Google Search",
+       "url": "https://ai.google.dev/gemini-api/docs/google-search"
+      },
+      {
+       "instructionIndex": 1,
+       "label": "Google: Structured outputs",
+       "url": "https://ai.google.dev/gemini-api/docs/structured-output"
+      }
+     ]
     },
     {
      "id": "gae-c2-l06",
@@ -825,7 +844,7 @@
      ],
      "duration_minutes_estimate": 16,
      "objective": "Explain the risks of synthetic media beyond whether content is amusing.",
-     "student_explanation": "The speaker notes analyze a fabricated kangaroo-on-a-plane video and its potential effects on trust in legitimate service animals, credibility of images, public narratives and stereotypes. The case is a discussion exercise, not verification that the depicted event occurred.",
+     "student_explanation": "The speaker notes analyze a fabricated kangaroo-on-a-plane video and its potential effects on trust in legitimate service animals, credibility of images, public narratives and stereotypes. The case is a discussion exercise, not verification that the depicted event occurred.\n\nA Lead Stories fact check dated May 28, 2025 reported that the clip originated on an account that produces AI-generated content, and pointed to the garbled text on the boarding pass and the non-existent language spoken in the video as clues. That is one dated fact check of one clip, not a rule for spotting every synthetic video: such clues change as tools improve, so look for the original source and independent confirmation. The effects on trust discussed in the notes are discussion points, not measured outcomes.",
      "guided_activity": "Evaluate a fictional viral clip using four questions: Is it authentic? Who might be harmed? What claim is spreading? What evidence should be checked before reposting?",
      "reflection_question": "Can a fake visual create consequences even if the author intends it as a joke?",
      "expected_deliverable": "A four-question authenticity review.",
@@ -847,7 +866,14 @@
       "Preserve source-era context; do not imply media or legal incidents were independently reverified."
      ],
      "content_status": "authored_adaptation_review_required",
-     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation"
+     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation",
+     "learner_citations": [
+      {
+       "instructionIndex": 1,
+       "label": "Lead Stories fact check (May 28, 2025)",
+       "url": "https://leadstories.com/hoax-alert/2025/05/fact-check-emotional-support-kangaroo-airport-plane-flight.html"
+      }
+     ]
     },
     {
      "id": "gae-c3-l03",
@@ -860,7 +886,7 @@
      ],
      "duration_minutes_estimate": 20,
      "objective": "Detect unsupported AI claims and understand why fluent but false citations can cause harm.",
-     "student_explanation": "The deck uses reporting about AI-generated false legal citations as a consequential example. Students should recognize invented sources and quotes, rather than assuming citation formatting proves validity. These are historical examples from the source deck.",
+     "student_explanation": "The deck uses reporting about AI-generated false legal citations as a consequential example. Students should recognize invented sources and quotes, rather than assuming citation formatting proves validity. These are historical examples from the source deck.\n\nOne documented case is Mata v. Avianca. On June 22, 2023, a federal court in New York sanctioned attorneys who submitted non-existent judicial opinions with fake quotes and citations created by ChatGPT and then continued to stand by them; the court ordered a $5,000 penalty. The same opinion says there is nothing inherently improper about using a reliable AI tool for assistance: the failure was not checking the output. Any other incident the deck mentions has not been independently re-verified for this course, so check a current primary source before repeating it. This is not legal advice.",
      "guided_activity": "Review a sample answer containing three alleged facts or citations. Identify which are verifiable from real primary sources and which must be held back.",
      "reflection_question": "What should a user do when an AI answer cites a source that cannot be located?",
      "expected_deliverable": "A claim-evidence verification table and one correction.",
@@ -891,7 +917,14 @@
       "Preserve source-era context; do not imply media or legal incidents were independently reverified."
      ],
      "content_status": "authored_adaptation_review_required",
-     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation"
+     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation",
+     "learner_citations": [
+      {
+       "instructionIndex": 1,
+       "label": "Mata v. Avianca, Opinion and Order on Sanctions (S.D.N.Y., June 22, 2023)",
+       "url": "https://www.ctd.uscourts.gov/sites/default/files/Mata-v.-Avianca.pdf"
+      }
+     ]
     },
     {
      "id": "gae-c3-l04",
@@ -1080,7 +1113,7 @@
      ],
      "duration_minutes_estimate": 12,
      "objective": "Distinguish rule-based keyword filtering from more complex candidate evaluation.",
-     "student_explanation": "The source uses applicant tracking systems to explore whether a recruitment filter is AI or simply rule-driven. It discusses keyword filtering. Real ATS products differ, so do not generalize that every decision or every rejection relies only on keyword counts.",
+     "student_explanation": "The source uses applicant tracking systems to explore whether a recruitment filter is AI or simply rule-driven. It discusses keyword filtering. Real ATS products differ, so do not generalize that every decision or every rejection relies only on keyword counts.\n\nThe keyword-filter example is a simplified teaching case from the deck, not a verified description of a named product. For wider context, Harvard Business School’s Hidden Workers: Untapped Talent research (2021) describes hiring processes designed to find “perfect” candidates efficiently that systematically exclude several categories of qualified workers. It is research about hiring processes, not a measurement of how any particular applicant tracking system scores a résumé.",
      "guided_activity": "Compare a fictional exact-keyword filter with a contextual skills-matching system. Identify what each would miss and how a human should review the result.",
      "reflection_question": "Why might a rigid keyword filter overlook a qualified applicant?",
      "expected_deliverable": "A comparison table and a fairness check.",
@@ -1116,7 +1149,14 @@
       "Do not generalize about all ATS tools from one rule-based filtering example."
      ],
      "content_status": "authored_adaptation_review_required",
-     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation"
+     "authoring_provenance": "source_deck_plus_chatgpt_instructional_adaptation",
+     "learner_citations": [
+      {
+       "instructionIndex": 1,
+       "label": "Harvard Business School: Hidden Workers: Untapped Talent",
+       "url": "https://www.hbs.edu/managing-the-future-of-work/research/Pages/hidden-workers-untapped-talent.aspx"
+      }
+     ]
     },
     {
      "id": "gae-c5-l05",

@@ -35,3 +35,7 @@ Sources: developers.google.com/machine-learning/intro-to-ml/what-is-ml · aistud
 - Slide 47: the app maps the lesson to the redacted pointer only. The original unredacted pointer file `src/assets/guided-labs/gae/course2_lesson12_slide47_2.jpg.asset.json` is still in the source tree, unreferenced, and its CDN object still exists. **Owner decision:** remove the pointer and delete the CDN object (project rules forbid deleting files without approval). Slide 47 sample addresses: fictional status is not confirmed — author to confirm.
 - Historical private links remain in earlier draft commits. **Owner decision:** release by squashing the reviewed clean tree into main (no history rewrite of the draft without approval).
 - Author-only files (`remaining_courses_content.json`, `instructor_review.md`, handoff notes) are not imported by the app; confirm whether they should ship in the repository at all.
+
+## Superseded on 2026-12-16
+
+The "Missing authentic assets" table above is superseded: slides 21–22, 37, 64 and 95–97 are text-only in the source and are shown as text cards; slide 94 holds a poster and video awaiting an owner decision. The C2 l06 and C5 l05 author decisions were resolved in later rounds. See `round6-current-state.md`.

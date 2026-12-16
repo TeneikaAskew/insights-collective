@@ -74,12 +74,14 @@ function toStage(lesson: PackageLesson, courseNumber: number): GuidedStage {
           sourceLabel: `${SOURCE_DECK}, slide ${image!.slide}`,
         }
       : {
-          title: 'Text-only source slides',
+          title: 'Text from the original slides',
           alt: `Slides ${lesson.source_slides.join(', ')} of ${SOURCE_DECK}, used in "${lesson.title}", are text discussion prompts with no picture.`,
-          annotation: `The original slides for this lesson contain text only and no embedded picture, so there is no image to show.${reviewNote(lesson)}`,
+          annotation: `The original slides for this lesson contain text only and no picture or video, so their words are shown here as text.${reviewNote(lesson)}`,
           steps: [],
           sourceLabel: `${SOURCE_DECK}, slides ${lesson.source_slides.join(', ')}`,
           assetStatus: 'text-only-source',
+          // The export joins the text shapes of a slide with " | "; each shape is kept as its own line, unedited.
+          slideText: lesson.slide_text_provenance.map((s) => ({ slide: s.slide, lines: s.text.split(' | ').map((t) => t.trim()).filter(Boolean) })),
         },
   };
 }

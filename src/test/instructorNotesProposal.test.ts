@@ -25,3 +25,26 @@ it('makes exactly one initial or stale-revision writer win without self-updating
   expect(trigger).not.toMatch(/UPDATE public.lesson_instructor_notes|INSERT INTO public.lesson_instructor_notes/);
   expect(sql).toContain('Notes identity is immutable');
 });
+const rollback = fs.readFileSync('docs/lms/proposals/lesson-instructor-notes-rollback.sql', 'utf8');
+it('ties every note to its own lesson and course so access cannot cross courses', () => {
+  expect(sql).toContain('lesson_id uuid PRIMARY KEY REFERENCES public.content_items(id)');
+  expect(sql).toContain('WHERE id = NEW.lesson_id AND course_id = NEW.course_id');
+  expect(sql).toContain('WHERE n.course_id = p_course_id AND n.lesson_id = p_lesson_id AND n.revision = p_expected_revision');
+  // Row ownership is the course roster, owner or admin: enrollment never grants access.
+  expect(sql).not.toMatch(/enrollments/);
+  expect(sql).toContain('ENABLE ROW LEVEL SECURITY');
+  expect((sql.match(/CREATE POLICY/g) ?? [])).toHaveLength(1);
+});
+it('authorizes before reading or writing and removes anonymous execution from every function', () => {
+  for (const fn of ['read_lesson_instructor_notes', 'save_lesson_instructor_notes']) {
+    const text = sql.split(`CREATE FUNCTION public.${fn}(`)[1].split('$$;')[0];
+    expect(text.indexOf('can_access_lesson_instructor_notes')).toBeGreaterThan(-1);
+    expect(text.indexOf('can_access_lesson_instructor_notes')).toBeLessThan(text.search(/SELECT to_jsonb|INSERT INTO|UPDATE public/));
+  }
+  expect((sql.match(/REVOKE ALL ON FUNCTION[^;]*FROM PUBLIC, anon/g) ?? [])).toHaveLength(4);
+  (sql.match(/SECURITY DEFINER[^\n]*/g) ?? []).forEach((line) => expect(line).toContain('SET search_path = public'));
+});
+it('rolls back by removing access while keeping every stored note', () => {
+  expect(rollback).not.toMatch(/\b(?:DROP|DELETE|TRUNCATE)\b/);
+  expect(rollback).toContain('REVOKE SELECT ON public.lesson_instructor_notes FROM authenticated');
+});

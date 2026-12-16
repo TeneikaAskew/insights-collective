@@ -2,7 +2,7 @@
 // ABOUTME: Confirms completion is saved only after the reflection and explicit checkpoint.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@/test/utils/test-utils';
+import { render, screen, waitFor, within } from '@/test/utils/test-utils';
 import userEvent from '@testing-library/user-event';
 import { AUTHORED_COURSE_TEMPLATES } from '@/data/courseTemplates/googleAiEssentialsCourses';
 import { GuidedLesson } from '../GuidedLesson';
@@ -34,11 +34,14 @@ describe('Imported Course 1 lesson', () => {
     await waitFor(() => expect(onMarkDone).toHaveBeenCalledWith('c1-0', 'checkpoint'));
   });
 
-  it('shows a text-only source lesson without a pending-image placeholder', () => {
+  it('shows the words of text-only source slides as text cards, not an image slot', () => {
     const config = AUTHORED_COURSE_TEMPLATES[1].lessons[2];
     render(<GuidedLesson itemId="c1-2" config={config} isCompleted={false} userId="learner-1" onMarkDone={vi.fn()} />);
-    expect(screen.getByText('No picture on the original slides')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /Slides 21, 22 .* are text discussion prompts with no picture/ })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Text of source slide 21' })).toHaveTextContent('What is AI?');
+    expect(screen.getByRole('region', { name: 'Text of source slide 22' })).toHaveTextContent('Machines learning and adapting to make decisions mimicking humans');
+    expect(screen.queryByText('No picture on the original slides')).toBeNull();
+    expect(screen.queryByText(/source asset needed|screenshot slot/i)).toBeNull();
+    expect(within(screen.getByTestId('guided-media')).queryByRole('img')).toBeNull();
     expect(screen.queryByText(/pending import/i)).toBeNull();
   });
 });

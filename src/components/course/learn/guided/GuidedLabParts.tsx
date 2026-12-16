@@ -105,10 +105,23 @@ export function MediaReference({ stage }: { stage: GuidedStage }) {
           <p className="max-w-md text-xs text-muted-foreground">{illustration.alt}</p>
         </div>
       ) : textOnly ? (
-        <div className="border-b border-border bg-muted p-6 text-sm text-muted-foreground" role="img" aria-label={illustration.alt}>
-          <p className="font-medium text-foreground">No picture on the original slides</p>
-          <p className="mt-1 text-xs">{illustration.sourceLabel}</p>
-        </div>
+        illustration.slideText?.length ? (
+          <div className="grid gap-3 border-b border-border bg-muted p-4 sm:p-6" data-testid="guided-slide-text">
+            {illustration.slideText.map((card) => (
+              <section key={card.slide} aria-label={`Text of source slide ${card.slide}`} className="rounded-xl border border-border bg-card p-4 text-left">
+                <p className="text-xs font-semibold text-muted-foreground">Source slide {card.slide}</p>
+                <ul className="mt-2 space-y-1.5 text-sm text-foreground">
+                  {card.lines.map((line, i) => <li key={i} className="break-words">{line}</li>)}
+                </ul>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="border-b border-border bg-muted p-6 text-sm text-muted-foreground" role="img" aria-label={illustration.alt}>
+            <p className="font-medium text-foreground">No picture on the original slides</p>
+            <p className="mt-1 text-xs">{illustration.sourceLabel}</p>
+          </div>
+        )
       ) : illustration.imageUrl ? (
         <Dialog>
           <div className="relative">
@@ -147,7 +160,7 @@ export function MediaReference({ stage }: { stage: GuidedStage }) {
       <figcaption className="border-t border-border p-5">
         <p className="text-xs font-bold uppercase tracking-wider text-primary">{illustration.title}</p>
         <p className="mt-2 text-sm text-muted-foreground">{illustration.annotation}</p>
-        {illustration.imageUrl && source && <p className="mt-2 text-xs text-muted-foreground">Source: {source}</p>}
+        {(illustration.imageUrl || textOnly) && source && <p className="mt-2 text-xs text-muted-foreground">Source: {source}</p>}
         {!illustration.imageUrl && !pending && !textOnly && <p className="mt-2 text-xs text-muted-foreground">Illustration, not a current product screenshot.</p>}
       </figcaption>
     </figure>

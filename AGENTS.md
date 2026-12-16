@@ -14,6 +14,8 @@
 - Public course lists (catalog, landing page, site search) go through `filterCatalogReadyCourses`: a stored Published flag needs a readable published section, and a failed readiness read hides courses; enrollment counts only published sections.
 - Keep staff teaching notes behind separate course/lesson-authorized RPCs and storage, never learner settings or device storage; absent schema must disable editing rather than fall back publicly.
 - Keep lesson editor tab panels mounted but hidden to preserve drafts; cited instruction changes require explicit source-to-step review so links cannot silently drift to other claims.
+- Imported lessons whose source slides hold no picture render the slide words as native text cards (`illustration.slideText`), never an image slot; a missing picture is claimed only when the source inventory shows one.
+- Database helpers created for triggers revoke EXECUTE from `anon` and `authenticated` explicitly; this project's default privileges grant them directly, so revoking from PUBLIC alone leaves them callable.
 
 # Test harness
 - CI tests that pin working-tree blob ids compute them in-process (sha1 of `blob <len>\0<bytes>`) instead of `git hash-object`, so they run where git subcommands are restricted.

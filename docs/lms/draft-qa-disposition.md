@@ -272,3 +272,7 @@ stand-ins) fail in this sandbox; they do not touch changed files and were not co
 ## Superseded environment proposal
 
 The historical separate-database proposal is withdrawn by owner direction. Production storage and scoped disposable private QA in the existing database were used above. No new environment is required or provisioned.
+
+## Round 6 (2026-12-16)
+
+See `round6-current-state.md` for the verified state, actions and blockers, `main-project-release-runbook.md` for the main-project steps and `dottie-retest-checklist.md` for the independent retest. Release hold continues.
