@@ -14,7 +14,11 @@ CREATE TABLE public.lesson_instructor_notes (
   updated_by uuid NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
-GRANT SELECT ON public.lesson_instructor_notes TO authenticated;
+-- The hosted project grants default public-schema privileges directly to browser
+-- roles. Reset all inherited/direct privileges before enabling a deliberately
+-- narrow, RLS-filtered staff read path. Mutations are exclusively through RPC.
+REVOKE ALL ON TABLE public.lesson_instructor_notes FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.lesson_instructor_notes TO authenticated;
 GRANT ALL ON public.lesson_instructor_notes TO service_role;
 ALTER TABLE public.lesson_instructor_notes ENABLE ROW LEVEL SECURITY;
 
@@ -31,7 +35,7 @@ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS
     )
   );
 $$;
-REVOKE ALL ON FUNCTION public.can_access_lesson_instructor_notes(uuid, uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.can_access_lesson_instructor_notes(uuid, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.can_access_lesson_instructor_notes(uuid, uuid) TO authenticated, service_role;
 CREATE POLICY staff_read_lesson_notes ON public.lesson_instructor_notes
   FOR SELECT TO authenticated
@@ -71,7 +75,7 @@ BEGIN
     'teaching_notes', '', 'source_references', '', 'discussion_prompts', '', 'demo_steps', '', 'timing', '', 'revision', 0));
 END;
 $$;
-REVOKE ALL ON FUNCTION public.read_lesson_instructor_notes(uuid, uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.read_lesson_instructor_notes(uuid, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.read_lesson_instructor_notes(uuid, uuid) TO authenticated, service_role;
 
 CREATE FUNCTION public.save_lesson_instructor_notes(p_course_id uuid, p_lesson_id uuid, p_expected_revision integer, p_notes jsonb)
@@ -109,6 +113,6 @@ BEGIN
   RETURN result;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.save_lesson_instructor_notes(uuid, uuid, integer, jsonb) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.save_lesson_instructor_notes(uuid, uuid, integer, jsonb) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.save_lesson_instructor_notes(uuid, uuid, integer, jsonb) TO authenticated, service_role;
 COMMIT;
