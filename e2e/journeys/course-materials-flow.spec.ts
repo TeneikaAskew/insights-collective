@@ -12,10 +12,7 @@ const BASE = process.env.E2E_BASE_URL || 'http://localhost:8080';
 // Node-side Supabase target. Deliberately the project's real origin, NOT the
 // relay: this process has direct egress, and the relay exists only for the
 // browser. Values come from the same env the app is built from.
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-const SUPABASE_ANON_KEY =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdXF2aHNjdWl5Y3ZkcnRpcXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQyMDU0MTUsImV4cCI6MjA1OTc4MTQxNX0.CbAWzKbUfbqYKAZr93jAQm8z8chbNoTe0EnK-E_4u9w';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../helpers/supabase-env';
 // Seeded course the test member is enrolled in (Introduction to Data Science).
 const ENROLLED_COURSE = process.env.E2E_ENROLLED_COURSE_ID || '660e8400-e29b-41d4-a716-446655440001';
 // A different published course the test member is NOT enrolled in.

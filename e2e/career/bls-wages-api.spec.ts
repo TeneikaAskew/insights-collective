@@ -12,13 +12,7 @@ import { test, expect } from '@playwright/test';
  */
 test.use({ storageState: { cookies: [], origins: [] } });
 
-const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL || 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-// CI supplies PUBLISHABLE_KEY; ANON_KEY is the older name still used locally.
-// Reading only one of them would make this whole file skip in CI, which is a
-// suite that reports green without having checked anything.
-const ANON_KEY =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+import { SUPABASE_URL, SUPABASE_ANON_KEY as ANON_KEY } from '../helpers/supabase-env';
 const FN = `${SUPABASE_URL}/functions/v1/bls-wages`;
 
 /** Seeded by 20260802000000_bls_wage_reference.sql. Pinned so a partial load fails. */
