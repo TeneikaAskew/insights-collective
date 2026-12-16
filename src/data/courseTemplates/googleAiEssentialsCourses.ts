@@ -5,7 +5,7 @@ import type { GuidedIconName, GuidedLessonConfig, GuidedStage } from '@/componen
 import content from './imported/authoritative/remaining_courses_student.json';
 import { GOOGLE_AI_ESSENTIALS_PATHWAY, SOURCE_DECK } from './googleAiEssentials';
 import type { GuidedCourseTemplate } from './guidedCourseSeed';
-import { GAE_ASSETS } from './googleAiEssentialsAssets';
+import { GAE_ASSETS, GAE_SUPPLEMENTARY_MEDIA } from './googleAiEssentialsAssets';
 
 const assetUrl = (file: string) => GAE_ASSETS[file]?.url;
 
@@ -64,6 +64,7 @@ function toStage(lesson: PackageLesson, courseNumber: number): GuidedStage {
     contentStatus: 'imported',
     sources: [{ deck: SOURCE_DECK, slides: lesson.source_slides }],
     fields: [{ id: 'reflection', label: lesson.reflection_question, required: true, minLength: 20, multiline: true, placeholder: 'Write your answer in your own words.', helpText: 'Write at least 20 characters.' }],
+    ...(GAE_SUPPLEMENTARY_MEDIA[lesson.id] ? { supplementaryMedia: GAE_SUPPLEMENTARY_MEDIA[lesson.id] } : {}),
     illustration: url
       ? {
           title: `Image from source slide ${image!.slide}`,

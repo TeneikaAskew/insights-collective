@@ -199,6 +199,20 @@ describe('Google AI Essentials pre-seed quality gate', () => {
     expect(shipped).not.toContain('Instructor review:');
   });
 
+  it('adds the slide 94 recording only to the Course 1 language-model lesson, as optional hosted media with its maker credited', () => {
+    const stages = Object.values(AUTHORED_COURSE_TEMPLATES).flatMap((t) => t.lessons.map((l) => l.stage));
+    const withExtra = stages.filter((s) => s.supplementaryMedia?.length);
+    expect(withExtra.map((s) => s.id)).toEqual(['gae-c1-l05']);
+    const [media] = withExtra[0].supplementaryMedia!;
+    expect(media.videoUrl).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]{36}\/course1_llm_transformer_explainer_slide94\.mp4$/);
+    expect(media.posterUrl).toMatch(/^\/__l5e\/assets-v1\/[0-9a-f-]{36}\/course1_llm_transformer_explainer_slide94_poster\.png$/);
+    expect(media.sourceLabel).toContain('slide 94');
+    expect(media.description).toMatch(/optional/i);
+    expect(media.attribution?.url).toBe('https://poloclub.github.io/transformer-explainer/');
+    // The main picture and required checkpoint of the lesson are unchanged by the extra.
+    expect(withExtra[0].illustration.imageUrl).toMatch(/^\/__l5e\/assets-v1\//);
+  });
+
   it('lists every intended asset per lesson and which one renders', () => {
     const missing = LESSON_ASSET_INVENTORY.filter((l) => !l.rendered).map((l) => l.lessonId).sort();
     expect(missing).toEqual(['gae-c1-l03', 'gae-c2-l02', 'gae-c3-l04', 'gae-c5-l01']);

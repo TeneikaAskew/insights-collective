@@ -27,9 +27,16 @@ Access after the change (real sign-ins): ordinary learner, unrelated instructor 
 
 Impact: `is_course_instructor` and the publication guard now recognise an owner on these seven; the admin course list shows Nikki as instructor. No policy, function or grant changed; no recursion surface touched.
 
-## 2. Slide 94 Transformer Explainer — not imported
+## 2. Slide 94 Transformer Explainer — added to Course 1 as an optional extra
 
-`Insights_Transformer_Slide94_Original_Media.zip` is not in the project uploads or Files. Nothing was added to Course 1's Large Language Models lesson, and no substitute was created. Needed: attach the pack (video + poster). Then: verify hashes, host both, add as supplementary content to `gae-c1-l05`, sync that one stored lesson by exact id.
+Pack received: `Insights_Transformer_Slide94_Original_Media.zip` (SHA-256 `c8b9fa29…914e92df`), kept unchanged in private Files (`private-authoring/`).
+
+- Files, both matching the pack's own manifest: video `d882e250…11221a948` (3,668,481 bytes, 3 min 56 s, 1970×1314, no sound track) and poster `4b0d0645…2b12a09e` (817,362 bytes). Hosted unedited; the hosted bytes hash to the same values.
+- Content review before use: 24 frames across the recording plus every address-bar strip were inspected. It is a private-window screen recording of the public Transformer Explainer page; no account name, e-mail, bookmark, other tab or personal address appears. The typed sentences are casual example text.
+- Rights: the tool shown is open source under the MIT License (Polo Club of Data Science, Georgia Tech); the lesson credits it with a link. The recording itself is the instructor's deck material.
+- Placement: lesson `gae-c1-l05` "Large Language Models and Hybrid Systems" only, below the lesson picture, labelled "Optional extra", with a written description for learners who cannot watch it. The lesson picture, prompt and checkpoint are unchanged; Course 4 is unchanged (slide 93 is empty, slide 94 is this recording).
+- Stored lesson `a1e55000-…c105` updated by guarded settings compare-and-swap and read back; still unpublished; follow-up dry run reports 0 differences (37/37).
+- Seen working in the QA admin preview at 1280 and 390 px wide: card shown, video plays, no sideways scrolling.
 
 ## 3. Course 5 lesson 5 — instructor/team example
 

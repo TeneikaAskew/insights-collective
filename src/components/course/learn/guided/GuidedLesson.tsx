@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { CompletionSource } from '@/utils/progressionStates';
 import { cn } from '@/lib/utils';
-import { CheckpointCard, GUIDED_ICONS as ICONS, MediaReference, PendingImportNotice, PromptCard, StageCard } from './GuidedLabParts';
+import { CheckpointCard, GUIDED_ICONS as ICONS, MediaReference, PendingImportNotice, PromptCard, StageCard, SupplementaryMedia } from './GuidedLabParts';
 import {
   contextPrompt,
   requiredFieldsComplete,
@@ -251,6 +251,7 @@ export function GuidedLesson({ itemId, config, isCompleted, userId, onMarkDone, 
       </section>
 
       <MediaReference stage={stage} />
+      <SupplementaryMedia stage={stage} />
 
       <PromptCard
         stage={stage}

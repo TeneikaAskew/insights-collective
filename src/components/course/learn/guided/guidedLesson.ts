@@ -79,6 +79,19 @@ export interface GuidedIllustration {
   slideText?: { slide: number; lines: string[] }[];
 }
 
+/** Optional extra video shown below the main picture; never required for the checkpoint. */
+export interface GuidedSupplementaryMedia {
+  title: string;
+  /** Plain-language account of what the video shows, for learners who cannot watch it. */
+  description: string;
+  videoUrl: string;
+  posterUrl?: string;
+  /** Where the recording came from in the course source. */
+  sourceLabel: string;
+  /** Maker of the tool or material shown, with its public page. */
+  attribution?: { label: string; url: string };
+}
+
 export interface GuidedStage {
   id: string;
   title: string;
@@ -95,6 +108,7 @@ export interface GuidedStage {
   checkpointLabel: string;
   evidenceLabel: string;
   illustration: GuidedIllustration;
+  supplementaryMedia?: GuidedSupplementaryMedia[];
   fallback?: { title: string; instructions: string[] };
   fields?: GuidedTextField[];
   /** Short prompt card text; the full editable prompt sits behind an expander when present. */

@@ -42,6 +42,11 @@ Commit and preview are recorded at the top of `docs/lms/round6-current-state.md`
 - [ ] No note text in any learner response or in the built site.
 - [ ] Until step 3, the panel says notes are unavailable and stores nothing.
 
+## Course 1 optional extra (slide 94 recording)
+- [ ] "Large Language Models and Hybrid Systems" shows the lesson picture, then an "Optional extra" video card with a written description, the slide 94 source line and a credit link to Transformer Explainer.
+- [ ] The video plays at desktop and 390 px without sideways scrolling; the checkpoint can be completed without watching it.
+- [ ] No other lesson, and nothing in Course 4, shows this video. The recording shows no personal account detail.
+
 ## G. Privacy
 - [ ] Built site contains no personal chat or console links, no author-only files, no staff notes, no unredacted slide 47.
 

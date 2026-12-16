@@ -25,6 +25,8 @@ if (!roles.some((r: any) => r.role === 'admin')) throw new Error('Actual admin r
 const approvedStages = new Set(['gae-c1-l02', 'gae-c1-l04', 'gae-c1-l05', 'gae-c1-l06', 'gae-c2-l01', 'gae-c2-l03', 'gae-c2-l04', 'gae-c2-l05', 'gae-c2-l06', 'gae-c2-l07', 'gae-c3-l01', 'gae-c3-l04', 'gae-c5-l01', 'gae-c5-l02', 'gae-c5-l03', 'gae-c5-l05', 'gae-c1-l03', 'gae-c2-l02', 'gae-c3-l02', 'gae-c3-l03', 'gae-c5-l04']);
 // Lessons whose source slides are text only: their slide words are shown as native text cards.
 const textOnlyStages = new Set(['gae-c1-l03', 'gae-c2-l02', 'gae-c3-l04', 'gae-c5-l01']);
+// Lessons with an owner-approved optional extra video.
+const supplementaryStages = new Set(['gae-c1-l05']);
 const templates = [...Object.values(AUTHORED_COURSE_TEMPLATES), COURSE4_TEMPLATE, HBCU_LAB_TEMPLATE];
 const plans: { row: any; settings: any; courseId: string; stageId: string }[] = [];
 const before: any[] = [];
@@ -46,7 +48,8 @@ for (const template of templates) {
     permitted.stage.instructions = guidedLesson.stage.instructions;
     if (guidedLesson.stage.citations) permitted.stage.citations = guidedLesson.stage.citations;
     if (textOnlyStages.has(guidedLesson.stage.id) && permitted.stage.illustration.assetStatus === 'text-only-source' && !permitted.stage.illustration.imageUrl) permitted.stage.illustration = guidedLesson.stage.illustration;
-    if (!equal(permitted, guidedLesson)) throw new Error(`Mismatch outside approved instructions/citations/slide text: ${row.id}`);
+    if (supplementaryStages.has(guidedLesson.stage.id) && guidedLesson.stage.supplementaryMedia) permitted.stage.supplementaryMedia = guidedLesson.stage.supplementaryMedia;
+    if (!equal(permitted, guidedLesson)) throw new Error(`Mismatch outside approved instructions/citations/slide text/extra media: ${row.id}`);
     plans.push({ row, courseId: template.id, stageId: guidedLesson.stage.id, settings: { ...row.settings, guidedLesson } });
   }
 }

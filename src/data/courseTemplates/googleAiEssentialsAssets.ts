@@ -39,6 +39,9 @@ import a33 from '@/assets/guided-labs/gae/course5_lesson30_slide108_1.jpg.asset.
 import a34 from '@/assets/guided-labs/gae/course5_lesson30_slide108_2.jpg.asset.json';
 import a35 from '@/assets/guided-labs/gae/course5_lesson31_slide109_1.jpg.asset.json';
 import a36 from '@/assets/guided-labs/gae/course5_lesson31_slide110_2.jpg.asset.json';
+import transformerVideo from '@/assets/guided-labs/gae/course1_llm_transformer_explainer_slide94.mp4.asset.json';
+import transformerPoster from '@/assets/guided-labs/gae/course1_llm_transformer_explainer_slide94_poster.png.asset.json';
+import type { GuidedSupplementaryMedia } from '@/components/course/learn/guided/guidedLesson';
 
 export const GAE_ASSETS: Record<string, { url: string }> = {
   'assets/course1_lesson01_slide2_2.jpg': a0,
@@ -78,4 +81,26 @@ export const GAE_ASSETS: Record<string, { url: string }> = {
   'assets/course5_lesson30_slide108_2.jpg': a34,
   'assets/course5_lesson31_slide109_1.jpg': a35,
   'assets/course5_lesson31_slide110_2.jpg': a36,
+};
+
+/**
+ * Optional extra media per lesson id. The slide 94 recording sits in the Course 4 slide range of the deck but shows
+ * how a language model picks its next word, so the owner placed it with the Course 1 language-model lesson.
+ * Both files are the unedited originals from the deck (ppt/media/media8.mp4 and ppt/media/image88.png).
+ */
+export const GAE_SUPPLEMENTARY_MEDIA: Record<string, GuidedSupplementaryMedia[]> = {
+  'gae-c1-l05': [
+    {
+      title: 'Watch a language model choose its next word',
+      description:
+        'A silent screen recording of about four minutes. The presenter types a sentence into Transformer Explainer, a free teaching tool that runs a small language model (GPT-2) in the browser. The screen shows the sentence split into word pieces, the model weighing how those pieces relate to each other, and a ranked list of likely next words with their percentages. The presenter also moves the temperature setting between low and high values: a low value concentrates the percentages on the top words, and a high value spreads them out so less likely words are picked more often. This is optional and not needed for the checkpoint.',
+      videoUrl: transformerVideo.url,
+      posterUrl: transformerPoster.url,
+      sourceLabel: 'Google AI Essentials v3 compressed.pptx, slide 94 (original recording and poster, unedited)',
+      attribution: {
+        label: 'Tool shown: Transformer Explainer by the Polo Club of Data Science at Georgia Tech (open source, MIT License)',
+        url: 'https://poloclub.github.io/transformer-explainer/',
+      },
+    },
+  ],
 };

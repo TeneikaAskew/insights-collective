@@ -6,4 +6,4 @@
 - Dottie's independent retest (docs/lms/dottie-retest-checklist.md) — waits on her.
 - Controlled activation of 6 sections + 37 lessons and the application release — only after the gates above.
 - [x] Round 7: Nikki primary owner on seven courses, Course 5 instructor/team example, slide 47 original removed after preservation (docs/lms/round7-owner-decisions.md).
-- Slide 94 Transformer Explainer video and poster into Course 1 LLM lesson — waits on the media pack being attached.
+- [x] Slide 94 Transformer Explainer video and poster added to Course 1 LLM lesson as an optional extra (docs/lms/round7-owner-decisions.md).

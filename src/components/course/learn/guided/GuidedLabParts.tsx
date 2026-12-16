@@ -167,6 +167,40 @@ export function MediaReference({ stage }: { stage: GuidedStage }) {
   );
 }
 
+/** Optional extra videos for a stage. Only hosted project media and https attribution links are rendered. */
+export function SupplementaryMedia({ stage }: { stage: GuidedStage }) {
+  const items = (stage.supplementaryMedia ?? []).filter((item) => item.videoUrl?.startsWith('/__l5e/assets-v1/'));
+  if (!items.length) return null;
+  return (
+    <section className="space-y-4" data-testid="guided-supplementary-media" aria-label="Optional extra material">
+      {items.map((item) => (
+        <figure key={item.videoUrl} className="overflow-hidden rounded-2xl border border-border bg-card">
+          <video
+            controls
+            preload="none"
+            playsInline
+            poster={item.posterUrl?.startsWith('/__l5e/assets-v1/') ? item.posterUrl : undefined}
+            className="w-full bg-muted"
+            aria-label={item.title}
+          >
+            <source src={item.videoUrl} type="video/mp4" />
+          </video>
+          <figcaption className="border-t border-border p-5 text-left">
+            <p className="text-xs font-bold uppercase tracking-wider text-primary">Optional extra · {item.title}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{item.description}</p>
+            <p className="mt-2 text-xs text-muted-foreground">Source: {item.sourceLabel}</p>
+            {item.attribution && /^https:\/\//.test(item.attribution.url) && (
+              <a href={item.attribution.url} target="_blank" rel="noopener noreferrer" className="mt-2 block text-sm text-primary underline underline-offset-4 break-words">
+                {item.attribution.label}
+              </a>
+            )}
+          </figcaption>
+        </figure>
+      ))}
+    </section>
+  );
+}
+
 interface PromptCardProps {
   stage: GuidedStage;
   prompt: string;
