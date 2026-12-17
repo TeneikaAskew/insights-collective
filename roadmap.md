@@ -13,5 +13,7 @@
 - [x] Dependency advisories patched in this draft: production audit 0, full audit 2 build-only moderates left (docs/lms/release/dependency-advisories.md). Still red on main and PR #219 until these commits reach main; needs the GitHub end-to-end run first.
 - [x] Round 10 (owner, 2026-12-17): instructor notes restored as a required staff-only builder tab; runbook, Dottie scope and release checks include notes again; refusal checks added for learner, unrelated instructor and signed-out.
 - [x] Round 11 (2026-12-17): newest main commit brought in; staff-only HBCU instructor guide moved to private Files; history-free release-candidate export with privacy gate (docs/lms/release/release-candidate-export.md); December migrations rehearsed locally; real-role 390 px QA steps (docs/lms/release/dottie-390-role-qa.md).
+- [x] Round 12 (2026-12-17): PR heads rechecked live, #222 ledger-first runner rehearsed with the December files (0 failures, F-E closed), live ledger order preflight clean, dependency state compared with #221, merge and dispatch order in docs/lms/release/github-handoff.md.
+- GitHub merges in order #221, #222, #219 and the migration dispatch: no GitHub API connection in this workspace; steps in docs/lms/release/github-handoff.md.
 - Draft release-candidate PR on GitHub: must be created from the export by someone with repository write access; never by pushing or accepting this draft while the repository is public.
 - Roster-only QA instructor fixture (one account, one roster row on the private fixture) — needs a main-project write.

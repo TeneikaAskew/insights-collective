@@ -53,11 +53,24 @@ BEFORE="$(before)"; LEARNER_ROWS="$(state enrollments)$(state content_item_progr
 
 # --- Apply, in filename order, exactly as db-migrate.yml does (file, then ledger row, one psql --single-transaction)
 apply() { psql "$PGURL" -v ON_ERROR_STOP=1 --single-transaction -f "$2" -c "insert into supabase_migrations.schema_migrations (version) values ('$1')" > "$WORK/apply-$1.log" 2>&1; }
+# With ATOMIC_RUNNER=<path to scripts/db-migrate/apply-atomic.sh> the files go through that runner instead (ledger row
+# first, lower versions must already be recorded), so the runner a pull request proposes is rehearsed byte for byte.
+if [ -n "${ATOMIC_RUNNER:-}" ]; then
+  [ -n "$DIR" ] || { echo "FAIL the runner needs the migrations directory (it reads the version from the file name)"; exit 1; }
+  echo "runner sha256 $(sha256sum "$ATOMIC_RUNNER" | cut -d' ' -f1)"
+  apply() { PGURL="$PGURL" bash "$ATOMIC_RUNNER" "$2" "$1" > "$WORK/apply-$1.log" 2>&1; }
+  if apply "$V_NOTES" "$NOTES"; then fail "runner: the notes file ahead of the readiness file should be refused"; else
+    grep -q 'APPLY REFUSED \[33\]' "$WORK/apply-$V_NOTES.log" && pass "runner: the notes file ahead of the readiness file is refused (lower version not recorded)" || fail "runner: out-of-order refusal ($(head -1 "$WORK/apply-$V_NOTES.log" | cut -c1-120))"; fi
+  expect "runner: the refused out-of-order run wrote nothing" "$(sql "select (select count(*) from supabase_migrations.schema_migrations)||'/'||coalesce(to_regclass('public.lesson_instructor_notes')::text,'absent')")" "1/absent"
+  mkdir -p "$WORK/broken"; printf 'BEGIN;\nCREATE TABLE public.rehearsal_partial (id int);\nSELECT 1/0;\nCOMMIT;\n' > "$WORK/broken/20261216050200_rehearsal_broken.sql"
+  if apply 20261216050200 "$WORK/broken/20261216050200_rehearsal_broken.sql"; then fail "runner: a file that fails midway should be refused"; else pass "runner: a file that fails midway is refused"; fi
+  expect "runner: the failed file left neither its table nor a ledger row" "$(sql "select (select count(*) from supabase_migrations.schema_migrations where version='20261216050200')||'/'||coalesce(to_regclass('public.rehearsal_partial')::text,'absent')")" "0/absent"
+fi
 apply "$V_READY" "$READY" && pass "apply: readiness migration" || fail "apply: readiness migration ($(grep -m1 ERROR "$WORK/apply-$V_READY.log"))"
 apply "$V_NOTES" "$NOTES" && pass "apply: notes migration" || fail "apply: notes migration ($(grep -m1 ERROR "$WORK/apply-$V_NOTES.log"))"
 expect "ledger: both versions recorded, in order after 20261214073132" "$(sql "select string_agg(version, ',' order by version) from supabase_migrations.schema_migrations")" "20261214073132,$V_READY,$V_NOTES"
 expect "existing data: courses, sections, lessons, enrollments, progress and rosters are byte-for-byte unchanged" "$(before)" "$BEFORE"
-grep -q 'there is already a transaction in progress' "$WORK/apply-$V_NOTES.log" \
+[ -z "${ATOMIC_RUNNER:-}" ] && grep -q 'there is already a transaction in progress' "$WORK/apply-$V_NOTES.log" \
   && echo "NOTE the notes file carries its own BEGIN/COMMIT: its COMMIT ends the workflow's transaction, so the ledger row is written after the schema change, not atomically with it" \
   || pass "apply: notes schema and ledger row share one transaction"
 if apply "$V_NOTES" "$NOTES"; then fail "apply: a second run of the notes migration should be refused"; else pass "apply: a second run of the notes migration is refused"; fi

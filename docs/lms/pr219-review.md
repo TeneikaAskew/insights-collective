@@ -110,3 +110,16 @@ instructor and a non-instructor roster member, cross-course pairing, revision co
   its ledger row. The workflow checks beforehand that the version is unused, so this is unlikely; removing `BEGIN;`/`COMMIT;`
   from the notes file closes it. The readiness file is not affected.
 - The rehearsal uses a stand-in schema. It does not replace the real-role checks on the hosted project after the real apply.
+
+## Addendum 2026-12-17 13:00 UTC: heads rechecked, #222 runner rehearsed
+
+- #219 is still at `35b737de`, #222 at `692721c6`, #221 at `505df0d8`, all open on base `594026bc`. #219's two files still equal
+  the reference copies byte for byte.
+- **F-E is narrower than first written and needs no edit to the notes file.** It described the `ALL` batch path of
+  `db-migrate.yml` on main (file first, ledger second). A single-file dispatch, which is how the two December files are
+  applied, already goes through `apply-atomic.sh` on main: ledger row first inside the single transaction, so the notes
+  file's own `COMMIT` commits schema and ledger row together. #222 makes the batch path use the same runner and extends
+  the version-order check to 8-digit file names. Both runners (main's and #222's) were rehearsed with the two files: see
+  `release/github-handoff.md`.
+- The live ledger holds exactly the 249 versions main's migration files carry, so the order check passes for both files.
+
