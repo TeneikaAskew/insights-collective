@@ -330,15 +330,33 @@ const CareerPathway: React.FC = () => {
 
   const handleStartOver = useCallback(async () => {
     if (!user?.id) return;
-    const { error } = await supabase
-      .from('career_pathway_answers')
-      .update({ is_reset: true, updated_at: new Date().toISOString() })
-      .eq('user_id', user.id)
-      .eq('is_reset', false);
-    if (error) {
-      logger.error('Error resetting answers:', error);
-      toast({ title: 'Couldn’t start over', description: 'Please try again.', variant: 'destructive' });
-      return;
+    let hasActiveAnswers = Object.keys(answersRef.current).length > 0;
+    if (!hasActiveAnswers) {
+      const { data: existingAnswer, error: checkError } = await supabase
+        .from('career_pathway_answers')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('is_reset', false)
+        .limit(1)
+        .maybeSingle();
+      if (checkError) {
+        logger.error('Error checking answers before reset:', checkError);
+        toast({ title: 'Couldn’t start over', description: 'Please try again.', variant: 'destructive' });
+        return;
+      }
+      hasActiveAnswers = Boolean(existingAnswer);
+    }
+    if (hasActiveAnswers) {
+      const { error } = await supabase
+        .from('career_pathway_answers')
+        .update({ is_reset: true, updated_at: new Date().toISOString() })
+        .eq('user_id', user.id)
+        .eq('is_reset', false);
+      if (error) {
+        logger.error('Error resetting answers:', error);
+        toast({ title: 'Couldn’t start over', description: 'Please try again.', variant: 'destructive' });
+        return;
+      }
     }
     coach.reset();
     answersRef.current = {};

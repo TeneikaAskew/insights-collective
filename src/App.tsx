@@ -389,7 +389,7 @@ function App() {
                     <Route path="/career-pathway" element={<CareerPathway />} />
                     <Route path="/assistants" element={<Assistants />} />
                     <Route path="/assistant/:id" element={<AssistantInterface />} />
-                    <Route path="/assistant-interface" element={<AssistantInterface />} />
+                    <Route path="/assistant-interface" element={<Navigate to="/assistants" replace />} />
                     <Route path="/explore-data-careers" element={<ExploreDataCareers />} />
                     {/* The quiz also lives on the home page, but "/" redirects
                         signed-in visitors to the dashboard, so members need a

@@ -63,6 +63,8 @@ export default tseslint.config(
     // never shrinks the backlog.
     files: ["e2e/**/*.ts"],
     rules: {
+      // Playwright test fixtures receive a callback named `use`, which is not a React hook.
+      "react-hooks/rules-of-hooks": "off",
       "no-restricted-syntax": [
         "error",
         {

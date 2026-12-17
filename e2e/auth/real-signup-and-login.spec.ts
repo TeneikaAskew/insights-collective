@@ -1,9 +1,10 @@
 // ABOUTME: Genuine end-to-end signup + login flow using the real Supabase auth UI.
 // ABOUTME: Signs up a unique test user, then signs in with the seeded test account.
 import { test, expect } from '../fixtures/page-helpers';
+import { getRoleCredentials } from '../helpers/supabase-env';
 
-const MEMBER_EMAIL = process.env.E2E_MEMBER_EMAIL || 'test@insightscollective.org';
-const MEMBER_PASSWORD = process.env.E2E_MEMBER_PASSWORD || 'TestPass123!';
+const { email: MEMBER_EMAIL, password: MEMBER_PASSWORD_ENV } = getRoleCredentials('member');
+const MEMBER_PASSWORD = MEMBER_PASSWORD_ENV || 'TestPass123!';
 
 test.describe('Real signup + login flow', () => {
   test('signup form submits and returns an actionable response', async ({ page }) => {

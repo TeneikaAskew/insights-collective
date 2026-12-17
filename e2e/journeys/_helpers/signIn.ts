@@ -3,11 +3,9 @@
 // ABOUTME: `sb-<ref>-auth-token` key the Supabase JS v2 client actually writes.
 import type { Page } from '@playwright/test';
 
+import { SUPABASE_URL, SUPABASE_ANON_KEY as SUPABASE_KEY } from '../../helpers/supabase-env';
+
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:8080';
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-const SUPABASE_KEY =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdXF2aHNjdWl5Y3ZkcnRpcXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQyMDU0MTUsImV4cCI6MjA1OTc4MTQxNX0.CbAWzKbUfbqYKAZr93jAQm8z8chbNoTe0EnK-E_4u9w';
 
 /**
  * An access token for an account that satisfies `is_grading_staff()`.

@@ -10,10 +10,10 @@ Instructor notes are a required part of this release (owner, confirmed 2026-12-1
 
 The order is fixed. Lessons are never made public before the reviewed application is verified as served: the published site today does not carry the fail-closed course code (checked read-only on 2026-12-16 with `scripts/release/verify-served-frontend.mjs`; all release markers missing), so an activation now would put new lessons in front of an application that was not reviewed with them.
 
-| Step | Gate | State on 2026-12-16 |
+| Step | Gate | State on 2026-12-17 |
 |---|---|---|
-| 1 | Both database changes applied from the main project and verified live | Not applied (live ledger still ends at `20261214073132`). Draft PR #219, head `f54f780ddfc780930bac193b7b736506be83ba5f`, two files; both are byte-identical to the reference copies in `docs/lms/proposals/` |
-| 2 | Real-role permission tests on the hosted project, and CI on the exact application tree | Not done. PR #219's dependency scan fails on advisories that also fail on `main` (`release/dependency-advisories.md`); the application tree has not run in full-history CI |
+| 1 | Both database changes applied from the main project and verified live | Not applied (live ledger still ends at `20261214073132`). Draft PR #219, head `35b737de7ba43a6a47940a12d24183b5f0294d21`; rehearsed on a throwaway local database with `scripts/release/rehearse-local.sh` (49 + 56 checks, 0 failures), two files; both are byte-identical to the reference copies in `docs/lms/proposals/` |
+| 2 | Real-role permission tests on the hosted project, and CI on the exact application tree | Not done. PR #219's dependency scan fails on advisories that also fail on `main` (`release/dependency-advisories.md`); the application tree has not run in GitHub CI: it leaves the draft only as the history-free export in `release/release-candidate-export.md`, because the repository is public and the draft's earlier commits hold staff-only files |
 | 3 | Independent QA on the exact commit and preview | HOLD (Dottie, 2026-12-16, on historical `23aa405d`); fresh retest needed (`dottie-retest-checklist.md`) |
 | 4 | Private notes imported and verified | Waits on steps 1–3 |
 | 5 | Approved application served, students still held | Not released |
@@ -70,6 +70,8 @@ Real roles on the hosted project, designated QA accounts and the private fixture
 CI: the exact application tree must run `test.yml`, `pr-checks.yml`, `security.yml` and `e2e.yml` on a branch targeting `main`, with full history. The 18 failures seen in the draft sandbox (17 secret-scan tests that need `git init`, and one history check each for commits `882e76d` and `a283f1c3`) must pass there; matching the sandbox baseline is not a pass. The dependency scan must be green. The patches that make the production audit clean are in this draft's tree (`release/dependency-advisories.md`), including the move to React Router 7; the scan stays red on `main` and on PR #219 until they are merged there, and the end-to-end suite must pass on them first.
 
 ## 3. Independent QA
+
+Real accounts, roles and the 390 px steps: `release/dottie-390-role-qa.md` (one fixture, a roster-only instructor, is still missing).
 
 `docs/lms/dottie-retest-checklist.md`, on the exact commit and preview of the application branch from step 2. The preview and every build answer `/revision.json` with the commit they were made from, and `scripts/qa/learner-release-check.py` refuses to pass on any other commit. Findings come back before anything below. The 2026-12-16 report covered 37 lessons and 5 stages as an admin on desktop at a historical commit; it is not a learner sign-off.
 

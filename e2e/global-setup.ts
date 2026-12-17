@@ -20,26 +20,16 @@ try {
   // ignore — real CI has browsers installed the normal way
 }
 
+import {
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  E2E_DEFAULT_EMAILS as DEFAULT_EMAILS,
+} from './helpers/supabase-env';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-const SUPABASE_ANON_KEY =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdXF2aHNjdWl5Y3ZkcnRpcXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQyMDU0MTUsImV4cCI6MjA1OTc4MTQxNX0.CbAWzKbUfbqYKAZr93jAQm8z8chbNoTe0EnK-E_4u9w';
 const SESSIONS_DIR = path.join(process.cwd(), '.playwright-sessions');
-
-const DEFAULT_EMAILS = {
-  admin: 'e2e-admin@insightscollective.org',
-  instructor: 'e2e-instructor@insightscollective.org',
-  member: 'e2e-member@insightscollective.org',
-  // Second member account, used only by the chromium-member-journeys project.
-  // The destructive completion journeys reset certificates and progressions
-  // for the acting user, so they must not act as the shared member whose
-  // state other specs (and the /profile visual baseline) read. Provisioned by
-  // e2e/fixtures/seed.sql, not by the bootstrap below.
-  journeys: 'e2e-journeys@insightscollective.org',
-} as const;
 
 type Role = keyof typeof DEFAULT_EMAILS;
 

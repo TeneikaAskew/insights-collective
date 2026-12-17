@@ -33,15 +33,7 @@
 import { expect, type Page } from '@playwright/test';
 import { resolveGoverningPaths } from '../../src/config/pageManifest';
 
-const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL || 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-// Same public anon key + fallback as e2e/fixtures/seed-check.ts:21-23 and
-// src/config/security.ts. page_visibility has a public SELECT policy
-// (supabase/migrations/20250702015100 "Everyone can view page visibility"),
-// so an anon read is all this needs.
-const ANON_KEY =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdXF2aHNjdWl5Y3ZkcnRpcXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQyMDU0MTUsImV4cCI6MjA1OTc4MTQxNX0.CbAWzKbUfbqYKAZr93jAQm8z8chbNoTe0EnK-E_4u9w';
+import { SUPABASE_URL, SUPABASE_ANON_KEY as ANON_KEY } from './supabase-env';
 
 /**
  * Sections intentionally hidden in the live database, and why. Anything hidden

@@ -3,10 +3,12 @@
 // ABOUTME: end-to-end and verifies persisted rows, not UI state alone.
 import { test, expect } from '../fixtures/page-helpers';
 import { signInMember, getSupabaseAccessToken } from './_helpers/signIn';
-
-const SUPABASE_URL = 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-const ANON =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdXF2aHNjdWl5Y3ZkcnRpcXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQyMDU0MTUsImV4cCI6MjA1OTc4MTQxNX0.CbAWzKbUfbqYKAZr93jAQm8z8chbNoTe0EnK-E_4u9w';
+import {
+  SUPABASE_URL,
+  supabaseHeaders as authHeaders,
+  getRoleCredentials,
+  signInWithPassword,
+} from '../helpers/supabase-env';
 
 const COURSE_ID = '660e8400-e29b-41d4-a716-446655440001'; // Intro to Data Science; e2e-instructor is instructor_id
 
@@ -26,17 +28,9 @@ const COURSE_ID = '660e8400-e29b-41d4-a716-446655440001'; // Intro to Data Scien
  * inbox. Seeded in e2e/fixtures/seed.sql section 7.
  */
 const ANNOUNCEMENT_COURSE_ID = '660e8400-e29b-41d4-a716-4466554409e2';
-const TEST_USER_ID = '30609adf-dc50-4b57-a456-1f38201e40de'; // e2e-instructor@insightscollective.org
-const ENROLLED_STUDENT_ID = '71629ac8-ec88-4ce8-a859-9b29a664041d'; // david.rodriguez — enrolled, not the signed-in member
-const NON_ENROLLED_USER_ID = '891c88ca-cdf5-413c-a0c4-92ee1ef69c87'; // profile with no course role: not enrolled, not instructor
-
-function authHeaders(token: string) {
-  return {
-    apikey: ANON,
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json',
-  };
-}
+let TEST_USER_ID = '';
+let ENROLLED_STUDENT_ID = '';
+let NON_ENROLLED_USER_ID = '';
 
 async function rpc(token: string, name: string, body: Record<string, unknown>) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
@@ -48,13 +42,7 @@ async function rpc(token: string, name: string, body: Record<string, unknown>) {
 }
 
 async function passwordSignIn(email: string, password: string): Promise<string> {
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: ANON },
-    body: JSON.stringify({ email, password }),
-  });
-  if (!r.ok) throw new Error(`sign-in failed for ${email}: ${await r.text()}`);
-  return (await r.json()).access_token as string;
+  return (await signInWithPassword(email, password)).accessToken;
 }
 
 test.describe('Messaging + notifications — real signed-in RPC gating', () => {
@@ -62,10 +50,44 @@ test.describe('Messaging + notifications — real signed-in RPC gating', () => {
 
   test.beforeAll(async () => {
     // Sign in as the seeded instructor for COURSE_ID (e2e-instructor).
-    const email = process.env.E2E_INSTRUCTOR_EMAIL || 'e2e-instructor@insightscollective.org';
-    const password = process.env.E2E_INSTRUCTOR_PASSWORD || process.env.E2E_TEST_PASSWORD;
-    if (!password) throw new Error('E2E_INSTRUCTOR_PASSWORD or E2E_TEST_PASSWORD required');
-    instructorToken = await passwordSignIn(email, password);
+    const instructorCreds = getRoleCredentials('instructor');
+    if (!instructorCreds.password) {
+      throw new Error('E2E_INSTRUCTOR_PASSWORD or E2E_TEST_PASSWORD required');
+    }
+    const instructor = await signInWithPassword(instructorCreds.email, instructorCreds.password);
+    instructorToken = instructor.accessToken;
+    TEST_USER_ID = instructor.userId;
+
+    const memberCreds = getRoleCredentials('member');
+    let memberId = '';
+    if (memberCreds.password) {
+      memberId = (await signInWithPassword(memberCreds.email, memberCreds.password)).userId;
+    }
+
+    // Pick another enrolled student (not e2e-member) dynamically from course_contacts so
+    // the spec works on both local isolated stacks and hosted projects.
+    const contactsRes = await rpc(instructorToken, 'course_contacts', { p_course_id: COURSE_ID });
+    const contacts = contactsRes.status === 200
+      ? (JSON.parse(contactsRes.body) as Array<{ id: string; role: string }>)
+      : [];
+    const otherStudent = contacts.find((c) => c.role === 'student' && c.id !== memberId);
+    if (otherStudent) {
+      ENROLLED_STUDENT_ID = otherStudent.id;
+    } else {
+      const journeysCreds = getRoleCredentials('journeys');
+      if (journeysCreds.password) {
+        ENROLLED_STUDENT_ID = (await signInWithPassword(journeysCreds.email, journeysCreds.password)).userId;
+      }
+    }
+
+    const adminCreds = getRoleCredentials('admin');
+    if (process.env.E2E_OUTSIDER_USER_ID) {
+      NON_ENROLLED_USER_ID = process.env.E2E_OUTSIDER_USER_ID;
+    } else if (adminCreds.password) {
+      NON_ENROLLED_USER_ID = (await signInWithPassword(adminCreds.email, adminCreds.password)).userId;
+    } else {
+      NON_ENROLLED_USER_ID = '00000000-0000-4000-8000-000000000999';
+    }
   });
 
   test('open_course_thread is idempotent: same instructor/student pair returns same conversation UUID', async () => {

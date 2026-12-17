@@ -94,3 +94,19 @@ Read again through the public GitHub API; still two added files, still draft, no
 - Live effect checked by read: all 12 published courses have a primary owner, and the seven with a roster row hold `instructor` rows, so no published course would be refused by the stricter rule.
 - The notes file at this head is byte-identical to `docs/lms/proposals/lesson-instructor-notes.sql`; the readiness reference copy was replaced with this head's bytes and a static check added for the role filter.
 - Checks on `35b737de` when read: CodeQL, Lint, Secret Detection, License Compliance and Test (Node 22) passed; Dependency Vulnerability Scan failed, as on `main`; Test (Node 20) and Validate Pull Request were still running.
+
+## Addendum 2026-12-17: local rehearsal of head `35b737de`
+
+`nix shell nixpkgs#postgresql_16 -c bash scripts/release/rehearse-local.sh <folder with the PR's two files>` on PostgreSQL 16.16,
+loopback only: 49 migration and permission checks and 56 activation/rollback checks, 0 failures. Both files equal the reference
+copies. Covered: apply order and ledger rows, existing course/enrollment/progress rows unchanged, table and function privileges
+for `anon` and `authenticated` with the hosted default privileges in place, refusals for signed-out, learner, unrelated
+instructor and a non-instructor roster member, cross-course pairing, revision conflicts including four simultaneous saves
+(one winner), direct writes refused for staff, payload limits, and the reversible rollback keeping stored notes.
+
+- **F-E (low, correction to an earlier note here):** `db-migrate.yml` runs the file first and the ledger insert second inside
+  `psql --single-transaction`. The notes file has its own `BEGIN`/`COMMIT`, so its `COMMIT` ends that transaction and the ledger
+  row is written just after the schema change, not atomically with it. If the insert failed, the schema would be live without
+  its ledger row. The workflow checks beforehand that the version is unused, so this is unlikely; removing `BEGIN;`/`COMMIT;`
+  from the notes file closes it. The readiness file is not affected.
+- The rehearsal uses a stand-in schema. It does not replace the real-role checks on the hosted project after the real apply.

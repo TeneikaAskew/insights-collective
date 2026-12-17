@@ -177,4 +177,63 @@ describe('CareerPathway view switch', () => {
     expect(screen.getByTestId('career-pathway-signin')).toBeInTheDocument();
     expect(screen.queryByTestId('pathway-view-switch')).not.toBeInTheDocument();
   });
+
+  it('skips the reset PATCH on Start over when the user has no active answers', async () => {
+    const updateSpy = vi.fn();
+    mockSupabaseClient.from.mockImplementation(() => {
+      const chain: any = {
+        select: vi.fn(() => chain),
+        eq: vi.fn(() => chain),
+        order: vi.fn(() => Promise.resolve({ data: [], error: null })),
+        update: vi.fn((...args: unknown[]) => {
+          updateSpy(...args);
+          return chain;
+        }),
+        insert: vi.fn(() => Promise.resolve({ data: null, error: null })),
+        limit: vi.fn(() => chain),
+        maybeSingle: vi.fn(() => Promise.resolve({ data: null, error: null })),
+      };
+      return chain;
+    });
+
+    render(<CareerPathway />);
+    fireEvent.click(await screen.findByTestId('start-over'));
+
+    await waitFor(() => expect(mockSupabaseClient.from).toHaveBeenCalledWith('career_pathway_answers'));
+    expect(updateSpy).not.toHaveBeenCalled();
+  });
+
+  it('soft-resets active answers on Start over when at least one active row exists', async () => {
+    const updateSpy = vi.fn();
+    mockSupabaseClient.from.mockImplementation(() => {
+      const chain: any = {
+        select: vi.fn(() => chain),
+        eq: vi.fn(() => chain),
+        order: vi.fn(() => Promise.resolve({ data: [], error: null })),
+        update: vi.fn((...args: unknown[]) => {
+          updateSpy(...args);
+          return Promise.resolve({ data: null, error: null });
+        }),
+        insert: vi.fn(() => Promise.resolve({ data: null, error: null })),
+        limit: vi.fn(() => chain),
+        maybeSingle: vi.fn(() => Promise.resolve({ data: { id: 'ans-1' }, error: null })),
+      };
+      // Support chained .eq() after .update()
+      chain.update = vi.fn((...args: unknown[]) => {
+        updateSpy(...args);
+        const updateChain: any = {
+          eq: vi.fn(() => updateChain),
+          then: (resolve: (v: unknown) => void) => resolve({ data: null, error: null }),
+        };
+        return updateChain;
+      });
+      return chain;
+    });
+
+    render(<CareerPathway />);
+    fireEvent.click(await screen.findByTestId('start-over'));
+
+    await waitFor(() => expect(updateSpy).toHaveBeenCalledTimes(1));
+    expect(updateSpy.mock.calls[0][0]).toMatchObject({ is_reset: true });
+  });
 });

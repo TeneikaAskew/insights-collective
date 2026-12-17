@@ -21,6 +21,9 @@
 - Course seeds insert the parent as a draft, then children, and publish the parent last; reruns never change stored publication flags, because the readiness rule refuses a published parent without a published lesson.
 - Course activation SQL is generated from an exact-ID manifest with stored pre-state checks and an audit snapshot; never hand-write a section-wide publication update, since it would publish rows nobody reviewed.
 
+- The GitHub repository is public and this draft's history holds removed staff-only files: source leaves only through `scripts/release/export-release-candidate.mjs` (final tree, privacy-gated), never by pushing the branch.
+- December migrations are rehearsed with `scripts/release/rehearse-local.sh` on a throwaway loopback server; rehearsal scripts refuse any non-loopback connection.
+
 # Dependencies
 - Routing is React Router 7 in declarative mode (`BrowserRouter`/`Routes`, no `future` prop, no data router); no 6.x release is free of high advisories.
 - `package-lock.json` (CI installs and audits it) and `bun.lock` (the preview installs it) change together and resolve the same patched versions; fix advisories by raising declared floors or refreshing in range, never with overrides or forced audit fixes.
