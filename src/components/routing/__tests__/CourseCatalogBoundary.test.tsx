@@ -18,7 +18,7 @@ function mockDocumentReload() {
 }
 
 function mountCatalog(Page: React.ComponentType, path = '/courses?topic=data#catalog') {
-  return render(<MemoryRouter initialEntries={[path]} >
+  return render(<MemoryRouter initialEntries={[path]}>
     <Link to="/">Home navigation</Link>
     <Suspense fallback={<p>Loading catalog</p>}><Routes>
       <Route path="/" element={<h1>Home</h1>} />
