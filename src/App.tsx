@@ -283,7 +283,7 @@ function App() {
       That one is a real behavioural change, and the reason this lands on its
       own rather than bundled into the version bump.
     */}
-    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <Router>
         <AuthProvider>
           <PageVisibilityProvider>
             <OnboardingProvider>
