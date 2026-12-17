@@ -3,7 +3,7 @@
 --
 -- Status: draft migration for review; not applied to the live database.
 -- Recursion check: every function is SECURITY DEFINER with a fixed search_path and only READS modules, content_items,
--- course_instructors and courses; none writes a table or is called from a policy, so no RLS or trigger recursion.
+-- course_instructors, course_assignments and courses; none writes a table or is called from a policy, so no RLS or trigger recursion.
 -- Impact: course publish paths (admin Courses, course builder, any direct API write), learner self-enrollment,
 -- public catalog readiness reads. Existing published rows are NOT changed; unpublishing and edits are never blocked.
 
@@ -19,8 +19,11 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.course_has_instructor(p_course_id uuid, p_owner uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT p_owner IS NOT NULL OR EXISTS (SELECT 1 FROM public.course_instructors ci
-    WHERE ci.course_id = p_course_id AND ci.role = 'instructor');
+  SELECT p_owner IS NOT NULL
+    OR EXISTS (SELECT 1 FROM public.course_instructors ci
+      WHERE ci.course_id = p_course_id AND ci.role = 'instructor')
+    OR EXISTS (SELECT 1 FROM public.course_assignments ca
+      WHERE ca.course_id = p_course_id AND ca.role = 'instructor');
 $$;
 
 -- 2. Block a NEW transition to published without an instructor and a deliverable lesson.
