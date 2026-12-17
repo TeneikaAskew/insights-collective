@@ -263,10 +263,10 @@ function App() {
     // already sitting in their localStorage.
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="ic-theme">
     {/*
-      Step one of the react-router v6 -> v7 upgrade. These flags turn on v7's
-      behaviour while still running v6, so the version bump afterwards is a
-      version bump rather than a behaviour change, and either flag can be
-      removed in one line if something surfaces.
+      React Router 7. The two behaviours this app opted into on v6 through
+      future flags (v7_startTransition and v7_relativeSplatPath) are built in
+      here, so the router takes no `future` prop; the notes below record what
+      each one means for this app.
 
       Only two of v7's six future flags mean anything here. The other four —
       fetcherPersist, normalizeFormMethod, partialHydration and
@@ -283,7 +283,7 @@ function App() {
       That one is a real behavioural change, and the reason this lands on its
       own rather than bundled into the version bump.
     */}
-    <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <Router>
         <AuthProvider>
           <PageVisibilityProvider>
             <OnboardingProvider>

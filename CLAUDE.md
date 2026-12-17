@@ -50,7 +50,7 @@ supabase link --project-ref siuqvhscuiycvdrtiqsh
 - **Frontend**: React 18 + TypeScript, Vite, TailwindCSS, shadcn/ui components
 - **Backend**: Supabase (PostgreSQL, Edge Functions with Deno)
 - **State Management**: React Context API + TanStack Query (React Query)
-- **Routing**: React Router v6
+- **Routing**: React Router v7 (declarative mode)
 - **AI Integration**: Together AI API for assistant responses
 
 ### Application Structure
