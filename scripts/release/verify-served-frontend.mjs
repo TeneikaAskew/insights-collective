@@ -19,13 +19,14 @@ export const REQUIRED_MARKERS = [
   ['text-only slides shown as text cards', 'No picture on the original slides'],
   ['optional extra media card', 'guided-supplementary-media'],
   ['catalog checks for a playable lesson', 'catalog_ready_course_ids'],
+  ['staff notes fail closed without their storage', 'Instructor notes are unavailable until the approved main-project setup is applied'],
 ];
 export const FORBIDDEN = [
   ['personal Gemini chat link', /gemini\.google\.com\/(?:u\/\d+\/)?app\/[0-9a-f]{8,}/],
   ['personal cloud console link', /console\.cloud\.google\.com\/[^\s"']*inv=/],
   ['author-only file name', /remaining_courses_content|instructor_review\.md|presenter_note_excerpts|instructor-notes-prepared/],
   ['unredacted slide 47 asset', /4a7dbf97-40cf-4e5b-ba06-83adefa285a0/],
-  ['instructor notes storage or screen (out of this release)', /lesson_instructor_notes|get_lesson_instructor_notes|save_lesson_instructor_notes|Save instructor notes/],
+  ['staff note fields stored in learner bundle data', /"(?:teaching_notes|discussion_prompts|demo_steps)"\s*:\s*"[^"]{20,}/],
 ];
 const MAX_FILES = 600;
 const sha = (text) => createHash('sha256').update(text).digest('hex');

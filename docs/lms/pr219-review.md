@@ -80,3 +80,9 @@ Read again through the public GitHub API; still two added files, still draft, no
 - PR #219 as read through the public API at 23:30 UTC: head `f54f780ddfc780930bac193b7b736506be83ba5f`, two files. Commit `46eb4e7b` (23:21) removed `20261216050100_lesson_instructor_notes.sql`; commit `f54f780d` (23:25) restored it "per updated owner preference". The branch therefore does not match the stated one-file scope and needs to be narrowed again.
 - The readiness file at that head is byte-identical to `docs/lms/proposals/course-readiness-enforcement.sql` and already defines `catalog_ready_course_ids`, which the application now calls.
 - Checks on `f54f780d`: CodeQL, Lint, Secret Detection, License Compliance passed; Dependency Vulnerability Scan failed (as on `main`); Test (Node 20/22) and Validate Pull Request were still running.
+
+## Addendum, 2026-12-17 00:10 UTC — instructor notes confirmed in scope
+
+- The owner confirmed instructor notes are wanted. The 23:30 addendum's "scope change" no longer applies; PR #219 at `f54f780ddfc780930bac193b7b736506be83ba5f` (two files) is the intended state.
+- Both files at that head are byte-identical to `docs/lms/proposals/course-readiness-enforcement.sql` and `docs/lms/proposals/lesson-instructor-notes.sql`. Finding F-A is closed in it: `REVOKE ALL ON TABLE … FROM PUBLIC, anon, authenticated` precedes the single `GRANT SELECT … TO authenticated`, and each function's EXECUTE is revoked from PUBLIC, anon and authenticated before the explicit grants.
+- Checks on `f54f780d`: Build, Test (Node 20 and 22), Lint, Validate Pull Request, CodeQL, Secret Detection and License Compliance passed; Dependency Vulnerability Scan failed, as on `main` (the patches are in this draft, `release/dependency-advisories.md`).

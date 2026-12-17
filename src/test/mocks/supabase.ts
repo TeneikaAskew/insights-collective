@@ -26,7 +26,11 @@ const KNOWN_RPCS = new Set<string>(DB_FUNCTIONS as string[]);
  * refreshes db-functions.json after the function is installed; src/test/rpcAwaitingInstall.test.ts fails while a
  * name sits in both lists.
  */
-export const RPCS_AWAITING_INSTALL: readonly string[] = ['catalog_ready_course_ids'];
+export const RPCS_AWAITING_INSTALL: readonly string[] = [
+  'catalog_ready_course_ids',
+  'read_lesson_instructor_notes',
+  'save_lesson_instructor_notes',
+];
 
 async function defaultRpc(name: string): Promise<{ data: any; error: any }> {
   if (RPCS_AWAITING_INSTALL.includes(name) && !KNOWN_RPCS.has(name)) {

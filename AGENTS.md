@@ -13,7 +13,8 @@
 - Clear permission state when account/course identity changes and ignore late role results; obsolete authorizations must not enable a different course editor.
 - Public course lists (catalog, landing page, site search) go through `filterCatalogReadyCourses`: it asks `catalog_ready_course_ids` (published lesson in a published section) and uses the published-section read only when that function is not installed; any other failure hides courses.
 - A function the app calls before it is installed is listed in `RPCS_AWAITING_INSTALL` (test double answers "not found", as live does) and removed when `db-functions.json` gains it, so tests never claim an uninstalled function exists.
-- Instructor notes are out of the product: no app file mounts the archived notes panel or service and no notes table, RPC or migration is added; private notes never go into learner settings, the bundle or device storage.
+- Instructor notes are a staff-only builder tab backed by their own table and two course/lesson-authorized RPCs; only builder files mount the panel, and note text never goes into learner settings, the bundle, seeds or device storage. Absent schema disables editing rather than falling back.
+- Keep lesson editor tab panels mounted but hidden so switching tabs preserves drafts.
 - Cited instruction changes require explicit source-to-step review so links cannot silently drift to other claims.
 - Imported lessons whose source slides hold no picture render the slide words as native text cards (`illustration.slideText`), never an image slot; a missing picture is claimed only when the source inventory shows one.
 - Database helpers created for triggers revoke EXECUTE from `anon` and `authenticated` explicitly; this project's default privileges grant them directly, so revoking from PUBLIC alone leaves them callable.

@@ -8,8 +8,10 @@
 #       --expect held|released [--out <folder>] [--allow-uncommitted]
 #
 # It signs in, reads, and takes screenshots. It never enrolls, saves, publishes or changes a row.
+# The save attempt it makes on instructor notes uses an impossible revision (-1) and an empty payload, so it cannot
+# store anything even if a permission were wrong.
 # Not covered here (still manual, see docs/lms/dottie-retest-checklist.md): enrolling, saving a reflection or
-# checkpoint, and quiz answer-key refusal on a released course.
+# checkpoint, quiz answer-key refusal on a released course, and the staff side of instructor notes.
 import argparse, asyncio, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 from playwright.async_api import async_playwright, expect
@@ -153,8 +155,20 @@ def main():
         report.record("no lesson of the six courses is readable", lessons == [], f"{len(lessons or [])} rows" if lessons is not None else "read failed")
     else:
         report.record("released sections are readable", bool(sections), f"{len(sections or [])} rows")
-    status, _ = http(f"{api}/rest/v1/lesson_instructor_notes?select=lesson_id&limit=1", auth)
-    report.record("no instructor-notes storage is exposed", status in (404, 401, 403), f"status {status}")
+    # 4. Instructor notes: this account is not course staff, so it gets no row and both functions refuse it.
+    #    Before the notes storage exists the API answers "not found" (404); after it exists, an empty list and a refusal.
+    status, rows = http(f"{api}/rest/v1/lesson_instructor_notes?select=lesson_id&course_id=in.({ids})", auth)
+    report.record("no instructor note is readable from the table", status == 404 or (status == 200 and rows == []), f"status {status}, {len(rows or [])} rows")
+    lesson = courses[0]["lessons"][0]["id"]
+    target = {"p_course_id": courses[0]["courseId"], "p_lesson_id": lesson}
+    status, body = http(f"{api}/rest/v1/rpc/read_lesson_instructor_notes", auth, target)
+    report.record("reading instructor notes is refused", status in (401, 403, 404) and body is None, f"status {status}")
+    status, body = http(f"{api}/rest/v1/rpc/save_lesson_instructor_notes", auth, {**target, "p_expected_revision": -1, "p_notes": {}})
+    report.record("saving instructor notes is refused", status in (400, 401, 403, 404) and body is None, f"status {status}")
+    status, rows = http(f"{api}/rest/v1/lesson_instructor_notes?select=lesson_id&course_id=in.({ids})", {"apikey": anon})
+    report.record("signed-out visitors read no instructor note", status in (401, 403, 404) or (status == 200 and rows == []), f"status {status}")
+    status, body = http(f"{api}/rest/v1/rpc/read_lesson_instructor_notes", {"apikey": anon}, target)
+    report.record("signed-out reading of instructor notes is refused", status in (401, 403, 404) and body is None, f"status {status}")
 
     asyncio.run(browser_checks(report, args, session, courses, out))
     finish(report, args, out, revision)
