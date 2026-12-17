@@ -26,7 +26,7 @@ const contentRules = [
   ['Google API key shape', /AIza[\w-]{30,}/],
   ['secret key shape', /\bsk-[A-Za-z0-9]{20,}\b/],
   ['GitHub token shape', /\bgh[pousr]_[A-Za-z0-9]{30,}\b/],
-  ['service-role token', /InNlcnZpY2Vfcm9sZS/],
+  ['service-role token', /InNlcnZpY2Vfcm9s[Z]S/],
   ['private key block', /BEGIN [A-Z ]*PRIVATE KEY/],
 ];
 // Learner-facing source files whose own wording some staff notes quote; a note passage anywhere else is a leak.
