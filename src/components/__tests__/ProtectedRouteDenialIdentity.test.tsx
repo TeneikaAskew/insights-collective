@@ -20,7 +20,7 @@ vi.mock('@/contexts/AuthContext', async (orig) => ({ ...(await orig<typeof impor
 let go: (to: string) => void = () => {};
 const Nav = () => { go = useNavigate(); return null; };
 const tree = (initial: string) => (
-  <MemoryRouter initialEntries={[initial]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+  <MemoryRouter initialEntries={[initial]}>
     <Nav />
     <Routes>
       <Route path="/admin" element={<ProtectedRoute requireAdmin><Outlet /></ProtectedRoute>}>
