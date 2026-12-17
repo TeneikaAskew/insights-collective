@@ -20,6 +20,10 @@
 - Course seeds insert the parent as a draft, then children, and publish the parent last; reruns never change stored publication flags, because the readiness rule refuses a published parent without a published lesson.
 - Course activation SQL is generated from an exact-ID manifest with stored pre-state checks and an audit snapshot; never hand-write a section-wide publication update, since it would publish rows nobody reviewed.
 
+# Dependencies
+- Routing is React Router 7 in declarative mode (`BrowserRouter`/`Routes`, no `future` prop, no data router); no 6.x release is free of high advisories.
+- `package-lock.json` (CI installs and audits it) and `bun.lock` (the preview installs it) change together and resolve the same patched versions; fix advisories by raising declared floors or refreshing in range, never with overrides or forced audit fixes.
+
 # Test harness
 - CI tests that pin working-tree blob ids compute them in-process (sha1 of `blob <len>\0<bytes>`) instead of `git hash-object`, so they run where git subcommands are restricted.
 - Tests that run bash with a controlled PATH spawn it with stdin closed (`stdio: ['ignore', ...]`): bash built with SSH_SOURCE_BASHRC sources the system bashrc for socket stdin and rewrites PATH.

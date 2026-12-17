@@ -55,7 +55,7 @@ Real roles on the hosted project, designated QA accounts and the private fixture
 - Catalog: `select * from catalog_ready_course_ids(array[<the twelve published ids>])` as anonymous and as the learner returns exactly the six courses that have a published lesson, never one of the six held courses.
 - Quiz answers stay refused for the learner and the unrelated instructor.
 
-CI: the exact application tree must run `test.yml`, `pr-checks.yml`, `security.yml` and `e2e.yml` on a branch targeting `main`, with full history. The 18 failures seen in the draft sandbox (17 secret-scan tests that need `git init`, and one history check each for commits `882e76d` and `a283f1c3`) must pass there; matching the sandbox baseline is not a pass. The dependency scan must be green or carry a recorded owner decision per advisory (`release/dependency-advisories.md`); it is not green today.
+CI: the exact application tree must run `test.yml`, `pr-checks.yml`, `security.yml` and `e2e.yml` on a branch targeting `main`, with full history. The 18 failures seen in the draft sandbox (17 secret-scan tests that need `git init`, and one history check each for commits `882e76d` and `a283f1c3`) must pass there; matching the sandbox baseline is not a pass. The dependency scan must be green. The patches that make the production audit clean are in this draft's tree (`release/dependency-advisories.md`), including the move to React Router 7; the scan stays red on `main` and on PR #219 until they are merged there, and the end-to-end suite must pass on them first.
 
 ## 3. Independent QA
 
