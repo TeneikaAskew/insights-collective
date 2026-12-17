@@ -19,7 +19,8 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.course_has_instructor(p_course_id uuid, p_owner uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT p_owner IS NOT NULL OR EXISTS (SELECT 1 FROM public.course_instructors ci WHERE ci.course_id = p_course_id);
+  SELECT p_owner IS NOT NULL OR EXISTS (SELECT 1 FROM public.course_instructors ci
+    WHERE ci.course_id = p_course_id AND ci.role = 'instructor');
 $$;
 
 -- 2. Block a NEW transition to published without an instructor and a deliverable lesson.

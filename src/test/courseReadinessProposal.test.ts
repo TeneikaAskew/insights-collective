@@ -18,6 +18,13 @@ describe('course readiness enforcement proposal', () => {
     expect(live).toContain('BEFORE INSERT OR UPDATE OF published ON public.courses');
   });
 
+  it('counts a roster row toward publication only when its role is instructor', () => {
+    const start = sql.indexOf('FUNCTION public.course_has_instructor');
+    const body = sql.slice(start, sql.indexOf('$$;', start));
+    expect(body).toContain('p_owner IS NOT NULL OR EXISTS');
+    expect(body).toMatch(/ci\.course_id = p_course_id AND ci\.role = 'instructor'/);
+  });
+
   it('never blocks unpublishing or editing an already published course', () => {
     expect(body('enforce_course_publication_readiness')).toContain("NEW.published IS TRUE AND (TG_OP = 'INSERT' OR OLD.published IS DISTINCT FROM true)");
   });

@@ -86,3 +86,11 @@ Read again through the public GitHub API; still two added files, still draft, no
 - The owner confirmed instructor notes are wanted. The 23:30 addendum's "scope change" no longer applies; PR #219 at `f54f780ddfc780930bac193b7b736506be83ba5f` (two files) is the intended state.
 - Both files at that head are byte-identical to `docs/lms/proposals/course-readiness-enforcement.sql` and `docs/lms/proposals/lesson-instructor-notes.sql`. Finding F-A is closed in it: `REVOKE ALL ON TABLE … FROM PUBLIC, anon, authenticated` precedes the single `GRANT SELECT … TO authenticated`, and each function's EXECUTE is revoked from PUBLIC, anon and authenticated before the explicit grants.
 - Checks on `f54f780d`: Build, Test (Node 20 and 22), Lint, Validate Pull Request, CodeQL, Secret Detection and License Compliance passed; Dependency Vulnerability Scan failed, as on `main` (the patches are in this draft, `release/dependency-advisories.md`).
+
+## Addendum, 2026-12-17 00:25 UTC — head `35b737de7ba43a6a47940a12d24183b5f0294d21`
+
+- The PR moved again after `f54f780d`: commit `35b737de` (00:12 UTC, "Require active instructor roster role for course readiness") changes only `course_has_instructor`, which now counts a roster row only when `role = 'instructor'`. This closes F-D. A primary owner still satisfies the rule alone.
+- Still two files, still draft, nothing applied: live ledger is `20261214073132`, `lesson_instructor_notes` and the three new functions are absent.
+- Live effect checked by read: all 12 published courses have a primary owner, and the seven with a roster row hold `instructor` rows, so no published course would be refused by the stricter rule.
+- The notes file at this head is byte-identical to `docs/lms/proposals/lesson-instructor-notes.sql`; the readiness reference copy was replaced with this head's bytes and a static check added for the role filter.
+- Checks on `35b737de` when read: CodeQL, Lint, Secret Detection, License Compliance and Test (Node 22) passed; Dependency Vulnerability Scan failed, as on `main`; Test (Node 20) and Validate Pull Request were still running.
