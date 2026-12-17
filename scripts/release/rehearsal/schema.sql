@@ -27,7 +27,7 @@ CREATE TABLE public.content_items (
 CREATE FUNCTION public.update_updated_at_column() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN NEW.updated_at = clock_timestamp(); RETURN NEW; END $$;
 CREATE TRIGGER update_content_items_updated_at BEFORE UPDATE ON public.content_items FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 CREATE TABLE public.course_instructors (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), course_id uuid REFERENCES public.courses(id), user_id uuid, role text DEFAULT 'instructor', created_at timestamptz DEFAULT now());
-CREATE TABLE public.course_assignments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), course_id uuid, user_id uuid);
+CREATE TABLE public.course_assignments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), course_id uuid, user_id uuid, role text, created_at timestamptz DEFAULT now());
 CREATE TABLE public.enrollments (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, course_id uuid REFERENCES public.courses(id), enrolled_at timestamptz DEFAULT now(), completion_status integer DEFAULT 0, calendar_feed_token uuid NOT NULL DEFAULT gen_random_uuid());
 CREATE TABLE public.content_item_progressions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, content_item_id uuid NOT NULL, workflow_state text DEFAULT 'unread', created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());
 CREATE TABLE public.module_progressions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, module_id uuid NOT NULL, workflow_state text DEFAULT 'locked', current_position integer, completed_at timestamptz, created_at timestamptz DEFAULT now(), updated_at timestamptz DEFAULT now());

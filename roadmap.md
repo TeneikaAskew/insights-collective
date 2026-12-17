@@ -1,7 +1,7 @@
 # Google AI Essentials integration — open work
 
 - [x] Round 6: text-only slides as text cards, claim qualifiers with references, ten hosted lessons synced (37/37 match), readiness proposal reviewed and tightened, new readiness/notes/picture checks, artifact scan, runbook and retest checklist.
-- Main project: apply readiness enforcement, then instructor notes (PR #219, head 35b737de when last read), verify live, refresh the function list, run the role tests, then import the 42 private notes (docs/lms/main-project-release-runbook.md) — cannot be done from a draft.
+- Main project: apply readiness enforcement, then instructor notes (merged to main as ebaf581b, not yet applied to the live database), verify live, refresh the function list, run the role tests, then import the 42 private notes (docs/lms/main-project-release-runbook.md) — cannot be done from a draft.
 - Real Git/CI run of the full suite (18 sandbox-only failures must pass there) — needs repository access.
 - Dottie's independent retest (docs/lms/dottie-retest-checklist.md) — waits on her.
 - Controlled activation of 6 sections + 37 lessons and the application release — only after the gates above.

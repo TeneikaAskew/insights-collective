@@ -194,38 +194,46 @@ jobs:
           # precondition just failed to exist.
           set -e
 
-          comm -23 \
-            <(ls -1 supabase/migrations/*.sql | xargs -n1 basename | sed 's/[^0-9].*//' | sort -u) \
-            <(psql "$PGURL" -v ON_ERROR_STOP=1 -Atc \
-                'select version from supabase_migrations.schema_migrations' | sort) \
-            > /tmp/pending.txt
-
-          # The refusal that matters. If a PENDING version is carried by more
-          # than one file, `sort -u` has already collapsed them into a single
-          # entry: the loop below would apply whichever file sorts first,
-          # record the shared version, and the closing gap check would then
-          # report zero while the other file had never run — a silent skip
-          # dressed up as a clean sweep, which is the whole failure this repo
-          # has hit before.
-          #
-          # Refuse rather than guess. Choosing a file means choosing which
-          # migration to lose, and renumbering is a decision about recorded
-          # history that belongs to a person.
-          PENDING_DUPES=""
-          while read -r V; do
-            [ -z "$V" ] && continue
-            N=$(ls -1 supabase/migrations/"$V"*.sql 2>/dev/null | wc -l)
-            [ "$N" -gt 1 ] && PENDING_DUPES="$PENDING_DUPES $V"
-          done < /tmp/pending.txt
-          if [ -n "$PENDING_DUPES" ]; then
-            echo "::error::A pending version is carried by more than one file. Renumber before applying."
-            for v in $PENDING_DUPES; do
-              ls -1 supabase/migrations/"$v"*.sql | sed 's/^/  /'
-            done
+          export LC_ALL=C
+          WORK="$(mktemp -d)"
+          trap 'rm -rf -- "$WORK"' EXIT
+          shopt -s nullglob
+          declare -A MIGRATION_FILES=() VERSION_COUNTS=()
+          for FILE in supabase/migrations/*.sql; do
+            NAME="${FILE##*/}"
+            if [[ ! "$NAME" =~ ^([0-9]{14}|[0-9]{8})[_-].+\.sql$ ]]; then
+              echo "::error::Unrecognized migration filename: $NAME"
+              exit 1
+            fi
+            VERSION="${BASH_REMATCH[1]}"
+            MIGRATION_FILES[$VERSION]="$FILE"
+            VERSION_COUNTS[$VERSION]=$((${VERSION_COUNTS[$VERSION]:-0} + 1))
+          done
+          if [ "${#MIGRATION_FILES[@]}" -eq 0 ]; then
+            echo "::error::No migration files found; refusing to report a clean ledger."
             exit 1
           fi
+          printf '%s\n' "${!MIGRATION_FILES[@]}" | sort > "$WORK/versions"
 
-          COUNT=$(wc -l < /tmp/pending.txt)
+          read_ledger() {
+            if ! psql "$PGURL" -X -v ON_ERROR_STOP=1 -Atc \
+                'select version from supabase_migrations.schema_migrations' > "$WORK/ledger.raw"; then
+              echo "::error::Could not read the migration ledger."
+              return 1
+            fi
+            sort -u "$WORK/ledger.raw" > "$WORK/ledger"
+          }
+
+          read_ledger
+          comm -23 "$WORK/versions" "$WORK/ledger" > "$WORK/pending"
+          while IFS= read -r VERSION; do
+            if [ "${VERSION_COUNTS[$VERSION]}" -gt 1 ]; then
+              echo "::error::Multiple files carry pending version $VERSION. Resolve before applying."
+              exit 1
+            fi
+          done < "$WORK/pending"
+
+          COUNT=$(wc -l < "$WORK/pending")
           echo "### Applying $COUNT pending migration(s)" >> "$GITHUB_STEP_SUMMARY"
           if [ "$COUNT" -eq 0 ]; then
             echo "Nothing pending." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -233,25 +241,16 @@ jobs:
           fi
 
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          while read -r VERSION; do
-            [ -z "$VERSION" ] && continue
-            FILE=$(ls -1 supabase/migrations/"$VERSION"*.sql | head -1)
-            if [ ! -f "$FILE" ]; then
-              echo "::error::no file found for pending version $VERSION"
-              exit 1
-            fi
+          while IFS= read -r VERSION; do
+            FILE="${MIGRATION_FILES[$VERSION]}"
             echo "applying $VERSION  $(basename "$FILE")" | tee -a "$GITHUB_STEP_SUMMARY"
-            psql "$PGURL" -v ON_ERROR_STOP=1 --single-transaction \
-              -f "$FILE" \
-              -c "insert into supabase_migrations.schema_migrations (version) values ('$VERSION')"
-          done < /tmp/pending.txt
+            bash scripts/db-migrate/apply-atomic.sh "$FILE" "$VERSION"
+          done < "$WORK/pending"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
-          # Prove the gap actually closed, rather than trusting the loop.
-          REMAINING=$(comm -23 \
-            <(ls -1 supabase/migrations/*.sql | xargs -n1 basename | sed 's/[^0-9].*//' | sort -u) \
-            <(psql "$PGURL" -v ON_ERROR_STOP=1 -Atc \
-                'select version from supabase_migrations.schema_migrations' | sort) | wc -l)
+          read_ledger
+          comm -23 "$WORK/versions" "$WORK/ledger" > "$WORK/remaining"
+          REMAINING=$(wc -l < "$WORK/remaining")
           echo "Pending after this run: $REMAINING" | tee -a "$GITHUB_STEP_SUMMARY"
           [ "$REMAINING" -eq 0 ]
 

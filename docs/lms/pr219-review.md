@@ -123,3 +123,11 @@ instructor and a non-instructor roster member, cross-course pairing, revision co
   `release/github-handoff.md`.
 - The live ledger holds exactly the 249 versions main's migration files carry, so the order check passes for both files.
 
+## Addendum 2026-12-17 15:50 UTC: merged to main as `ebaf581b`
+
+- #219 was squash-merged (head `5a771494`). The readiness file on main is blob `551a220e`; against the copy reviewed at
+  `35b737de` it adds one clause to `course_has_instructor`: a `course_assignments` row with role `instructor` also counts.
+  No grant, trigger or other function changed. The notes file is byte-identical to the reviewed copy.
+- The reference copy in `docs/lms/proposals/` now holds main's bytes, and a test keeps both reference copies equal to the
+  files in `supabase/migrations/`.
+- Not applied: the live ledger still ends at `20261214073132`.

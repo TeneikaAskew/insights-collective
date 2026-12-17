@@ -85,6 +85,12 @@ expect "privileges: the trigger helper is not callable by signed-in users" "$(sq
 expect "privileges: every notes function pins search_path" "$(sql "select count(*) from pg_proc p where p.pronamespace='public'::regnamespace and p.proname like '%lesson_instructor_notes%' and not coalesce(p.proconfig::text,'') like '%search_path=public%'")" "0"
 expect "readiness: catalog_ready_course_ids lists courses with a published lesson in a published section only" "$(as authenticated "$LEARNER" "select string_agg(x::text, ',' order by x::text) from public.catalog_ready_course_ids(array['$LIVE','$HELD','$ELSE']::uuid[]) x")" "$LIVE,$ELSE"
 expect "readiness: signed-out visitors get the same list" "$(as anon '' "select count(*) from public.catalog_ready_course_ids(array['$LIVE','$HELD','$ELSE']::uuid[])")" "2"
+LEGACY=00000000-0000-4000-8000-00000000d301
+sql "insert into course_assignments (course_id,user_id,role) values ('$LEGACY','$TA','ta')" >/dev/null
+expect "readiness: a legacy course assignment with another role does not count as an instructor" "$(sql "select public.course_has_instructor('$LEGACY', null)::text")" "false"
+sql "insert into course_assignments (course_id,user_id,role) values ('$LEGACY','$ROSTER','instructor')" >/dev/null
+expect "readiness: a legacy course assignment with role instructor counts" "$(sql "select public.course_has_instructor('$LEGACY', null)::text")" "true"
+sql "delete from course_assignments where course_id='$LEGACY'" >/dev/null
 
 # --- Who may read and save notes
 J='{"teaching_notes":"t","source_references":"","discussion_prompts":"","demo_steps":"","timing":""}'

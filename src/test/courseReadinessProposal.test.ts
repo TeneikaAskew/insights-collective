@@ -21,8 +21,20 @@ describe('course readiness enforcement proposal', () => {
   it('counts a roster row toward publication only when its role is instructor', () => {
     const start = sql.indexOf('FUNCTION public.course_has_instructor');
     const body = sql.slice(start, sql.indexOf('$$;', start));
-    expect(body).toContain('p_owner IS NOT NULL OR EXISTS');
+    expect(body).toMatch(/p_owner IS NOT NULL\s+OR EXISTS/);
     expect(body).toMatch(/ci\.course_id = p_course_id AND ci\.role = 'instructor'/);
+  });
+
+  it('counts a legacy course assignment toward publication only when its role is instructor', () => {
+    const start = sql.indexOf('FUNCTION public.course_has_instructor');
+    const body = sql.slice(start, sql.indexOf('$$;', start));
+    expect(body).toMatch(/FROM public\.course_assignments ca\s+WHERE ca\.course_id = p_course_id AND ca\.role = 'instructor'/);
+  });
+
+  it('is the file main carries as the readiness migration', () => {
+    expect(fs.readFileSync('supabase/migrations/20261216050000_course_readiness_enforcement.sql', 'utf8')).toBe(sql);
+    expect(fs.readFileSync('supabase/migrations/20261216050100_lesson_instructor_notes.sql', 'utf8'))
+      .toBe(fs.readFileSync('docs/lms/proposals/lesson-instructor-notes.sql', 'utf8'));
   });
 
   it('never blocks unpublishing or editing an already published course', () => {
