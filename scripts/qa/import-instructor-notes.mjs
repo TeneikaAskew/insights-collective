@@ -29,16 +29,20 @@ async function rpc(name, args) {
   return response.json();
 }
 const fields = ['teaching_notes', 'source_references', 'discussion_prompts', 'demo_steps', 'timing'];
+const pending = [];
 for (const row of rows) {
   if (allowed.get(row.lesson_id) !== row.course_id) throw new Error('Notes outside exact authorized scope.');
   if (!equal(Object.keys(row.notes).sort(), [...fields].sort()) || fields.some((key) => typeof row.notes[key] !== 'string' || row.notes[key].length > 20000)) throw new Error('Invalid private notes payload.');
   const current = await rpc('read_lesson_instructor_notes', { p_course_id: row.course_id, p_lesson_id: row.lesson_id });
-  if (current.revision !== 0) throw new Error(`Existing staff notes must not be overwritten: ${row.lesson_id}`);
+  if (current.course_id !== row.course_id || current.lesson_id !== row.lesson_id) throw new Error(`Notes identity not confirmed: ${row.lesson_id}`);
+  if (current.revision === 0) pending.push(row);
+  else if (current.revision !== 1 || !fields.every((key) => current[key] === row.notes[key])) throw new Error(`Existing staff notes must not be overwritten: ${row.lesson_id}`);
 }
 console.log(`Preflight passed for ${rows.length} existing lessons; mode=${apply ? 'apply' : 'dry-run'}`);
-if (apply) for (const row of rows) {
+console.log(`Pending=${pending.length}; confirmed prior imports=${rows.length - pending.length}`);
+if (apply) for (const row of pending) {
   const stored = await rpc('save_lesson_instructor_notes', { p_course_id: row.course_id, p_lesson_id: row.lesson_id, p_expected_revision: 0, p_notes: row.notes });
   const current = await rpc('read_lesson_instructor_notes', { p_course_id: row.course_id, p_lesson_id: row.lesson_id });
-  if (stored.revision !== 1 || current.revision !== 1 || !fields.every((key) => current[key] === row.notes[key])) throw new Error(`Notes readback not confirmed: ${row.lesson_id}`);
+  if (stored.course_id !== row.course_id || stored.lesson_id !== row.lesson_id || current.course_id !== row.course_id || current.lesson_id !== row.lesson_id || stored.revision !== 1 || current.revision !== 1 || !fields.every((key) => current[key] === row.notes[key])) throw new Error(`Notes readback not confirmed: ${row.lesson_id}`);
   console.log('Verified private notes', row.lesson_id);
 }
