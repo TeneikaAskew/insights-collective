@@ -241,9 +241,7 @@ jobs:
               exit 1
             fi
             echo "applying $VERSION  $(basename "$FILE")" | tee -a "$GITHUB_STEP_SUMMARY"
-            psql "$PGURL" -v ON_ERROR_STOP=1 --single-transaction \
-              -f "$FILE" \
-              -c "insert into supabase_migrations.schema_migrations (version) values ('$VERSION')"
+            bash scripts/db-migrate/apply-atomic.sh "$FILE" "$VERSION"
           done < /tmp/pending.txt
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
