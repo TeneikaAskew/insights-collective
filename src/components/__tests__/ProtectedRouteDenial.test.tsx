@@ -16,7 +16,7 @@ vi.mock('@/contexts/AuthContext', async (orig) => ({ ...(await orig<typeof impor
 const RENDER_PHASE = /Cannot update a component .* while rendering a different component/;
 const tree = (initial: string) => (
   <ToastProvider>
-    <MemoryRouter initialEntries={[initial]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter initialEntries={[initial]} >
       <Toaster />
       <Routes>
         <Route path="/admin" element={<ProtectedRoute requireAdmin><div>ADMIN</div></ProtectedRoute>} />
