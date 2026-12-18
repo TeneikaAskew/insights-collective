@@ -14,10 +14,16 @@
 //
 // The approval record and every file this writes hold a person's profile id. They stay in private Files and are
 // refused inside the repository, so they can never be committed.
+//
+// Both are owner-only: the folder must be mode 0700 (created that way when missing, never changed when it exists),
+// each file is written 0600 beside its destination and renamed over it, and a symbolic link anywhere on the path,
+// a file other accounts can open, or a path that resolves into the repository is refused. No message, on any
+// stream, carries the identity, the salt or file contents.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PrivateOutputError, readPrivateFile, writePrivateFile } from './private-output.mjs';
 import { OWNER_ID_SETTING, OWNER_SALT_SETTING, SALT_PATTERN, activationSql, validateManifest } from './emit-course-activation-sql.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -25,22 +31,29 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
 export const ownerCommitment = (salt, ownerId) => sha256(`${salt}:${ownerId}`);
 const stop = (message) => { console.error(`Refused: ${message}`); process.exit(1); };
-const outsideRepository = (target, what) => {
-  const relative = path.relative(ROOT, path.resolve(target));
-  if (!relative.startsWith('..') && !path.isAbsolute(relative)) stop(`${what} must be outside the repository.`);
+// Runs one private-file step; any failure becomes a refusal that names the cause and never the contents.
+const guarded = (step) => {
+  try { return step(); } catch (error) {
+    stop(error instanceof PrivateOutputError ? error.message : `a private file step failed (${error.code ?? error.name}).`);
+  }
 };
+const readApproval = () => {
+  const text = guarded(() => readPrivateFile(approvalPath, { root: ROOT, what: 'The approval record' }));
+  if (text === null) return null;
+  try { return JSON.parse(text); } catch { return stop('the approval record is not readable JSON.'); }
+};
+const writeApproval = (record) => guarded(() => writePrivateFile(approvalPath, JSON.stringify(record, null, 1), { root: ROOT, what: 'The approval record' }));
 
 const [mode, ...args] = process.argv.slice(2);
 const value = (flag, fallback) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : fallback);
 const manifestPath = value('--manifest', path.join(ROOT, 'docs/lms/release/activation-manifest.json'));
 const approvalPath = value('--approval');
 if (!['approve', 'prepare'].includes(mode) || !approvalPath) stop('usage: approve|prepare --approval <private file> (see the file header).');
-outsideRepository(approvalPath, 'The approval record');
 const manifestBytes = fs.readFileSync(manifestPath);
 const manifest = JSON.parse(manifestBytes.toString('utf8'));
 
 if (mode === 'approve') {
-  const existing = fs.existsSync(approvalPath) ? JSON.parse(fs.readFileSync(approvalPath, 'utf8')) : null;
+  const existing = readApproval();
   const ownerId = existing?.approvedOwnerProfileId ?? process.env.GAI_APPROVED_OWNER_ID ?? '';
   if (!UUID.test(ownerId)) stop('GAI_APPROVED_OWNER_ID is missing or is not a profile id.');
   const salt = existing?.commitmentSalt ?? crypto.randomBytes(32).toString('hex');
@@ -51,11 +64,11 @@ if (mode === 'approve') {
   }
   if (!manifest.ownerApproval?.commitment) {
     // The record cannot be bound to a manifest that does not carry its commitment yet.
-    fs.writeFileSync(approvalPath, JSON.stringify({ approvedOwnerProfileId: ownerId, commitmentSalt: salt, commitment, manifestSha256: null }, null, 1));
+    writeApproval({ approvedOwnerProfileId: ownerId, commitmentSalt: salt, commitment, manifestSha256: null });
     console.log(JSON.stringify({ commitment, boundToManifest: false }));
   } else {
     validateManifest(manifest);
-    fs.writeFileSync(approvalPath, JSON.stringify({ approvedOwnerProfileId: ownerId, commitmentSalt: salt, commitment, manifestVersion: manifest.manifestVersion, manifestSha256: sha256(manifestBytes) }, null, 1));
+    writeApproval({ approvedOwnerProfileId: ownerId, commitmentSalt: salt, commitment, manifestVersion: manifest.manifestVersion, manifestSha256: sha256(manifestBytes) });
     console.log(JSON.stringify({ commitment, boundToManifest: true, manifestSha256: sha256(manifestBytes) }));
   }
   process.exit(0);
@@ -64,10 +77,9 @@ if (mode === 'approve') {
 // prepare
 const outDir = value('--out'); const key = value('--course');
 if (!outDir || !key) stop('--course <key> and --out <private folder> are required.');
-outsideRepository(outDir, 'The output folder');
 validateManifest(manifest);
-if (!fs.existsSync(approvalPath)) stop('the private approval record was not found.');
-const approval = JSON.parse(fs.readFileSync(approvalPath, 'utf8'));
+const approval = readApproval();
+if (!approval) stop('the private approval record was not found.');
 if (!UUID.test(approval.approvedOwnerProfileId ?? '')) stop('the approval record holds no well-formed owner identity.');
 if (!SALT_PATTERN.test(approval.commitmentSalt ?? '')) stop('the approval record holds no well-formed salt.');
 if (approval.manifestSha256 !== sha256(manifestBytes)) stop('the approval record was issued for a different manifest; re-approve after review.');
@@ -88,7 +100,5 @@ SELECT set_config(${q(OWNER_ID_SETTING)}, ${q(approval.approvedOwnerProfileId)},
 SELECT set_config(${q(OWNER_SALT_SETTING)}, ${q(approval.commitmentSalt)}, true) IS NOT NULL AS approval_salt_supplied;
 ${publicSql}COMMIT;
 `;
-fs.mkdirSync(outDir, { recursive: true });
-const target = path.join(outDir, `${stem}-activate.run.sql`);
-fs.writeFileSync(target, runnable, { mode: 0o600 });
+const target = guarded(() => writePrivateFile(path.join(outDir, `${stem}-activate.run.sql`), runnable, { root: ROOT, what: 'The runnable file' }));
 console.log(JSON.stringify({ written: path.basename(target), publicSqlSha256: sha256(publicSql), runnableSha256: sha256(runnable) }));

@@ -57,7 +57,7 @@ const fs = require("fs"), crypto = require("crypto");
 const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
 m.ownerApproval.commitment = crypto.createHash("sha256").update(process.argv[3] + ":" + process.argv[4]).digest("hex");
 fs.writeFileSync(process.argv[2], JSON.stringify(m));
-fs.writeFileSync(process.argv[5], JSON.stringify({ approvedOwnerProfileId: process.argv[4], commitmentSalt: process.argv[3] }));' "$ROOT/docs/lms/release/activation-manifest.json" "$WORK/manifest.json" "$SALT" "$OWNER" "$WORK/approval.json"
+fs.writeFileSync(process.argv[5], JSON.stringify({ approvedOwnerProfileId: process.argv[4], commitmentSalt: process.argv[3] }), { mode: 0o600 });' "$ROOT/docs/lms/release/activation-manifest.json" "$WORK/manifest.json" "$SALT" "$OWNER" "$WORK/approval.json"
 emit() { rm -rf "$WORK/sql" "$WORK/run"; sql "$(grep -v '^--' "$ROOT/scripts/release/activation-manifest-readback.sql")" > "$WORK/courses.json"; node -e '
 const fs = require("fs");
 const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
@@ -136,11 +136,12 @@ sed "s/'$SALT'/'$(printf 'cd%.0s' $(seq 32))'/" "$WORK/a1.sql" > "$WORK/a1-salt.
 refused "identity: the right identity with the wrong salt is refused" "$WORK/a1-salt.sql" "conflicts with the private approval record"
 expect "identity: no refusal message or generated public file names the supplied identity" "$(cat "$WORK"/sql/*.sql | grep -c -e "$OWNER" -e "$SALT")" "0"
 unchanged "identity: the identity refusals changed no section or lesson"
-node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync(process.argv[1]));a.approvedOwnerProfileId=process.argv[3];fs.writeFileSync(process.argv[2],JSON.stringify(a));' "$WORK/approval.json" "$WORK/approval-other.json" "$OTHER"
+node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync(process.argv[1]));a.approvedOwnerProfileId=process.argv[3];fs.writeFileSync(process.argv[2],JSON.stringify(a),{mode:0o600});' "$WORK/approval.json" "$WORK/approval-other.json" "$OTHER"
 tool_refused "command: an approval record naming a different identity is refused" node "$PREPARE" prepare --manifest "$WORK/manifest.json" --sql "$WORK/sql" --approval "$WORK/approval-other.json" --course course-1 --out "$WORK/x"
-node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync(process.argv[1]));a.manifestSha256="0".repeat(64);fs.writeFileSync(process.argv[2],JSON.stringify(a));' "$WORK/approval.json" "$WORK/approval-stale.json"
+node -e 'const fs=require("fs");const a=JSON.parse(fs.readFileSync(process.argv[1]));a.manifestSha256="0".repeat(64);fs.writeFileSync(process.argv[2],JSON.stringify(a),{mode:0o600});' "$WORK/approval.json" "$WORK/approval-stale.json"
 tool_refused "command: an approval record issued for a different manifest is refused" node "$PREPARE" prepare --manifest "$WORK/manifest.json" --sql "$WORK/sql" --approval "$WORK/approval-stale.json" --course course-1 --out "$WORK/x"
 tool_refused "command: a missing approval record is refused" node "$PREPARE" prepare --manifest "$WORK/manifest.json" --sql "$WORK/sql" --approval "$WORK/none.json" --course course-1 --out "$WORK/x"
+expect "command: the approval record and every runnable file are owner-only" "$(stat -c %a "$WORK/approval.json" "$WORK/run" "$WORK"/run/*.run.sql | sort -u | tr '\n' ' ')" "600 700 "
 tool_refused "command: writing the runnable file inside the repository is refused" node "$PREPARE" prepare --manifest "$WORK/manifest.json" --sql "$WORK/sql" --approval "$WORK/approval.json" --course course-1 --out "$ROOT/docs/lms/release/activation"
 sed 's/v_course constant uuid/v_course  constant uuid/' "$WORK/sql/01-course-1-activate.sql" > "$WORK/edited-sql-01.sql"; mkdir -p "$WORK/edited"; cp "$WORK"/sql/*.sql "$WORK/edited/"; cp "$WORK/edited-sql-01.sql" "$WORK/edited/01-course-1-activate.sql"
 tool_refused "command: a public activation file that differs from what the manifest generates is refused" node "$PREPARE" prepare --manifest "$WORK/manifest.json" --sql "$WORK/edited" --approval "$WORK/approval.json" --course course-1 --out "$WORK/x"

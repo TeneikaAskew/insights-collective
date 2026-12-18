@@ -23,7 +23,7 @@
 
 - The GitHub repository is public and this draft's history holds removed staff-only files: source leaves only through `scripts/release/export-release-candidate.mjs` (final tree, privacy-gated), never by pushing the branch.
 - The public tree names no QA account, private fixture record, hosted-project address or draft link, and holds no one-off utility bound to the hosted project: those live in private Files and are listed in `docs/lms/release/public-export-exclusions.json`, which the export enforces on every added line.
-- Public release files name no person: activation SQL reads the approved owner's profile id from a transaction-local setting set by `scripts/release/prepare-course-activation.mjs` (private approval record, output refused inside the repo) and fails closed unless it matches the manifest's salted commitment, the course owner and its roster; the export requires the private identities list.
+- Public release files name no person: activation SQL reads the approved owner's profile id from a transaction-local setting set by `scripts/release/prepare-course-activation.mjs` (private approval record, output refused inside the repo; its private files are read and written only through `scripts/release/private-output.mjs`: 0600 files in a 0700 folder, replaced by rename, no symbolic link on the path) and fails closed unless it matches the manifest's salted commitment, the course owner and its roster; the export requires the private identities list.
 - December migrations are rehearsed with `scripts/release/rehearse-local.sh` on a throwaway loopback server; rehearsal scripts refuse any non-loopback connection.
 
 # Dependencies
