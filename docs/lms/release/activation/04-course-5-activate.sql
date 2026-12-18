@@ -1,17 +1,23 @@
 -- ABOUTME: Exact-ID activation of "AI, Automation & Intelligent Workflows": its one section and 7 approved lessons, in one atomic statement.
--- ABOUTME: Generated from docs/lms/release/activation-manifest.json (version 1); edit the manifest, not this file.
+-- ABOUTME: Generated from docs/lms/release/activation-manifest.json (version 2); edit the manifest, not this file.
 --
 -- Run only from the main project, only at runbook step 6, after steps 1-5 passed. This file is a single DO
 -- statement: it either changes exactly 8 publication flags and writes one audit snapshot, or changes nothing.
 -- It never touches the course parent, enrollments, progress, grants, policies or any other course.
 -- Fill in the two values below first; the placeholders are refused.
+-- This file names no person. Run it only as prepared by scripts/release/prepare-course-activation.mjs, which sets the
+-- approved owner's profile id and the approval salt for this transaction from the private approval record. Without
+-- them, or with an identity that does not match the commitment below, the statement stops before any lock or write.
 DO $activation$
 DECLARE
   v_served_release text := 'REPLACE_WITH_VERIFIED_SERVED_COMMIT';   -- 40-character commit the published site was verified to serve (step 5)
   v_independent_qa text := 'REPLACE_WITH_QA_SIGNOFF_REFERENCE';     -- where the independent QA sign-off for that commit is recorded (step 4)
   v_course constant uuid := 'a1e55000-0000-4000-8000-0000000000c5';
   v_module constant uuid := 'a1e55000-0000-4000-8000-00000000c5a1';
-  v_instructor constant uuid := '47cf8181-c9a4-4cb9-8aa4-d6967e128c36';
+  v_owner_supplied constant text := current_setting('gai_release.approved_owner_id', true);
+  v_owner_salt constant text := current_setting('gai_release.owner_approval_salt', true);
+  v_owner_commitment constant text := '4106e5eba7d05493743fb7bdc16fa3066ad879399be3a977215e11a18461d953';
+  v_instructor uuid;
   v_expected constant jsonb := '[{"id":"a1e55000-0000-4000-8000-00000000c501","position":0,"title":"What Is Automation?","settings_md5":"f1399160fe9bc9b576912e10d16044b3","updated_at":"2026-12-16T02:14:06.371054Z"},{"id":"a1e55000-0000-4000-8000-00000000c502","position":1,"title":"Automation in Job Applications","settings_md5":"107dce2b1ded4f3c6d23dd54eebfd751","updated_at":"2026-12-15T07:12:11.102859Z"},{"id":"a1e55000-0000-4000-8000-00000000c503","position":2,"title":"Understand the Workflow Before Automating","settings_md5":"b790e5e804c810173e35cad68571dbfb","updated_at":"2026-12-15T07:12:11.373065Z"},{"id":"a1e55000-0000-4000-8000-00000000c504","position":3,"title":"Applicant Tracking Systems and Rule-Based Filtering","settings_md5":"99fe28d04294df31910910776af51386","updated_at":"2026-12-16T02:14:06.608729Z"},{"id":"a1e55000-0000-4000-8000-00000000c505","position":4,"title":"Why Combine AI and Automation?","settings_md5":"dab1c845cde47e986b251e4d48c28839","updated_at":"2026-12-16T02:55:40.820412Z"},{"id":"a1e55000-0000-4000-8000-00000000c506","position":5,"title":"Map and Improve an Automation","settings_md5":"1efa66928c90b2d38711687a5eda6574","updated_at":"2026-12-14T17:34:07.197706Z"},{"id":"a1e55000-0000-4000-8000-00000000c507","position":6,"title":"Practice Prompts and Reflection","settings_md5":"875c110c830138a6aaef47c1f2c955e8","updated_at":"2026-12-14T17:34:07.197706Z"}]'::jsonb;
   v_ids uuid[];
   v_bad uuid[];
@@ -29,6 +35,18 @@ BEGIN
   IF v_independent_qa ~ '^REPLACE_' OR length(btrim(v_independent_qa)) < 8 THEN
     RAISE EXCEPTION 'Set v_independent_qa to the recorded independent QA sign-off for that commit.';
   END IF;
+
+  -- Approved owner identity: supplied for this run only, and it must be the one the private approval record commits to.
+  IF v_owner_supplied IS NULL OR v_owner_supplied !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RAISE EXCEPTION 'Approved owner identity was not supplied or is malformed; run this file as prepared by the protected release command.';
+  END IF;
+  IF v_owner_salt IS NULL OR v_owner_salt !~ '^[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'Owner approval salt was not supplied or is malformed; run this file as prepared by the protected release command.';
+  END IF;
+  IF encode(sha256(convert_to(v_owner_salt || ':' || v_owner_supplied, 'UTF8')), 'hex') <> v_owner_commitment THEN
+    RAISE EXCEPTION 'Supplied owner identity conflicts with the private approval record; nothing was changed.';
+  END IF;
+  v_instructor := v_owner_supplied::uuid;
 
   -- Database readiness enforcement (runbook step 1) must already be live.
   IF to_regprocedure('public.course_has_deliverable_lesson(uuid)') IS NULL
@@ -109,7 +127,8 @@ BEGIN
   INSERT INTO public.audit_logs (user_id, action, table_name, record_id, old_values, new_values)
   VALUES (NULL, 'gai_course_activation', 'courses', v_course,
           jsonb_build_object('module', v_pre_module, 'lessons', v_pre_lessons),
-          jsonb_build_object('activation_id', v_activation, 'manifest_version', 1,
+          jsonb_build_object('activation_id', v_activation, 'manifest_version', 2,
+                             'owner_approval_commitment', v_owner_commitment,
                              'served_release', v_served_release, 'independent_qa', btrim(v_independent_qa),
                              'module', v_post_module, 'lessons', v_post_lessons));
 

@@ -8,23 +8,23 @@ Retest target: the tip of the integration draft branch (the commit containing th
 
 ## 1. Verified state (live readback)
 
-Instructor: Nikki Askew (the approved instructor profile named in `docs/lms/release/activation-manifest.json`), roles admin + student (unchanged). Roster entry `instructor` on 7/7 courses; no re-assignment was made this round.
+Instructor: the approved instructor (identity held in the private approval record, not in this repository), roles unchanged. Roster entry `instructor` on 7/7 courses; no re-assignment was made this round.
 
 | Course | ID | Parent | Section published | Lessons published | Roster | Enrollments |
 |---|---|---|---|---|---|---|
-| Understanding AI & Machine Learning | `a1e55000-0000-4000-8000-0000000000c1` | Published | 0/1 | 0/6 | Nikki | 0 |
-| Prompt Engineering with Gemini & AI Studio | `…c2` | Published | 0/1 | 0/7 | Nikki | 0 |
-| Responsible AI: Bias, Trust & Human Judgment | `…c3` | Published | 0/1 | 0/4 | Nikki | 0 |
-| Build Your First AI Product | `…c4` | Published | 0/1 | 0/7 | Nikki | 0 |
-| AI, Automation & Intelligent Workflows | `…c5` | Published | 0/1 | 0/7 | Nikki | 0 |
-| HBCU Horizons: Build a College Discovery App | `…b2` | Published | 0/1 | 0/6 | Nikki | 0 |
-| Build Your First AI Game — Gemini to Antigravity | `a17e0000-0000-4000-8000-000000000045` | Published | 1/1 | 5/5 | Nikki | 2 |
+| Understanding AI & Machine Learning | `a1e55000-0000-4000-8000-0000000000c1` | Published | 0/1 | 0/6 | approved instructor | 0 |
+| Prompt Engineering with Gemini & AI Studio | `…c2` | Published | 0/1 | 0/7 | approved instructor | 0 |
+| Responsible AI: Bias, Trust & Human Judgment | `…c3` | Published | 0/1 | 0/4 | approved instructor | 0 |
+| Build Your First AI Product | `…c4` | Published | 0/1 | 0/7 | approved instructor | 0 |
+| AI, Automation & Intelligent Workflows | `…c5` | Published | 0/1 | 0/7 | approved instructor | 0 |
+| HBCU Horizons: Build a College Discovery App | `…b2` | Published | 0/1 | 0/6 | approved instructor | 0 |
+| Build Your First AI Game — Gemini to Antigravity | `a17e0000-0000-4000-8000-000000000045` | Published | 1/1 | 5/5 | approved instructor | 2 |
 
 A Published parent is not learner access. The six imported courses have no published section or lesson, so the catalog hides them and anonymous, ordinary-learner and unrelated-instructor requests for their sections and lessons return nothing (re-checked this round with real QA sign-ins). Game Lab is unchanged and plays for its enrolled learners.
 
 Two facts about the instructor assignment that the roster count alone does not show:
 - `courses.instructor_id` (the primary-owner field) is empty on all seven.
-- The database helper `is_course_instructor` reads the primary owner and the older `course_assignments` table, not the `course_instructors` roster the admin screen writes. Nikki can manage all seven because she is an admin. A roster instructor who is not an admin would be let in by the app screens but refused by the database. This predates the integration and was not changed. Owner decision D1 below.
+- The database helper `is_course_instructor` reads the primary owner and the older `course_assignments` table, not the `course_instructors` roster the admin screen writes. The approved instructor can manage all seven through an admin role. A roster instructor who is not an admin would be let in by the app screens but refused by the database. This predates the integration and was not changed. Owner decision D1 below.
 
 Database changes: neither prepared change is applied. `read_lesson_instructor_notes` and `catalog_ready_course_ids` both answer "function not found". No instructor note is stored anywhere; the 42 prepared notes remain in private Files.
 
@@ -73,7 +73,7 @@ Earlier reports said slides 93–94 held no media. That over-read the supplied i
 
 ## 7. Owner decisions — resolved Dec 16, 2026 (see `round7-owner-decisions.md`)
 
-- **D1** Done: Nikki is primary owner of all seven.
+- **D1** Done: the approved instructor is primary owner of all seven.
 - **D2** Approved (Course 1 LLM lesson, supplementary); **not imported** — the media pack was not available to the draft.
 - **D3** Done: hosted original and pointer removed after a byte-identical private copy was verified.
 - **D4** Done: instructor/team-supplied example, shown with that attribution.

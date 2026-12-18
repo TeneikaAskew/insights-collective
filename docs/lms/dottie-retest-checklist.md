@@ -16,7 +16,7 @@ That review covered 37 lessons and 5 stages as an admin on desktop, at historica
 - [ ] Activation files: `node scripts/release/emit-course-activation-sql.mjs --check`, and that no file names a Game Lab id (section H).
 
 ## A. State (read-only)
-- [ ] Nikki Askew is on the instructor roster of all seven courses (six imported + Game Lab); no other roster entries.
+- [ ] The approved instructor is on the instructor roster of all seven courses (six imported + Game Lab); no other roster entries.
 - [ ] Six imported parents Published; their six sections and 37 lessons unpublished; 0 enrollments.
 - [ ] Game Lab: published section, 5 published lessons, 2 enrollments, unchanged.
 

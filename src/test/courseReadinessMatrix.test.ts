@@ -8,7 +8,7 @@ vi.mock('@/integrations/supabase/client', () => ({
     const b: any = {
       select: () => b, eq: () => b, in: () => b,
       then: (resolve: any, reject: any) => Promise.resolve({ data: f.section ? [{ id: 'section' }] : [], error: null }).then(resolve, reject),
-      limit: async () => ({ data: table === 'content_items' ? (f.lesson ? [{ id: 'lesson' }] : []) : (f.roster ? [{ user_id: 'nikki' }] : []), error: null }),
+      limit: async () => ({ data: table === 'content_items' ? (f.lesson ? [{ id: 'lesson' }] : []) : (f.roster ? [{ user_id: 'roster-instructor' }] : []), error: null }),
       single: async () => ({ data: { instructor_id: f.owner }, error: null }),
       update: (patch: any) => { f.update(patch); return b; },
       maybeSingle: async () => ({ data: { id: 'course', published: true }, error: null }),

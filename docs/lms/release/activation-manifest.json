@@ -1,8 +1,11 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
   "capturedAt": "2026-12-16T23:09:01Z",
   "capturedFrom": "read-only readback of the hosted database (scripts/release/activation-manifest-readback.sql)",
-  "approvedInstructorId": "47cf8181-c9a4-4cb9-8aa4-d6967e128c36",
+  "ownerApproval": {
+    "commitment": "4106e5eba7d05493743fb7bdc16fa3066ad879399be3a977215e11a18461d953",
+    "scheme": "sha256(salt:profileId), salt and profile id held only in the private approval record"
+  },
   "courses": [
     {
       "key": "course-1",

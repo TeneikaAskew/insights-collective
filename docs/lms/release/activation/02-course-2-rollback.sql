@@ -1,5 +1,5 @@
 -- ABOUTME: Exact-ID rollback of the latest activation of "Prompt Engineering with Gemini & AI Studio", restoring only the flags that activation changed.
--- ABOUTME: Generated from docs/lms/release/activation-manifest.json (version 1); edit the manifest, not this file.
+-- ABOUTME: Generated from docs/lms/release/activation-manifest.json (version 2); edit the manifest, not this file.
 --
 -- A single DO statement: it reads the audit snapshot the activation wrote and compares every row with it.
 --   v_mode 'strict' (default): if any lesson or the section was written to since activation, it stops and changes

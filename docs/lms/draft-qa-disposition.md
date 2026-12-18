@@ -4,7 +4,7 @@ Status: **release hold continues at the independent-QA and database-migration ga
 
 | Item | Result |
 |---|---|
-| Game Lab instructor | Existing Nikki Askew profile (`47cf8181…`) added via the Instructors-tab insert path (`course_instructors` row `8140243d…`). Roster 1; enrollments still 2; no roles added (2 roles before and after). `courses.instructor_id` stays NULL on all seven courses; the publication guard accepts the roster row. |
+| Game Lab instructor | The approved instructor's existing profile added via the Instructors-tab insert path. Roster 1; enrollments still 2; no roles added (2 roles before and after). `courses.instructor_id` stays NULL on all seven courses; the publication guard accepts the roster row. |
 | Six imported courses | Published/published, roster 1 each, 0 enrollments, modules 0/1 published, lessons 0/37 published. |
 | Course 2 lesson 6 / Course 5 lesson 5 | Template edited (model-specific sampling caveat + supported alternative; unsourced 27%/80/20/15-20-40-25 removed, AWS claim kept). Hosted `c206` and `c505` updated by exact id with `updated_at` match, settings only, still unpublished. Lineage 37/37 MATCH after. |
 | Author-only files | `remaining_courses_content.json`, `instructor_review.md` copied to private Files `private-authoring/` (sha256 matched), then removed from the working tree. They remain in git history. |
@@ -16,20 +16,20 @@ Status: **release hold continues at the independent-QA and database-migration ga
 
 # Round 5 — owner clarification (Dec 14, 2026)
 
-The owner intentionally published the six course rows. They stay published. Nikki Askew is assigned as instructor on all six.
+The owner intentionally published the six course rows. They stay published. The approved instructor is assigned on all six.
 
 ## Instructor assignment
-- Resolved "Nikki Askew" to exactly one profile, `47cf8181-…` (existing roles admin + student; already primary owner of 8 courses). `2ee16190-…` is a different person (Teneika Askew). No roles were added.
+- Resolved the approved instructor's name to exactly one profile (identity held in the private approval record); a similarly named profile was confirmed to be a different person. No roles were added.
 - Assigned through the same admin path the Instructors tab uses (`course_instructors` insert, role `instructor`) while signed in as the QA admin: HTTP 201, 6 rows.
 
 | Course | id suffix | Published/status | Instructor before → after | Sections (published) | Lessons (published) | Enrollments | Progress rows |
 |---|---|---|---|---|---|---|---|
-| Understanding AI & Machine Learning | c1 | true/published | none → Nikki Askew | 1 (0) | 6 (0) | 0 | 0 |
-| Prompt Engineering with Gemini & AI Studio | c2 | true/published | none → Nikki Askew | 1 (0) | 7 (0) | 0 | 0 |
-| Responsible AI: Bias, Trust & Human Judgment | c3 | true/published | none → Nikki Askew | 1 (0) | 4 (0) | 0 | 0 |
-| Build Your First AI Product | c4 | true/published | none → Nikki Askew | 1 (0) | 7 (0) | 0 | 0 |
-| AI, Automation & Intelligent Workflows | c5 | true/published | none → Nikki Askew | 1 (0) | 7 (0) | 0 | 0 |
-| HBCU Horizons: Build a College Discovery App | b2 | true/published | none → Nikki Askew | 1 (0) | 6 (0) | 0 | 0 |
+| Understanding AI & Machine Learning | c1 | true/published | none → approved instructor | 1 (0) | 6 (0) | 0 | 0 |
+| Prompt Engineering with Gemini & AI Studio | c2 | true/published | none → approved instructor | 1 (0) | 7 (0) | 0 | 0 |
+| Responsible AI: Bias, Trust & Human Judgment | c3 | true/published | none → approved instructor | 1 (0) | 4 (0) | 0 | 0 |
+| Build Your First AI Product | c4 | true/published | none → approved instructor | 1 (0) | 7 (0) | 0 | 0 |
+| AI, Automation & Intelligent Workflows | c5 | true/published | none → approved instructor | 1 (0) | 7 (0) | 0 | 0 |
+| HBCU Horizons: Build a College Discovery App | b2 | true/published | none → approved instructor | 1 (0) | 6 (0) | 0 | 0 |
 
 ## What "shell" means (proven by readback)
 A published course row whose single section and all lessons exist intact but are unpublished. All 37 lessons are present, attached to the right section, and in the authored order. Nothing in the template or content is missing.
@@ -103,7 +103,7 @@ Full-suite logs and failure lists (same commands, same runtime): baseline as-is 
 
 IDs use prefix `a1e55000-0000-4000-8000-`. 31 core + 6 HBCU = 37 lessons, all unpublished; zero progress rows on all seven.
 
-Eligible instructors (role-based; no personal details): 5 non-QA accounts — admins `47cf8181…` (owns 8 courses), `66649756…` (admin+instructor); instructors `07b3544e…`, `2ee16190…`, `48998709…`. QA accounts `062acb01…` (e2e-admin) and `30609adf…` (e2e-instructor) must not be chosen. Owner picks by name in Admin → Courses → Instructors.
+Eligible instructors (role-based; no personal details): 5 non-QA accounts (two admins, three instructors; profile identifiers are not recorded here). The two QA accounts must not be chosen. Owner picks by name in Admin → Courses → Instructors.
 
 Proposed changes (not applied; owner approval required): (a) set the six shells to Draft (`published=false, status='draft'`) preserving every section/lesson; (b) assign an owner-chosen instructor per course; (c) only then publish source-reviewed sections/lessons selectively, and re-publish each course through the guarded control. Exact SQL with rollback: `docs/lms/proposals/course-readiness-enforcement.sql` (data step at the end).
 

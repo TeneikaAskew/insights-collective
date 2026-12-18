@@ -23,7 +23,7 @@ The release goes through the squashed PR below.
 
 ## What the export is
 
-`node scripts/release/export-release-candidate.mjs --base <main commit> --out <folder> --notes <private notes json>`
+`node scripts/release/export-release-candidate.mjs --base <main commit> --out <folder> --identities <private identities json> --notes <private notes json>`
 
 - one patch from the base commit on `main` to the draft's committed tree (no history, no intermediate versions);
 - a source archive of the same tree;
@@ -35,6 +35,8 @@ or when a staff-note passage appears anywhere except as the learner wording a no
 It also reads every line the patch adds to the base commit and refuses on a project token literal, a QA account address, the
 hosted project address, a draft preview address, a draft branch or draft id, a signed link, or a withheld record ID (matched
 by sha256, so the IDs are not written here).
+It refuses to run without the private identities list, and refuses any added line that holds a listed person's profile id,
+id fragment or name, or that hard-codes an owner identity in a manifest or activation statement.
 
 ## What is withheld from the public tree
 
@@ -43,7 +45,9 @@ by sha256, so the IDs are not written here).
 - four one-off QA utilities removed from the source (they were bound to the hosted project and QA accounts, and three could
   write or delete);
 - docs and tools reworded so they hold no QA account name, private fixture record ID, draft preview link or raw request;
-- what stays on purpose, with the reason (the exact-ID activation manifest, the two required release tools, the local-demo
+- the approved owner's identity: activation takes it at run time from a private approval record and checks it against a
+  salted commitment, so no public file links a person to the six courses;
+- what stays on purpose, with the reason (the exact-ID activation manifest without any person identity, the two required release tools, the local-demo
   token in two tests, hosted picture pointers).
 
 The originals are kept unchanged in private Files and were compared blob for blob with the commit they came from before

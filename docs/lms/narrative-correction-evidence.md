@@ -37,7 +37,7 @@ Only instructions and public citations changed on these existing lesson settings
 
 Commands: the one-off narrative sync utility (kept in private Files, not in the repository) as a preflight, then with `--apply`, then a dry run again. Actual designated QA admin role was checked through protected user_roles before writes. The first dry-run rejected non-JSON template undefined properties; comparison was corrected to the actual JSON representation before any write. Final preflight found exactly 16 permitted changes, each settings-only write matched ID, course ID, timestamp and settings baseline; each returned one row, with identical stored/readback settings and unpublished lesson flag. Final read found zero mismatches across all 37 lessons. No progress, enrollment, roster, course, section or title writes were made.
 
-| Course | Parent flag/status | Sections (published/total) | Lessons (published/total) | Nikki roster | Canonical instructor | Enrollments |
+| Course | Parent flag/status | Sections (published/total) | Lessons (published/total) | Approved-instructor roster | Canonical instructor | Enrollments |
 |---|---|---|---|---|---|---|
 | Understanding AI & Machine Learning | true/published | 0/1 | 0/6 | 1 | NULL (roster is legitimate assignment) | 0 |
 | Prompt Engineering with Gemini & AI Studio | true/published | 0/1 | 0/7 | 1 | NULL (roster is legitimate assignment) | 0 |
@@ -80,7 +80,7 @@ Main-project course-readiness enforcement, notes schema/import + real-role/concu
 
 ## Remaining owner decisions versus execution blockers
 
-The owner has already approved publication intent, Nikki assignments, corrections and the reviewed migrations; those are not new questions. Execution remains blocked at the draft schema boundary and required independent/release QA. The only unresolved content choice is a traceable source/context or deliberate-illustration confirmation for slide 106's 15/20/40/25 breakdown; until then it stays private. The original PowerPoint/complete notes may be supplied to settle the truncated excerpts and slides 93–94, but missing originals are not replaced with invented content.
+The owner has already approved publication intent, instructor assignments, corrections and the reviewed migrations; those are not new questions. Execution remains blocked at the draft schema boundary and required independent/release QA. The only unresolved content choice is a traceable source/context or deliberate-illustration confirmation for slide 106's 15/20/40/25 breakdown; until then it stays private. The original PowerPoint/complete notes may be supplied to settle the truncated excerpts and slides 93–94, but missing originals are not replaced with invented content.
 
 ## Notes on evidence limits
 

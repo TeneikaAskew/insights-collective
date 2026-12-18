@@ -110,6 +110,12 @@ Stop here on any failure. Rolling back is the normal publish of the previous ver
 
 Files: `docs/lms/release/activation/NN-<course>-activate.sql` and `-rollback.sql`, generated from `docs/lms/release/activation-manifest.json` by `scripts/release/emit-course-activation-sql.mjs` (`--check` proves the committed files match the manifest). Order: Course 1, 2, 3, 5, HBCU Horizons, Course 4 (its bonus link opens HBCU). Game Lab is not in the manifest and the generator refuses its ids.
 
+No public file names the approved owner. The manifest holds only a salted commitment; the owner's profile id and the salt are in the private approval record (private Files, never in the repository or the app). For each course, the release operator runs
+
+`node scripts/release/prepare-course-activation.mjs prepare --approval <private approval record> --course <key> --out <private folder>`
+
+which checks the record against this exact manifest and writes `NN-<course>-activate.run.sql` outside the repository: one transaction that sets the identity for that transaction only and then runs the unchanged public statement. Run that file, not the public one. The public file on its own is refused, as is a missing, malformed or different identity, a wrong salt, or a record issued for another manifest; no message prints the identity, and the audit row records the commitment only. Delete the runnable files after the release.
+
 | Order | Course | Course ID | Section ID | Lessons |
 |---|---|---|---|---|
 | 1 | Understanding AI & Machine Learning | `a1e55000-0000-4000-8000-0000000000c1` | `…00000000c1a1` | 6 |
@@ -119,9 +125,10 @@ Files: `docs/lms/release/activation/NN-<course>-activate.sql` and `-rollback.sql
 | 5 | HBCU Horizons: Build a College Discovery App | `…0000000000b2` | `…00000000b2a1` | 6 |
 | 6 | Build Your First AI Product | `…0000000000c4` | `…00000000c4a1` | 7 |
 
-Each activation file is one statement, so it is atomic wherever it is run. It:
+Each activation file is one statement inside the prepared transaction, so it is atomic wherever it is run. It:
 - refuses to run until `v_served_release` (the 40-character commit verified in step 5) and `v_independent_qa` (the step 3 sign-off reference) are filled in, and until readiness enforcement is live;
-- locks the course's rows, then requires the stored pre-state: parent published with the approved owner and roster entry, exactly one unpublished section with the stored title, no lesson outside the allowlist, and every allowlisted lesson unpublished with the recorded position, title, content checksum and last-written timestamp; no enrollment yet;
+- refuses, before any lock, an owner identity that was not supplied or does not match the approval commitment;
+- locks the course's rows, then requires the stored pre-state: parent published and owned by the supplied approved owner, who is also on its roster as instructor, exactly one unpublished section with the stored title, no lesson outside the allowlist, and every allowlisted lesson unpublished with the recorded position, title, content checksum and last-written timestamp; no enrollment yet;
 - publishes only the allowlisted lesson ids, then the section, and checks the counts;
 - writes one audit snapshot (`audit_logs`, action `gai_course_activation`) holding each row's state before and after.
 
@@ -136,4 +143,4 @@ Rollback file, per course:
 - `hide_section_only` is the emergency hold for that case: it sets only the section back to unpublished, which hides every lesson from learners, leaves the lesson rows as they are and records which rows had drifted. Review those edits before any further change.
 - Neither mode deletes anything or touches the course parent, enrollments or progress; the counts kept are written to the rollback's audit row. A learner who enrolled in between keeps the enrollment and sees "not available".
 
-Rehearsal evidence: `scripts/release/rehearse-activation.sh` runs every generated file and the refusal, drift and seed-order cases on a disposable loopback PostgreSQL (56 checks, all passing on 2026-12-16). It proves the SQL's behavior, not the hosted project's permissions.
+Rehearsal evidence: `scripts/release/rehearse-activation.sh` runs every generated file and the refusal, drift and seed-order cases on a disposable loopback PostgreSQL (75 checks, all passing on 2026-12-18, with a made-up owner identity). It proves the SQL's behavior, not the hosted project's permissions.

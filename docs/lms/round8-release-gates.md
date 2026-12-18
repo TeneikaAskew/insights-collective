@@ -27,4 +27,4 @@ Listed at the top of `docs/lms/dottie-retest-checklist.md`: real ordinary learne
 ## Evidence
 - Rehearsal on a disposable loopback PostgreSQL 16 (`scripts/release/rehearse-activation.sh`): 56 checks, 0 failures, with the PR's readiness file applied. It covers every generated file, each refusal, the immediate and delayed rollback, untouched Game Lab and parent rows, and the seed order. It is not evidence about the hosted project's permissions.
 - Static checks: `src/test/courseActivationRelease.test.ts` (14), plus the updated proposal checks.
-- Hosted readback used for the manifest: six parents published with Nikki Askew as owner, six sections and 37 lessons unpublished, 0 enrollments, no lesson outside the six sections.
+- Hosted readback used for the manifest: six parents published with the approved instructor as owner, six sections and 37 lessons unpublished, 0 enrollments, no lesson outside the six sections.

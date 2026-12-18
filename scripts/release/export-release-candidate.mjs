@@ -2,7 +2,7 @@
 // ABOUTME: Writes a history-free release-candidate export of the committed tree: one patch against a named base commit,
 // ABOUTME: a source archive, a per-file manifest and checksums. Refuses when the tree holds private authoring material.
 //
-// Usage: node scripts/release/export-release-candidate.mjs --base <40-char commit on main> --out <folder> [--notes <private notes json>]
+// Usage: node scripts/release/export-release-candidate.mjs --base <40-char commit on main> --out <folder> --identities <private identities json> [--notes <private notes json>]
 // Why: the repository is public, and this draft's earlier commits contain staff-only files that were later removed.
 // Pushing the draft branch would publish those commits. The export carries the final tree only.
 import { execFileSync } from 'node:child_process';
@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
-const base = arg('base'); const out = arg('out'); const notesPath = arg('notes');
+const base = arg('base'); const out = arg('out'); const notesPath = arg('notes'); const identitiesPath = arg('identities');
 if (!/^[0-9a-f]{40}$/.test(base ?? '') || !out) { console.error('--base <40-char sha> and --out <folder> are required.'); process.exit(2); }
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 30 });
 const gitRaw = (...a) => execFileSync('git', a, { maxBuffer: 1 << 30 });
@@ -34,6 +34,10 @@ const contentRules = [
 const demoToken = (t) => { try { return JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString()).iss === 'supabase-demo'; } catch { return false; } };
 const exclusions = JSON.parse(fs.readFileSync('docs/lms/release/public-export-exclusions.json', 'utf8'));
 const withheldIds = new Set(exclusions.withheldRecordIdDigests);
+// Private list of the people whose link to a course must not be added: profile ids, id fragments and names. It is
+// read from private Files and never written anywhere; without it the export cannot claim the check and refuses.
+const personTerms = identitiesPath && fs.existsSync(identitiesPath) ? (JSON.parse(fs.readFileSync(identitiesPath, 'utf8')).terms ?? []).map((t) => String(t).toLowerCase()).filter((t) => t.length >= 4) : [];
+if (personTerms.length === 0) { console.error('--identities <private identities json> with at least one term is required: the person-to-course check cannot be skipped.'); process.exit(2); }
 const addedLineRules = [
   ['project token literal', (l) => (l.match(/eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*/g) ?? []).some((t) => !demoToken(t))],
   ['QA account address', (l) => /\be2e-[\w.-]+@insightscollective\.org/.test(l)],
@@ -41,6 +45,8 @@ const addedLineRules = [
   ['draft preview address', (l) => /id-preview[\w-]*--[0-9a-f-]{36}\.lovable\.app/.test(l)],
   ['draft branch or draft id', (l) => /\b(?:thr|drft)_[0-9a-z]{10,}\b/.test(l)],
   ['signed link', (l) => /\/object\/sign\/|X-Amz-Signatur[e]=|[?&]token=eyJ/.test(l)],
+  ['private person identity (profile id, id fragment or name)', (l) => { const lower = l.toLowerCase(); return personTerms.some((t) => lower.includes(t)); }],
+  ['hard-coded owner identity', (l) => /"(?:approvedInstructorId|approvedOwnerProfileId|commitmentSalt)"\s*:\s*"[0-9a-f]|v_instructor (?:constant )?uuid :=\s*'|set_config\('gai_release\.[a-z_]+', '[0-9a-f]{8}/.test(l)],
   ['withheld record id', (l) => (l.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g) ?? []).some((id) => withheldIds.has(crypto.createHash('sha256').update(id).digest('hex')))],
 ];
 // Learner-facing source files whose own wording some staff notes quote; a note passage anywhere else is a leak.
@@ -79,10 +85,10 @@ const changed = git('diff', '--name-status', '--no-renames', base, 'HEAD').trim(
 const byFile = Object.fromEntries(entries.map((e) => [e.file, e]));
 fs.writeFileSync(path.join(out, files.manifest), JSON.stringify({
   base, sourceCommit: head, tree, trackedFiles: entries.length,
-  privacy: { rulesChecked: contentRules.length, addedLineRulesChecked: addedLineRules.length, addedLinesChecked: addedLines, staffNotePassagesChecked: passages.length, passagesFoundOnlyAsLearnerWording: quoted, findings: 0 },
-  withheld: { privateArchive: exclusions.privateArchive, removedFromSource: exclusions.removedFromSource, reworded: exclusions.reworded, retainedOnPurpose: exclusions.retainedOnPurpose },
+  privacy: { rulesChecked: contentRules.length, addedLineRulesChecked: addedLineRules.length, privatePersonTermsChecked: personTerms.length, addedLinesChecked: addedLines, staffNotePassagesChecked: passages.length, passagesFoundOnlyAsLearnerWording: quoted, findings: 0 },
+  withheld: { privateArchive: exclusions.privateArchive, ownerIdentity: exclusions.ownerIdentity, removedFromSource: exclusions.removedFromSource, reworded: exclusions.reworded, retainedOnPurpose: exclusions.retainedOnPurpose },
   changed: changed.map((c) => ({ ...c, mode: byFile[c.file]?.mode ?? null, blob: byFile[c.file]?.blob ?? null })),
 }, null, 1));
 const sums = Object.values(files).map((f) => `${crypto.createHash('sha256').update(fs.readFileSync(path.join(out, f))).digest('hex')}  ${f}`).join('\n') + '\n';
 fs.writeFileSync(path.join(out, `release-candidate-${short}-SHA256SUMS.txt`), sums);
-console.log(JSON.stringify({ base, sourceCommit: head, tree, trackedFiles: entries.length, changedFiles: changed.length, staffNotePassagesChecked: passages.length, addedLineRulesChecked: addedLineRules.length, addedLinesChecked: addedLines, out }, null, 1));
+console.log(JSON.stringify({ base, sourceCommit: head, tree, trackedFiles: entries.length, changedFiles: changed.length, staffNotePassagesChecked: passages.length, privatePersonTermsChecked: personTerms.length, addedLineRulesChecked: addedLineRules.length, addedLinesChecked: addedLines, out }, null, 1));

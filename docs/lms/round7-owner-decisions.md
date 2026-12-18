@@ -7,25 +7,25 @@ Existing production database and existing draft only. No reseed, no new course, 
 
 ## 1. Primary owner
 
-Nikki Askew resolves to exactly one profile (`47cf8181-…`, roles admin + student, unchanged). Before: `courses.instructor_id` NULL on all seven; one roster row each for her.
+The approved instructor resolves to exactly one profile (identity held in the private approval record; roles unchanged). Before: `courses.instructor_id` NULL on all seven; one roster row each for that profile.
 
 Guarded update through the designated QA admin session (the same field the admin course form writes), one course per request, matched on `id`, `instructor_id IS NULL` and the loaded `updated_at`; each returned exactly one row.
 
 | Course | Published / status (unchanged) | Primary owner | Roster rows | Enrolments |
 |---|---|---|---|---|
-| Understanding AI & Machine Learning (`…c1`) | true / published | Nikki | 1 | 0 |
-| Prompt Engineering with Gemini & AI Studio (`…c2`) | true / published | Nikki | 1 | 0 |
-| Responsible AI: Bias, Trust & Human Judgment (`…c3`) | true / published | Nikki | 1 | 0 |
-| Build Your First AI Product (`…c4`) | true / published | Nikki | 1 | 0 |
-| AI, Automation & Intelligent Workflows (`…c5`) | true / published | Nikki | 1 | 0 |
-| HBCU Horizons (`…b2`) | true / published | Nikki | 1 | 0 |
-| Build Your First AI Game (`…0045`) | true / published | Nikki | 1 | 2 |
+| Understanding AI & Machine Learning (`…c1`) | true / published | approved instructor | 1 | 0 |
+| Prompt Engineering with Gemini & AI Studio (`…c2`) | true / published | approved instructor | 1 | 0 |
+| Responsible AI: Bias, Trust & Human Judgment (`…c3`) | true / published | approved instructor | 1 | 0 |
+| Build Your First AI Product (`…c4`) | true / published | approved instructor | 1 | 0 |
+| AI, Automation & Intelligent Workflows (`…c5`) | true / published | approved instructor | 1 | 0 |
+| HBCU Horizons (`…b2`) | true / published | approved instructor | 1 | 0 |
+| Build Your First AI Game (`…0045`) | true / published | approved instructor | 1 | 2 |
 
 Readback after: 7 roster rows (no duplicates), 2 enrolment ids, 7 section rows and 42 lesson rows byte-identical to before (ids, flags, timestamps); roles unchanged.
 
 Access after the change (real sign-ins): ordinary learner, unrelated instructor and visitor each read 0 sections and 0 lessons for the six imported courses; quiz answer column refused (`42501`); the enrolled QA learner still reads Game Lab's 5 lessons.
 
-Impact: `is_course_instructor` and the publication guard now recognise an owner on these seven; the admin course list shows Nikki as instructor. No policy, function or grant changed; no recursion surface touched.
+Impact: `is_course_instructor` and the publication guard now recognise an owner on these seven; the admin course list shows the approved instructor. No policy, function or grant changed; no recursion surface touched.
 
 ## 2. Slide 94 Transformer Explainer — added to Course 1 as an optional extra
 

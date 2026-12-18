@@ -3,6 +3,10 @@
 // ABOUTME: Pure text generation: it never connects to a database. `--check` fails when a committed file differs.
 //
 // Usage: node scripts/release/emit-course-activation-sql.mjs [--manifest <file>] [--out <dir>] [--check]
+//
+// The files it writes name no person. The approved owner's profile id is supplied when an activation is run
+// (scripts/release/prepare-course-activation.mjs, from the private approval record) and each file checks it against
+// the salted commitment in the manifest, so a missing, malformed or different identity is refused.
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -12,13 +16,22 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 export const EXCLUDED_ID_PREFIX = 'a17e0000-';
 export const ACTIVATION_ACTION = 'gai_course_activation';
 export const ROLLBACK_ACTION = 'gai_course_activation_rollback';
+// Transaction-local settings the protected release command sets before the activation statement.
+export const OWNER_ID_SETTING = 'gai_release.approved_owner_id';
+export const OWNER_SALT_SETTING = 'gai_release.owner_approval_salt';
+export const UUID_SQL_PATTERN = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
+export const SALT_PATTERN = /^[0-9a-f]{64}$/;
+// Keys that would put a person's identity into the public manifest.
+const IDENTITY_KEYS = /instructorid|ownerid|profileid|userid|salt/i;
 
 const q = (value) => `'${String(value).split("'").join("''")}'`;
 
 /** Throws unless the manifest is a complete, in-scope, duplicate-free allowlist. */
 export function validateManifest(manifest) {
   if (!Number.isInteger(manifest.manifestVersion)) throw new Error('manifestVersion must be an integer');
-  if (!UUID.test(manifest.approvedInstructorId ?? '')) throw new Error('approvedInstructorId must be a uuid');
+  const identityKey = Object.keys(manifest).concat(Object.keys(manifest.ownerApproval ?? {})).find((key) => IDENTITY_KEYS.test(key));
+  if (identityKey) throw new Error(`${identityKey} must not be in the manifest: the owner identity is supplied at run time from the private approval record`);
+  if (!SALT_PATTERN.test(manifest.ownerApproval?.commitment ?? '')) throw new Error('ownerApproval.commitment must be the 64-character commitment from the private approval record');
   const seen = new Set();
   const claim = (id, what) => {
     if (!UUID.test(id ?? '')) throw new Error(`${what} is not a uuid`);
@@ -59,13 +72,19 @@ export function activationSql(manifest, course) {
 -- statement: it either changes exactly ${n + 1} publication flags and writes one audit snapshot, or changes nothing.
 -- It never touches the course parent, enrollments, progress, grants, policies or any other course.
 -- Fill in the two values below first; the placeholders are refused.
+-- This file names no person. Run it only as prepared by scripts/release/prepare-course-activation.mjs, which sets the
+-- approved owner's profile id and the approval salt for this transaction from the private approval record. Without
+-- them, or with an identity that does not match the commitment below, the statement stops before any lock or write.
 DO $activation$
 DECLARE
   v_served_release text := 'REPLACE_WITH_VERIFIED_SERVED_COMMIT';   -- 40-character commit the published site was verified to serve (step 5)
   v_independent_qa text := 'REPLACE_WITH_QA_SIGNOFF_REFERENCE';     -- where the independent QA sign-off for that commit is recorded (step 4)
   v_course constant uuid := ${q(course.courseId)};
   v_module constant uuid := ${q(course.moduleId)};
-  v_instructor constant uuid := ${q(manifest.approvedInstructorId)};
+  v_owner_supplied constant text := current_setting('${OWNER_ID_SETTING}', true);
+  v_owner_salt constant text := current_setting('${OWNER_SALT_SETTING}', true);
+  v_owner_commitment constant text := ${q(manifest.ownerApproval.commitment)};
+  v_instructor uuid;
   v_expected constant jsonb := ${q(expectedJson(course))}::jsonb;
   v_ids uuid[];
   v_bad uuid[];
@@ -83,6 +102,18 @@ BEGIN
   IF v_independent_qa ~ '^REPLACE_' OR length(btrim(v_independent_qa)) < 8 THEN
     RAISE EXCEPTION 'Set v_independent_qa to the recorded independent QA sign-off for that commit.';
   END IF;
+
+  -- Approved owner identity: supplied for this run only, and it must be the one the private approval record commits to.
+  IF v_owner_supplied IS NULL OR v_owner_supplied !~ '${UUID_SQL_PATTERN}' THEN
+    RAISE EXCEPTION 'Approved owner identity was not supplied or is malformed; run this file as prepared by the protected release command.';
+  END IF;
+  IF v_owner_salt IS NULL OR v_owner_salt !~ '^[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'Owner approval salt was not supplied or is malformed; run this file as prepared by the protected release command.';
+  END IF;
+  IF encode(sha256(convert_to(v_owner_salt || ':' || v_owner_supplied, 'UTF8')), 'hex') <> v_owner_commitment THEN
+    RAISE EXCEPTION 'Supplied owner identity conflicts with the private approval record; nothing was changed.';
+  END IF;
+  v_instructor := v_owner_supplied::uuid;
 
   -- Database readiness enforcement (runbook step 1) must already be live.
   IF to_regprocedure('public.course_has_deliverable_lesson(uuid)') IS NULL
@@ -164,6 +195,7 @@ BEGIN
   VALUES (NULL, '${ACTIVATION_ACTION}', 'courses', v_course,
           jsonb_build_object('module', v_pre_module, 'lessons', v_pre_lessons),
           jsonb_build_object('activation_id', v_activation, 'manifest_version', ${manifest.manifestVersion},
+                             'owner_approval_commitment', v_owner_commitment,
                              'served_release', v_served_release, 'independent_qa', btrim(v_independent_qa),
                              'module', v_post_module, 'lessons', v_post_lessons));
 

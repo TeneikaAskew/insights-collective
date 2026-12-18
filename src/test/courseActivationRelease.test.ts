@@ -55,6 +55,18 @@ describe('activation manifest', () => {
     const unpinned = clone(); delete unpinned.courses[0].lessons[0].settingsMd5;
     expect(() => validateManifest(unpinned)).toThrow(/checksum/);
   });
+
+  it('holds no person identity: only the salted approval commitment, and a manifest naming an owner is refused', async () => {
+    const { validateManifest } = await loadEmitter();
+    expect(Object.keys(manifest).sort()).toEqual(['capturedAt', 'capturedFrom', 'courses', 'manifestVersion', 'ownerApproval']);
+    expect(manifest.ownerApproval.commitment).toMatch(/^[0-9a-f]{64}$/);
+    const named = { ...manifest, approvedInstructorId: '00000000-0000-4000-8000-0000000000f1' };
+    expect(() => validateManifest(named)).toThrow(/must not be in the manifest/);
+    const salted = { ...manifest, ownerApproval: { ...manifest.ownerApproval, commitmentSalt: 'ab'.repeat(32) } };
+    expect(() => validateManifest(salted)).toThrow(/must not be in the manifest/);
+    const uncommitted = { ...manifest, ownerApproval: {} };
+    expect(() => validateManifest(uncommitted)).toThrow(/commitment/);
+  });
 });
 
 describe('generated activation and rollback files', () => {
@@ -130,6 +142,47 @@ describe('generated activation and rollback files', () => {
       expect(hideOnly).toContain('UPDATE public.modules SET published = false');
       expect(hideOnly).not.toContain('content_items');
     }
+  });
+});
+
+describe('approved owner identity', () => {
+  const allowedIds = new Set(manifest.courses.flatMap((c) => [c.courseId, c.moduleId, ...c.lessons.map((l) => l.id)]));
+  const uuids = (text: string) => text.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g) ?? [];
+
+  it('is in no public release file: every id is a course, section or lesson id', () => {
+    const texts = [fs.readFileSync(manifestPath, 'utf8'), ...files.map(read)];
+    texts.forEach((text) => uuids(text).forEach((id) => expect(allowedIds.has(id), id).toBe(true)));
+    expect(uuids(fs.readFileSync('scripts/release/rehearse-activation.sh', 'utf8')).every((id) => /^(?:00000000|a1e55000|a17e0000)-/.test(id))).toBe(true);
+  });
+
+  it('is read from the run-time setting and refused before any lock or write when missing, malformed or unapproved', () => {
+    for (const name of files.filter((f) => f.endsWith('-activate.sql'))) {
+      const sql = code(read(name));
+      expect(sql).toContain("current_setting('gai_release.approved_owner_id', true)");
+      expect(sql).toContain("current_setting('gai_release.owner_approval_salt', true)");
+      expect(sql).toContain(`v_owner_commitment constant text := '${manifest.ownerApproval.commitment}'`);
+      expect(sql).not.toMatch(/v_instructor (?:constant )?uuid :=/);
+      const firstTouch = Math.min(sql.indexOf('FOR SHARE'), sql.indexOf('FOR UPDATE'), sql.indexOf('UPDATE public.'));
+      for (const refusal of ['not supplied or is malformed', 'salt was not supplied', 'conflicts with the private approval record']) {
+        expect(sql.indexOf(refusal)).toBeGreaterThan(0);
+        expect(sql.indexOf(refusal)).toBeLessThan(firstTouch);
+      }
+      expect(sql).toContain("encode(sha256(convert_to(v_owner_salt || ':' || v_owner_supplied, 'UTF8')), 'hex') <> v_owner_commitment");
+      // The ownership and roster guards still compare with the supplied identity.
+      expect(sql).toContain('c.instructor_id = v_instructor');
+      expect(sql).toContain("r.user_id = v_instructor AND r.role = 'instructor'");
+      // No message can echo the identity or the salt.
+      (sql.match(/RAISE (?:EXCEPTION|NOTICE)[^;]*;/g) ?? []).forEach((raise) => expect(raise).not.toMatch(/v_owner_supplied|v_owner_salt|v_instructor/));
+    }
+  });
+
+  it('is supplied only by the protected command, which writes outside the repository', () => {
+    const command = fs.readFileSync('scripts/release/prepare-course-activation.mjs', 'utf8');
+    expect(command).toContain("outsideRepository(approvalPath, 'The approval record')");
+    expect(command).toContain("outsideRepository(outDir, 'The output folder')");
+    expect(command).toContain('issued for a different manifest');
+    expect(command).toContain('conflicts with the commitment in the manifest');
+    expect(command).not.toMatch(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/);
   });
 });
 
