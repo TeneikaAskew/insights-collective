@@ -38,9 +38,9 @@ on:
         # lesson-editor: LOCAL-ONLY PROPOSAL (unrun). Lesson-editor E1 save/reload on #142's product, no-Edge stack below.
         # le-isolation-probe: SYNTHETIC feasibility probe only (unrun). Sealed container vs a dummy nonce endpoint; no stack.
         # lesson-editor-syn: SYNTHETIC lifecycle matrix only (unrun). Sealed lane vs an in-lane dummy page server; no stack; never E1.
-        # lms-courses, lms-courses-migrated: the isolated job's LMS course specs, on the snapshot schema or with the November migrations applied locally.
+        # lms-courses, lms-courses-migrated, lms-courses-december: LMS course specs on snapshot, November, or December-local migration schemas.
         # roster-reports: LOCAL-ONLY PROPOSAL (unrun). The T-15 Students/Reports persona acceptance on the same no-Edge stack.
-        options: [readonly-courses, lms-courses, lms-courses-migrated, t09-runtime, learner-quiz, learner-quiz-noedge, gradebook-journey, public-catalog, roster-reports, builder-authoring, builder-authoring-k1, lesson-editor, le-isolation-probe, lesson-editor-syn]
+        options: [readonly-courses, lms-courses, lms-courses-migrated, lms-courses-december, t09-runtime, learner-quiz, learner-quiz-noedge, gradebook-journey, public-catalog, roster-reports, builder-authoring, builder-authoring-k1, lesson-editor, le-isolation-probe, lesson-editor-syn]
 
 permissions: {}
 
@@ -52,7 +52,7 @@ jobs:
   isolated:
     name: Isolated stack (PG15, loopback)
     # Narrowed, not broadened: this job runs only for its own scope, so a t09-runtime dispatch never starts it.
-    if: inputs.specs == 'readonly-courses' || inputs.specs == 'lms-courses' || inputs.specs == 'lms-courses-migrated'
+    if: inputs.specs == 'readonly-courses' || inputs.specs == 'lms-courses' || inputs.specs == 'lms-courses-migrated' || inputs.specs == 'lms-courses-december'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -145,7 +145,7 @@ jobs:
       # 8b. lms-courses-migrated: apply the pending November migrations to the LOCAL stack only, oldest first,
       #     so the browser run exercises the schema the live project will have after the apply.
       - name: Apply pending November migrations (local stack only)
-        if: inputs.specs == 'lms-courses-migrated'
+        if: inputs.specs == 'lms-courses-migrated' || inputs.specs == 'lms-courses-december'
         run: |
           for f in supabase/migrations/202611*.sql; do
             echo "applying $f"
@@ -164,6 +164,12 @@ jobs:
       # journeys account and every fixture row; the seed now receives the same password.
       - name: E2E seed
         run: scripts/e2e/seed.sh
+
+      # 9b. December migrations run AFTER synthetic fixtures, to respect readiness publication order.
+      #     The runner hard-refuses any non-loopback DSN and verifies grants, RLS and staff notes.
+      - name: Apply and verify exact December migrations (disposable stack only)
+        if: inputs.specs == 'lms-courses-december'
+        run: bash scripts/local-stack/december/run.sh
 
       # 10. Edge Functions served locally (background); external-host functions get loopback placeholders.
       - name: Serve Edge Functions (local)
@@ -233,7 +239,7 @@ jobs:
         run: npx --no-install playwright test --project=chromium-member e2e/courses/course-list.spec.ts e2e/courses/course-detail.spec.ts e2e/evidence/frontend-evidence.spec.ts
 
       - name: Playwright (LMS course specs, member and instructor sessions, built app)
-        if: inputs.specs == 'lms-courses' || inputs.specs == 'lms-courses-migrated'
+        if: inputs.specs == 'lms-courses' || inputs.specs == 'lms-courses-migrated' || inputs.specs == 'lms-courses-december'
         env:
           E2E_EVIDENCE_COMMIT: ${{ github.sha }}
           E2E_EVIDENCE_ENVIRONMENT: isolated local Supabase stack (supabase start, loopback) + production build served by vite preview, GitHub-hosted ubuntu runner, chromium
@@ -248,7 +254,7 @@ jobs:
       # Bulk grading has no UI: the page's own bulk handler, driven against this same seeded loopback stack. The test
       # refuses any non-loopback VITE_SUPABASE_URL or SUPABASE_DB_URL itself, and skips without E2E_GRADEBOOK_DB=1.
       - name: Gradebook bulk handler against the isolated stack
-        if: inputs.specs == 'lms-courses' || inputs.specs == 'lms-courses-migrated'
+        if: inputs.specs == 'lms-courses' || inputs.specs == 'lms-courses-migrated' || inputs.specs == 'lms-courses-december'
         env:
           E2E_GRADEBOOK_DB: '1'
         run: npx --no-install vitest run src/pages/__tests__/CourseGradebook.bulk.integration.test.tsx
@@ -262,6 +268,7 @@ jobs:
           path: |
             tested-ids.txt
             identities-report.txt
+            ${{ runner.temp }}/december-evidence/
             playwright-report/
             test-results/
             ${{ runner.temp }}/functions.log
