@@ -1184,6 +1184,10 @@ describe('P4(a): no sealed-video dispatch route in this tree', () => {
     expect(wf.on.workflow_dispatch.inputs.specs.options).not.toContain('sealed-video');
     expect(Object.keys(wf.jobs)).not.toContain('sealed-video');
     expect(text).not.toMatch(/sealed-video|video-lane\.mjs|video-build\.mjs|playwright\.sealed-video/);
-    expect(git('hash-object', path.join(ROOT, '.github/workflows/e2e.yml')).trim()).toBe('752bec907cb2ed754e4e0cd0bbba349a28f3f4f2');
+    // Re-pin the entire reviewed dispatch-only workflow after the local-only December lane was added.
+    // Keep the sealed-video route/job exclusion and forbidden-name checks above unchanged.
+    expect(wf.on.workflow_dispatch.inputs.specs.options).toContain('lms-courses-december');
+    expect(wf.jobs.isolated.if).toContain("inputs.specs == 'lms-courses-december'");
+    expect(git('hash-object', path.join(ROOT, '.github/workflows/e2e.yml')).trim()).toBe('d60e4e803eaa7e79f9ae8fbcb5886d483380b11f');
   });
 });
