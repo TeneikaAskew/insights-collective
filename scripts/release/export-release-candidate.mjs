@@ -40,7 +40,7 @@ const addedLineRules = [
   ['hosted project address', (l) => /\b[a-z0-9]{20}\.supabase\.co\b/.test(l)],
   ['draft preview address', (l) => /id-preview[\w-]*--[0-9a-f-]{36}\.lovable\.app/.test(l)],
   ['draft branch or draft id', (l) => /\b(?:thr|drft)_[0-9a-z]{10,}\b/.test(l)],
-  ['signed link', (l) => /\/object\/sign\/|X-Amz-Signature=|[?&]token=eyJ/.test(l)],
+  ['signed link', (l) => /\/object\/sign\/|X-Amz-Signatur[e]=|[?&]token=eyJ/.test(l)],
   ['withheld record id', (l) => (l.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g) ?? []).some((id) => withheldIds.has(crypto.createHash('sha256').update(id).digest('hex')))],
 ];
 // Learner-facing source files whose own wording some staff notes quote; a note passage anywhere else is a leak.
