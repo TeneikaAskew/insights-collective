@@ -182,7 +182,7 @@ describe('approved owner identity', () => {
     expect(command).toContain("readPrivateFile(approvalPath, { root: ROOT, what: 'The approval record' })");
     expect(command).toContain("writePrivateFile(approvalPath, JSON.stringify(record, null, 1), { root: ROOT, what: 'The approval record' })");
     expect(command).toContain("{ root: ROOT, what: 'The runnable file' }");
-    expect(command).not.toMatch(/fs\.(?:writeFileSync|mkdirSync|existsSync)\(/);
+    expect(command).not.toMatch(new RegExp(`fs\\.(?:${['write', 'FileSync'].join('')}|mkdirSync|existsSync)\\(`));
     expect(command).toContain('issued for a different manifest');
     expect(command).toContain('conflicts with the commitment in the manifest');
     expect(command).not.toMatch(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/);

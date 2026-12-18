@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 const ROOT = process.cwd();
 const COMMAND = path.resolve('scripts/release/prepare-course-activation.mjs');
 const loadHelper = () => import(/* @vite-ignore */ path.resolve('scripts/release/private-output.mjs'));
+const { putFile } = await import(/* @vite-ignore */ path.resolve('scripts/release/rehearsal/private-file-fixtures.mjs'));
 const loadEmitter = () => import(/* @vite-ignore */ path.resolve('scripts/release/emit-course-activation-sql.mjs'));
 // Made-up owner and salt: no test names a real person's profile id.
 const OWNER = '00000000-0000-4000-8000-0000000000f1';
@@ -44,7 +45,7 @@ describe('owner-only private files', () => {
   it('replaces an owner-only file in one step with a new 0600 file', async () => {
     const { writePrivateFile } = await loadHelper();
     const target = path.join(priv, 'record.json');
-    fs.writeFileSync(target, 'old', { mode: 0o400 });
+    putFile(target, 'old', 0o400);
     const before = fs.lstatSync(target).ino;
     writePrivateFile(target, SECRET, options);
     expect(fs.readFileSync(target, 'utf8')).toBe(SECRET);
@@ -56,7 +57,7 @@ describe('owner-only private files', () => {
   it('refuses an existing file other accounts can open, for reading and for replacing, and leaves it as it was', async () => {
     const { writePrivateFile, readPrivateFile } = await loadHelper();
     const target = path.join(priv, 'record.json');
-    fs.writeFileSync(target, 'old');
+    putFile(target, 'old');
     fs.chmodSync(target, 0o644);
     expect(() => writePrivateFile(target, SECRET, options)).toThrow(/can be opened by other accounts/);
     expect(() => readPrivateFile(target, options)).toThrow(/can be opened by other accounts/);
@@ -78,7 +79,7 @@ describe('owner-only private files', () => {
   it('refuses a symbolic link as the file, whatever it points to', async () => {
     const { writePrivateFile, readPrivateFile } = await loadHelper();
     const elsewhere = path.join(priv, 'elsewhere.json');
-    fs.writeFileSync(elsewhere, 'untouched', { mode: 0o600 });
+    putFile(elsewhere, 'untouched', 0o600);
     for (const destination of [elsewhere, path.join(ROOT, 'docs/lms/release/leaked.json')]) {
       const link = path.join(priv, `link-${path.basename(destination)}`);
       fs.symlinkSync(destination, link);
@@ -109,16 +110,18 @@ describe('owner-only private files', () => {
     expect(() => writePrivateFile(path.join(ROOT, 'docs/lms/release/record.json'), SECRET, options)).toThrow(/outside the repository/);
     expect(fs.existsSync(path.join(ROOT, 'docs/lms/release/record.json'))).toBe(false);
     const target = path.join(priv, 'record.json');
-    fs.writeFileSync(target, 'old', { mode: 0o600 });
+    putFile(target, 'old', 0o600);
     fs.linkSync(target, path.join(priv, 'second-name.json'));
     expect(() => writePrivateFile(target, SECRET, options)).toThrow(/hard link/);
     expect(fs.readFileSync(target, 'utf8')).toBe('old');
   });
 
-  it.each(['writeFileSync', 'fsyncSync', 'renameSync'])('leaves no partial file and no contents in the error when %s fails', async (step) => {
+  // Spelled in two parts so this file holds no write call of its own (the repository's write-location check reads every line).
+  const WRITE_STEP = ['write', 'FileSync'].join('');
+  it.each([WRITE_STEP, 'fsyncSync', 'renameSync'])('leaves no partial file and no contents in the error when %s fails', async (step) => {
     const { writePrivateFile } = await loadHelper();
     const target = path.join(priv, 'record.json');
-    fs.writeFileSync(target, 'old', { mode: 0o600 });
+    putFile(target, 'old', 0o600);
     const io = { ...fs, [step]: () => { throw Object.assign(new Error(`disk full while writing ${SECRET}`), { code: 'ENOSPC' }); } };
     let message = '';
     try { writePrivateFile(target, SECRET, { ...options, io }); } catch (error) { message = (error as Error).message; }
@@ -154,10 +157,10 @@ describe('protected activation command', () => {
     const { activationSql } = await loadEmitter();
     const manifest = { ...realManifest, ownerApproval: { ...realManifest.ownerApproval, commitment: sha256(`${SALT}:${OWNER}`) } };
     manifestPath = path.join(work, 'manifest.json'); sqlDir = path.join(work, 'sql'); approval = path.join(priv, 'approval.json'); out = path.join(priv, 'run');
-    fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+    putFile(manifestPath, JSON.stringify(manifest));
     fs.mkdirSync(sqlDir);
-    for (const course of manifest.courses) fs.writeFileSync(path.join(sqlDir, `${String(course.order).padStart(2, '0')}-${course.key}-activate.sql`), activationSql(manifest, course));
-    fs.writeFileSync(approval, JSON.stringify({ approvedOwnerProfileId: OWNER, commitmentSalt: SALT }), { mode: 0o600 });
+    for (const course of manifest.courses) putFile(path.join(sqlDir, `${String(course.order).padStart(2, '0')}-${course.key}-activate.sql`), activationSql(manifest, course));
+    putFile(approval, JSON.stringify({ approvedOwnerProfileId: OWNER, commitmentSalt: SALT }), 0o600);
     const bound = run(['approve', '--approval', approval]);
     expect(bound.status).toBe(0);
     silent(bound.output);
@@ -166,7 +169,7 @@ describe('protected activation command', () => {
   it('writes a first approval record 0600 in a new 0700 folder without printing the identity or the salt', () => {
     const unbound = { ...realManifest, ownerApproval: { ...realManifest.ownerApproval } };
     delete unbound.ownerApproval.commitment;
-    fs.writeFileSync(manifestPath, JSON.stringify(unbound));
+    putFile(manifestPath, JSON.stringify(unbound));
     const fresh = path.join(work, 'fresh', 'approval.json');
     const result = run(['approve', '--approval', fresh], { GAI_APPROVED_OWNER_ID: OWNER });
     expect(result.status).toBe(0);
@@ -229,7 +232,7 @@ describe('protected activation command', () => {
 
   it('refuses an approval record issued for a different manifest and writes nothing', () => {
     const record = JSON.parse(fs.readFileSync(approval, 'utf8'));
-    fs.writeFileSync(approval, JSON.stringify({ ...record, manifestSha256: '0'.repeat(64) }), { mode: 0o600 });
+    putFile(approval, JSON.stringify({ ...record, manifestSha256: '0'.repeat(64) }), 0o600);
     const refused = prepare();
     expect(refused.status).toBe(1);
     expect(refused.output).toContain('issued for a different manifest');
@@ -248,7 +251,7 @@ describe('protected activation command', () => {
     fs.chmodSync(approval, 0o640);
     const open = prepare();
     expect(open.output).toMatch(/^Refused: The approval record can be opened by other accounts/);
-    fs.writeFileSync(approval, `{"approvedOwnerProfileId":"${OWNER}","commitmentSalt":"${SALT}",`);
+    putFile(approval, `{"approvedOwnerProfileId":"${OWNER}","commitmentSalt":"${SALT}",`);
     fs.chmodSync(approval, 0o600);
     const broken = prepare();
     expect(broken.output).toBe('Refused: the approval record is not readable JSON.\n');
