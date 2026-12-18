@@ -4,6 +4,7 @@
 // Exit code 1 on any finding. It reads files only and prints file names and rule names, never the matched private text.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const dir = process.argv[2];
 if (!dir || !fs.existsSync(dir)) { console.error('Build folder required.'); process.exit(2); }
@@ -18,8 +19,11 @@ const rules = [
   ['staff notes storage in learner bundle data', /"(?:teaching_notes|discussion_prompts|demo_steps)"\s*:\s*"[^"]{20,}/],
 ];
 
-// The unredacted slide 47 hosted object and its pointer are removed; its identity stays here so a build can never reintroduce it.
-const literals = [['unredacted slide 47 asset_id', '4a7dbf97-40cf-4e5b-ba06-83adefa285a0']];
+// The unredacted slide 47 hosted object and its pointer are removed. Only the sha256 of its asset id is kept here, so a build
+// can never reintroduce it and this public file does not name it.
+const WITHHELD_ID_DIGESTS = new Set(['6a49d1fb37eb7d6f0e673c2b62860d868e141347eef6cbe5c5480ce6e65dd5e2']);
+const holdsWithheldId = (text) => (text.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g) ?? []).some((id) => WITHHELD_ID_DIGESTS.has(createHash('sha256').update(id).digest('hex')));
+const literals = [];
 let notesChecked = 0;
 if (notesArg && fs.existsSync(notesArg)) {
   const strings = [];
@@ -44,10 +48,11 @@ for (const file of files) {
   const text = fs.readFileSync(file, 'utf8');
   for (const [name, re] of rules) if (re.test(text)) findings.push([name, file]);
   for (const [name, literal] of literals) if (text.includes(literal)) findings.push([name, file]);
+  if (holdsWithheldId(text)) findings.push(['unredacted slide 47 asset_id', file]);
 }
 const byRule = {};
 for (const [name, file] of findings) (byRule[name] ??= new Set()).add(path.relative(dir, file));
-console.log(`Scanned ${files.length} files in ${dir}; ${rules.length} patterns, ${literals.length} exact private strings (${notesChecked} staff-notes passages).`);
+console.log(`Scanned ${files.length} files in ${dir}; ${rules.length} patterns, ${literals.length + WITHHELD_ID_DIGESTS.size} exact private strings (${notesChecked} staff-notes passages).`);
 for (const [name, set] of Object.entries(byRule)) console.log(`FOUND ${name}: ${[...set].slice(0, 5).join(', ')}${set.size > 5 ? ` (+${set.size - 5})` : ''}`);
 if (!findings.length) console.log('No private authoring material found.');
 process.exit(findings.length ? 1 : 0);

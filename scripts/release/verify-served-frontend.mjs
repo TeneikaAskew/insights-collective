@@ -25,7 +25,8 @@ export const FORBIDDEN = [
   ['personal Gemini chat link', /gemini\.google\.com\/(?:u\/\d+\/)?app\/[0-9a-f]{8,}/],
   ['personal cloud console link', /console\.cloud\.google\.com\/[^\s"']*inv=/],
   ['author-only file name', /remaining_courses_content|instructor_review\.md|presenter_note_excerpts|instructor-notes-prepared/],
-  ['unredacted slide 47 asset', /4a7dbf97-40cf-4e5b-ba06-83adefa285a0/],
+  // Matched by the sha256 of its asset id, so this public file does not name the withheld picture.
+  ['unredacted slide 47 asset', { test: (text) => (text.match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g) ?? []).some((id) => sha(id) === '6a49d1fb37eb7d6f0e673c2b62860d868e141347eef6cbe5c5480ce6e65dd5e2') }],
   ['staff note fields stored in learner bundle data', /"(?:teaching_notes|discussion_prompts|demo_steps)"\s*:\s*"[^"]{20,}/],
 ];
 const MAX_FILES = 600;

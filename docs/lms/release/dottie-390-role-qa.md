@@ -7,15 +7,15 @@
 
 | Role under test | Account | Stored roles | Relation to the six held courses | Ready |
 |---|---|---|---|---|
-| Ordinary learner | `e2e-member@insightscollective.org` | student | no enrollment, owns none, on no roster; 3 enrollments elsewhere | yes |
-| Unrelated instructor | `e2e-instructor@insightscollective.org` | student, instructor | owns none, on no roster; owns 3 other courses | yes |
-| Admin | `e2e-admin@insightscollective.org` | student, admin, instructor | none | yes |
-| Fixture owner (primary-owner path for notes) | `e2e-instructor@…` on the fixture below | — | — | yes |
+| Ordinary learner | the address in `E2E_MEMBER_EMAIL` | student | no enrollment, owns none, on no roster | yes |
+| Unrelated instructor | the address in `E2E_INSTRUCTOR_EMAIL` | student, instructor | owns none, on no roster | yes |
+| Admin | the address in `E2E_ADMIN_EMAIL` | student, admin, instructor | none | yes |
+| Fixture owner (primary-owner path for notes) | the QA instructor on the fixture below | — | — | yes |
 | Roster-only instructor (notes) | none exists | — | — | **missing** |
 | Signed out | no account | — | — | yes |
 
-Private fixture course: `2b03903a-5d2b-45e8-a2f0-5df2d35f45d2` "QA PRIVATE FIXTURE R4 — do not publish": unpublished,
-2 lessons, 0 enrollments, 0 roster rows, owned by `e2e-instructor`. Everything that saves happens there and nowhere else.
+Private fixture course: `<private-fixture-course-id>` "QA PRIVATE FIXTURE R4 — do not publish": unpublished,
+2 lessons, 0 enrollments, 0 roster rows, owned by the QA instructor. The exact record IDs are in the private QA record, not in this repository. Everything that saves happens there and nowhere else.
 
 Passwords are in the project's QA secrets (`E2E_TEST_PASSWORD` for the learner and instructor, `E2E_ADMIN_PASSWORD` for
 the admin). They are not in `.env`.
@@ -24,8 +24,8 @@ the admin). They are not in `.env`.
 
 The notes rule lets a person in through three doors: admin, primary owner, roster row with role `instructor`. The third
 has no account. It needs, from the main project (two small writes, not done from the draft):
-1. a QA account `e2e-roster-instructor@insightscollective.org` with the `instructor` role and no admin role;
-2. one row: `insert into course_instructors (course_id, user_id, role) values ('2b03903a-5d2b-45e8-a2f0-5df2d35f45d2', <that user's id>, 'instructor');`
+1. a dedicated QA account with the `instructor` role and no admin role;
+2. one row: `insert into course_instructors (course_id, user_id, role) values ('<private-fixture-course-id>', <that user's id>, 'instructor');`
 
 Cleanup afterwards: delete that one roster row by its id. Until it exists, the roster door is proven only on the local
 rehearsal database (`scripts/release/rehearse-december-migrations.sh`), and that must be said in the report.
@@ -35,9 +35,9 @@ rehearsal database (`scripts/release/rehearse-december-migrations.sh`), and that
 1. Open `<preview>/revision.json`. It must show the commit under test and `"dirty": false`. Write the commit in the report.
 2. Run the scripted first pass twice and keep both output folders:
    ```bash
-   QA_ACCOUNT_EMAIL=e2e-member@insightscollective.org QA_ACCOUNT_PASSWORD=… python3 scripts/qa/learner-release-check.py \
+   QA_ACCOUNT_EMAIL="$E2E_MEMBER_EMAIL" QA_ACCOUNT_PASSWORD=… python3 scripts/qa/learner-release-check.py \
      --origin <preview> --expect-commit <sha> --role student --expect held --out qa-learner
-   QA_ACCOUNT_EMAIL=e2e-instructor@insightscollective.org QA_ACCOUNT_PASSWORD=… python3 scripts/qa/learner-release-check.py \
+   QA_ACCOUNT_EMAIL="$E2E_INSTRUCTOR_EMAIL" QA_ACCOUNT_PASSWORD=… python3 scripts/qa/learner-release-check.py \
      --origin <preview> --expect-commit <sha> --role instructor --expect held --out qa-unrelated-instructor
    ```
    Each must end with 0 failed. The script proves the account's stored role and reads only.

@@ -18,8 +18,8 @@ for (let i = 101; i <= 105; i++) allowed.set(`a17e0000-0000-4000-8000-${String(i
 const envFile = fs.readFileSync('.env', 'utf8');
 const env = (key) => process.env[key] || envFile.match(new RegExp(`^${key}=["']?([^"'\\n]+)`, 'm'))?.[1];
 const url = env('VITE_SUPABASE_URL'), anon = env('VITE_SUPABASE_PUBLISHABLE_KEY');
-if (!url || !anon || !process.env.E2E_ADMIN_PASSWORD) throw new Error('Connected project and designated QA admin sign-in required.');
-const auth = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anon, 'content-type': 'application/json' }, body: JSON.stringify({ email: 'e2e-admin@insightscollective.org', password: process.env.E2E_ADMIN_PASSWORD }) });
+if (!url || !anon || !process.env.E2E_ADMIN_EMAIL || !process.env.E2E_ADMIN_PASSWORD) throw new Error('Connected project and designated QA admin sign-in required.');
+const auth = await fetch(`${url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: anon, 'content-type': 'application/json' }, body: JSON.stringify({ email: process.env.E2E_ADMIN_EMAIL, password: process.env.E2E_ADMIN_PASSWORD }) });
 if (!auth.ok) throw new Error(`QA admin sign-in failed (${auth.status})`);
 const session = await auth.json();
 const headers = { apikey: anon, authorization: `Bearer ${session.access_token}`, 'content-type': 'application/json' };

@@ -1,0 +1,137 @@
+{
+ "privateArchive": "private Files: private-authoring/public-export-withheld-bcc41b4390a4/originals.tar (sha256 9f44b791a77868dfbd2fa847cd9d23be60c59c903a532e7c69ffc56bdd58f659), verified against commit bcc41b4390a49424eb1fbaf339e7f10d1084b9a6 blob for blob",
+ "withheldRecordIdDigests": [
+  "4b86fe304ee55f82ceb63a6010b24bded995fa09c1d37ea240744d8f72798d97",
+  "a7b377b8d8202b16e57512acb09fb16fdfee6e4d842bb70e1ab659fe0b2fd9d4",
+  "ee2e2ffa8ac07747a21acb28afbf9687a83f8a72e1cf4f9acf873aba3098d7af",
+  "2f75764b8f41a51e5fa5bb21f3932a86abe9db1fcc8eb95ab46271bb1b66d5ce",
+  "d86449cc4655cc54c12fa6a18cd6d1697bc94cbc001cdb56cb78cd500313a963",
+  "4884a44a08a7e3ef815b722f1b5273d7be049bd457b40b29ffba67945d08533f",
+  "7aa4c143ed308c7b129ee7c923a1b6deb43b51e4c9ecc87b2ba7683edb29d458",
+  "9d46f2d76fbea9f214174ea27b48537455d407d31b1b8857baa13a9f13119c2b",
+  "0cb001388c5f5fc5e4644db2165e53fac810e0b43d9f82adc9f076910ba20e5c",
+  "6a49d1fb37eb7d6f0e673c2b62860d868e141347eef6cbe5c5480ce6e65dd5e2"
+ ],
+ "removedFromSource": [
+  {
+   "path": "scripts/qa/round4-fixture-cleanup.mjs",
+   "reason": "One-off utility that deletes a private QA fixture by exact record IDs through a signed-in QA account; holds the hosted project address, its browser key, a QA account name and fixture record IDs.",
+   "originalGitBlob": "ebb32646cd18292245aeb4e9889c41634991334a",
+   "originalSha256": "987a3b6ef19f62319da1a13bbad7e3127fe394a55039fd03a3c8c3ae695d1cd2"
+  },
+  {
+   "path": "scripts/qa/fix.mjs",
+   "reason": "One-off utility that writes lesson settings on the hosted project as the QA admin; holds the hosted project address and a QA account name.",
+   "originalGitBlob": "ab441678e5e225a7e4334f3ab06268fa39b0add9",
+   "originalSha256": "beb878085f43f9720cd86995d0ca8d35c6bbb7626a46834249f8e9847297f923"
+  },
+  {
+   "path": "scripts/qa/cmp.mjs",
+   "reason": "One-off read utility bound to the hosted project and the QA admin account.",
+   "originalGitBlob": "855d60c92ab17ea0b4a9e62455b60b3a7a21ea05",
+   "originalSha256": "c36c608517dacc3b98bc68129894f3318630e423f2e54b9d43e743be10cb0fe6"
+  },
+  {
+   "path": "scripts/qa/sync-lesson-narrative.ts",
+   "reason": "One-off utility that wrote approved narrative changes to stored lessons as the QA admin; the change is already stored and the tool names a QA account.",
+   "originalGitBlob": "897c25bde7a61ca7c0838f25bdfecb03a0a7bbc5",
+   "originalSha256": "8fa0cf74bfee8cac1716c876206804f920554df901bdeb5ad0f882ae8a727838"
+  }
+ ],
+ "reworded": [
+  {
+   "path": "docs/lms/draft-qa-disposition.md",
+   "reason": "Private fixture record IDs (two fixtures and one removed progress row), QA account names, draft preview links, raw request details and the cleanup command replaced with placeholders.",
+   "originalGitBlob": "9aa6df0cdbf2004ef70eaec1150d88073266f83c",
+   "originalSha256": "e1104ba1537e196fe39f3c730d6e358b06dc0859479fc43085d1a7f291c57fcb"
+  },
+  {
+   "path": "docs/lms/release/dottie-390-role-qa.md",
+   "reason": "QA account names replaced with the environment variable that holds each; fixture course ID and other-course counts removed.",
+   "originalGitBlob": "2fc430f9862f49a5c391dd581b40450aa19035bc",
+   "originalSha256": "dadc7a3f689dfc2fa8436e25970bed622138ea244c03e07334f995cafd559cd1"
+  },
+  {
+   "path": "docs/lms/instructor-notes-main-project-handoff.md",
+   "reason": "Fixture record IDs and the cleanup command replaced with placeholders.",
+   "originalGitBlob": "de36e39302494ef39c3f96a11ce46d63e7916984",
+   "originalSha256": "9e59899be1d150b31380c9217af9090b3533f70055c18812164f7932290575a9"
+  },
+  {
+   "path": "docs/lms/round6-current-state.md",
+   "reason": "Draft branch name, a profile ID and the fixture course ID removed.",
+   "originalGitBlob": "eff7b4d51109797a6348085bb6b1e635d861452a",
+   "originalSha256": "650f044d6b4ed9ca0d2c0a3924c172af41f04f62fafe7e5cde569bc92ab3fdd4"
+  },
+  {
+   "path": "docs/lms/dottie-retest-checklist.md",
+   "reason": "Fixture course ID removed.",
+   "originalGitBlob": "b3d6baff01e036cfce17c00d82b91ba74eadcc43",
+   "originalSha256": "5f88e737f54e85c7dfd8de5c53a39e2e0f0115853e48091f4626c83436990858"
+  },
+  {
+   "path": "docs/lms/narrative-correction-evidence.md",
+   "reason": "Reference to the removed sync utility reworded.",
+   "originalGitBlob": "b584d2e32a0e3f272af80bc7c338194cc73f1dc4",
+   "originalSha256": "7e73a5a9486a2382ce7ed2b4e3ed38e7a2b2c8f22b83803fe791dc0e70467c9f"
+  },
+  {
+   "path": "docs/lms/main-project-release-runbook.md",
+   "reason": "States that the importing account comes from the process environment.",
+   "originalGitBlob": "09c5edfdaefa02400844492490cd98a0d3f0758f",
+   "originalSha256": "2ef5e5dafa693e7316909dd7787aba08198f9b5d36b89e4d6a0c5be703aaf65c"
+  },
+  {
+   "path": "docs/lms/release/release-candidate-export.md",
+   "reason": "Draft branch name removed; describes the added-line rules and this list.",
+   "originalGitBlob": "4255d5ddd16671858e165305322f0b1164343756",
+   "originalSha256": "f085334ea8cc37aec9d841b2f3c4b6484ed078415923cfbd377254297029d5af"
+  },
+  {
+   "path": "scripts/qa/import-instructor-notes.mjs",
+   "reason": "The QA admin address is read from E2E_ADMIN_EMAIL instead of being written in the file.",
+   "originalGitBlob": "94424a84184400d9206c09b019d7f3ae2fe771a3",
+   "originalSha256": "c7783a5fa7e9d02b833f88791075d337fc18fb0729234481447ef8b81542a65f"
+  },
+  {
+   "path": "scripts/qa/scan-release-artifacts.mjs",
+   "reason": "The withheld slide 47 picture is matched by the sha256 of its asset ID instead of naming the ID.",
+   "originalGitBlob": "6c9be2f6f06a183a9224aa26bfd88b9917002e85",
+   "originalSha256": "22b8ac893e051b8ac4b4416744968b4d2a5d9539803f265416da898b8cce4363"
+  },
+  {
+   "path": "scripts/release/verify-served-frontend.mjs",
+   "reason": "Same: matched by digest.",
+   "originalGitBlob": "e6cbb303ddb274a1adb050b53e563ec58c3d217c",
+   "originalSha256": "9be570ff74a432cb0df5ae471d48411f8f0592d2a02194a9421e4b7a12cc44b6"
+  },
+  {
+   "path": "src/test/guidedAssetPointers.test.ts",
+   "reason": "Same: matched by digest.",
+   "originalGitBlob": "8b0cc80ea51c290e559e36e78562442b9f755780",
+   "originalSha256": "f0587ce90b1f1e4c5cc13321981b2c1f0d04aa19af8e9599bd847e01f8a736a9"
+  }
+ ],
+ "retainedOnPurpose": [
+  {
+   "item": "docs/lms/release/activation-manifest.json, docs/lms/release/activation/*.sql, scripts/release/activation-manifest-readback.sql",
+   "reason": "Exact-ID activation and rollback need the six course, six section and 37 lesson IDs and the approved instructor profile ID. Course IDs appear in public course links; the profile ID is already on main in scripts/import-x-archive.ts. No account name, password or token."
+  },
+  {
+   "item": "scripts/qa/import-instructor-notes.mjs, scripts/qa/learner-release-check.py",
+   "reason": "Required release tools. Project address, browser key, account and password all come from the process environment; no note text."
+  },
+  {
+   "item": "src/test/ci/checkBuilderAuthoringJob.test.ts, src/test/ci/gbJobHolds.test.ts token-shaped strings",
+   "reason": "The Supabase local-development demo browser key (issuer supabase-demo, role anon), identical on main; this export adds no line containing it. It is signed with the published local-development secret, not this project's."
+  },
+  {
+   "item": "src/assets/**/*.asset.json",
+   "reason": "Pointers to hosted learner pictures and the slide 94 recording: asset ID, project ID and path only."
+  },
+  {
+   "item": "00000000-0000-4000-8000-\u2026 IDs in scripts/release/rehearse-*.sh",
+   "reason": "Made-up IDs for the throwaway local rehearsal database."
+  }
+ ]
+}

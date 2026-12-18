@@ -35,7 +35,7 @@ Only instructions and public citations changed on these existing lesson settings
 
 ## Hosted persistence and state
 
-Commands: `bun scripts/qa/sync-lesson-narrative.ts` (preflight), then `--apply`, then dry-run again. Actual designated QA admin role was checked through protected user_roles before writes. The first dry-run rejected non-JSON template undefined properties; comparison was corrected to the actual JSON representation before any write. Final preflight found exactly 16 permitted changes, each settings-only write matched ID, course ID, timestamp and settings baseline; each returned one row, with identical stored/readback settings and unpublished lesson flag. Final read found zero mismatches across all 37 lessons. No progress, enrollment, roster, course, section or title writes were made.
+Commands: the one-off narrative sync utility (kept in private Files, not in the repository) as a preflight, then with `--apply`, then a dry run again. Actual designated QA admin role was checked through protected user_roles before writes. The first dry-run rejected non-JSON template undefined properties; comparison was corrected to the actual JSON representation before any write. Final preflight found exactly 16 permitted changes, each settings-only write matched ID, course ID, timestamp and settings baseline; each returned one row, with identical stored/readback settings and unpublished lesson flag. Final read found zero mismatches across all 37 lessons. No progress, enrollment, roster, course, section or title writes were made.
 
 | Course | Parent flag/status | Sections (published/total) | Lessons (published/total) | Nikki roster | Canonical instructor | Enrollments |
 |---|---|---|---|---|---|---|

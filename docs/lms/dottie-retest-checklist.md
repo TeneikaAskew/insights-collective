@@ -2,7 +2,7 @@
 <!-- ABOUTME: Lists what to verify, with which role, and what counts as a release blocker; holds no credentials. -->
 # Independent retest checklist (Dottie)
 
-Commit and preview: the latest integration draft commit named in the owner report for `docs/lms/round8-release-gates.md`, not the historical `23aa405d` reviewed on 2026-12-16. Use the designated QA admin, QA instructor and ordinary QA learner accounts; passwords come from the project's QA secrets, never chat or logs. Use the private fixture course `2b03903a-5d2b-45e8-a2f0-5df2d35f45d2` for anything that saves. Do not use or change real learner records.
+Commit and preview: the latest integration draft commit named in the owner report for `docs/lms/round8-release-gates.md`, not the historical `23aa405d` reviewed on 2026-12-16. Use the designated QA admin, QA instructor and ordinary QA learner accounts; passwords come from the project's QA secrets, never chat or logs. Use the private fixture course `<private-fixture-course-id>` (its ID is in the private QA record) for anything that saves. Do not use or change real learner records.
 
 ## Open from the 2026-12-16 report (verdict HOLD)
 

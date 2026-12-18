@@ -84,7 +84,7 @@ bun scripts/qa/import-instructor-notes.mjs --file=/mnt/documents/.lovable/privat
 bun scripts/qa/import-instructor-notes.mjs --file=/mnt/documents/.lovable/private-authoring/instructor-notes-prepared.json --apply
 ```
 
-The script signs in as the QA admin, writes only through the protected save function, requires revision 0 on every lesson and stops rather than overwrite a note someone has written. It touches no lesson, enrollment or progress row. Afterwards: read back 42 rows as an admin, repeat the learner, unrelated-instructor and anonymous refusals, and run `node scripts/qa/scan-release-artifacts.mjs dist --notes=<the private file>` to prove no note text is in the build.
+The script signs in as the QA admin (`E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` from the process environment; neither is in the repository), writes only through the protected save function, requires revision 0 on every lesson and stops rather than overwrite a note someone has written. It touches no lesson, enrollment or progress row. Afterwards: read back 42 rows as an admin, repeat the learner, unrelated-instructor and anonymous refusals, and run `node scripts/qa/scan-release-artifacts.mjs dist --notes=<the private file>` to prove no note text is in the build.
 
 ## 5. Serve the approved release (students still held)
 

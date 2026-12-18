@@ -4,11 +4,11 @@
 
 # Round 6 — current state, actions and blockers (2026-12-16)
 
-Retest target: the tip of draft branch `thr_funcmb77tetz` (the commit containing this file; its full SHA is in the owner report). Preview: the integration draft preview. Previous reviewed commit: `e6022973460be64d1f5dede7bfb3bd1cf8a5fdeb`.
+Retest target: the tip of the integration draft branch (the commit containing this file; its full SHA is in the owner report). Preview: the integration draft preview. Previous reviewed commit: `e6022973460be64d1f5dede7bfb3bd1cf8a5fdeb`.
 
 ## 1. Verified state (live readback)
 
-Instructor: Nikki Askew, profile `47cf8181-c9a4-4cb9-8aa4-d6967e128c36`, roles admin + student (unchanged). Roster entry `instructor` on 7/7 courses; no re-assignment was made this round.
+Instructor: Nikki Askew (the approved instructor profile named in `docs/lms/release/activation-manifest.json`), roles admin + student (unchanged). Roster entry `instructor` on 7/7 courses; no re-assignment was made this round.
 
 | Course | ID | Parent | Section published | Lessons published | Roster | Enrollments |
 |---|---|---|---|---|---|---|
@@ -28,7 +28,7 @@ Two facts about the instructor assignment that the roster count alone does not s
 
 Database changes: neither prepared change is applied. `read_lesson_instructor_notes` and `catalog_ready_course_ids` both answer "function not found". No instructor note is stored anywhere; the 42 prepared notes remain in private Files.
 
-Private QA fixture `2b03903a-5d2b-45e8-a2f0-5df2d35f45d2`: still Draft, readable only by the QA instructor and admins.
+Private QA fixture `<private-fixture-course-id>`: still Draft, readable only by the QA instructor and admins.
 
 ## 2. Done this round
 

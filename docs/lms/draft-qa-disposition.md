@@ -35,7 +35,7 @@ The owner intentionally published the six course rows. They stay published. Nikk
 A published course row whose single section and all lessons exist intact but are unpublished. All 37 lessons are present, attached to the right section, and in the authored order. Nothing in the template or content is missing.
 
 ## Template lineage
-`/tmp/lineage/cmp.mjs` rebuilds every course from the authored templates (`AUTHORED_COURSE_TEMPLATES`, `COURSE4_TEMPLATE`, `HBCU_LAB_TEMPLATE`). It deep-compares, for each of the 37 stored lessons: the course title, section id and title, lesson id, position and title, and the full `settings.guidedLesson` (prompts, checkpoints, fields, sources, selected image URLs and bonus labs). It ran under the QA admin's normal session.
+A read-only comparison utility (kept in private Files, not in the repository) rebuilds every course from the authored templates (`AUTHORED_COURSE_TEMPLATES`, `COURSE4_TEMPLATE`, `HBCU_LAB_TEMPLATE`). It deep-compares, for each of the 37 stored lessons: the course title, section id and title, lesson id, position and title, and the full `settings.guidedLesson` (prompts, checkpoints, fields, sources, selected image URLs and bonus labs). It ran under the QA admin's normal session.
 - Before: 36/37 matched. Course 4 stage 7 still stored `bonusLabs[1].status = pending-import`; the template now says `available`. Learners were not affected, because the card checks live availability.
 - Template correction: the four lessons without an image claimed "diagrams or video frames that were not exported". `verified_slide_inventory.csv` shows **0 picture shapes** on slides 21, 22, 37, 64, 95, 96 and 97. These are text-only discussion slides. They now read "No picture on the original slides" (status `text-only-source`), and a test ties that label to the inventory.
 - Five rows were corrected in place by exact id (`…c103`, `…c202`, `…c304`, `…c501`, `…c407`). Only `settings` changed, guarded by an `updated_at` match; every row stayed `published=false`. After: 37/37 match.
@@ -113,15 +113,15 @@ Database gaps found (not fixed here): a learner can self-enroll in any course, i
 
 ### 3. Private fixture and ordinary-role QA
 
-Created by the QA **instructor** through the normal authenticated API (owner = QA instructor, unpublished, draft, enrollment closed): course `2b03903a-5d2b-45e8-a2f0-5df2d35f45d2`, section `5f632493-4b5e-48cc-b20c-534b1a911eb7`, Game stage copy `7401f489-af13-4722-b090-3909e0205a09`, HBCU stage copy `95780c3a-40f8-47f7-a3ae-28a807b9a3de` (settings copied from the authentic originals, read by the QA admin).
+Created by the QA **instructor** through the normal authenticated API (owner = QA instructor, unpublished, draft, enrollment closed): course `<private-fixture-course-id>`, section `<private-fixture-section-id>`, Game stage copy `<private-fixture-game-lesson-id>`, HBCU stage copy `<private-fixture-hbcu-lesson-id>` (settings copied from the authentic originals, read by the QA admin).
 
 QA instructor (roles student+instructor, not admin), real browser, writes limited to the two copies: two tabs read the same version → tab A saved, tab B shown the conflict message, stored value = A, B reload shows A; A save → switch → B save → reload both retained; delayed A save (4 s) while switching in-app to B and saving B → both stored, no cross-write; owner preview of both copies at 1280 and 390 (innerWidth/clientWidth/scrollWidth 390/390/390). Observation: a hard page reload while a save is in flight cancels that request (browser behavior); in-app navigation does not.
 
-QA learner (role student only): fixture course/section/lessons unreadable; fixture edit returns zero rows; held-course lessons readable: 0; `quiz_questions?select=correct_answer&limit=0` → 403/42501 (no values requested); `quiz_questions?select=id&limit=1` → 200 (normal path); Game Lab plays at 1280 and exactly 390 CSS px (no horizontal overflow); Game Lab stage 1 checkpoint saved through the UI, survives reload, readback `workflow_state=read` (row `72bf7760-229d-43ec-af22-91f5b4ca4953`, then removed by exact id; readback 0); all six held courses and the direct HBCU stage URL show the unavailable state at 390; fixture direct URL shows no content.
+QA learner (role student only): fixture course/section/lessons unreadable; fixture edit returns zero rows; held-course lessons readable: 0; a request naming the quiz answer column is refused (403/42501, no values requested) while the normal question read succeeds; Game Lab plays at 1280 and exactly 390 CSS px (no horizontal overflow); Game Lab stage 1 checkpoint saved through the UI, survives reload, readback `workflow_state=read` (row `<removed-progress-row-id>`, then removed by exact id; readback 0); all six held courses and the direct HBCU stage URL show the unavailable state at 390; fixture direct URL shows no content.
 
 Not possible without widening access: ordinary-learner playback/checkpoints of the five courses, HBCU, or the private copies — learners cannot read unpublished course rows. That needs an owner release decision, not an RLS change.
 
-Kept for independent retest: the fixture above (private; no learner access). Handoff: Dottie signs in as `e2e-instructor@insightscollective.org` for editor checks and `e2e-member@insightscollective.org` for learner checks; passwords come from the project's QA secret via the owner, never chat. Builder link: `/courses/2b03903a-5d2b-45e8-a2f0-5df2d35f45d2/builder?view=lesson&lesson=7401f489-af13-4722-b090-3909e0205a09`. Cleanup after retest: `E2E_TEST_PASSWORD=… node scripts/qa/round4-fixture-cleanup.mjs --dry-run`, then without `--dry-run` (exact ids: progress rows on the two copies, two lessons, one section, one unpublished course). Remove any Game Lab checkpoint the QA learner creates by its id.
+Kept for independent retest: the fixture above (private; no learner access). Handoff: Dottie signs in as the designated QA instructor for editor checks and the ordinary QA learner for learner checks; passwords come from the project's QA secret via the owner, never chat. Builder link: `/courses/<private-fixture-course-id>/builder?view=lesson&lesson=<private-fixture-game-lesson-id>`. Cleanup after retest: the fixture cleanup utility kept in private Files, dry run first (exact ids: progress rows on the two copies, two lessons, one section, one unpublished course). The exact record IDs are in the private QA record, not in this repository. Remove any Game Lab checkpoint the QA learner creates by its id.
 
 Screenshots: Files → `round4-evidence/` (1_tabB_conflict, 4_instructor_game_1280, 4_instructor_hbcu_390, L1_game_1280, L2_game_390, L3_checkpoint_390, L4_held_unavailable_390, L5_fixture_denied_390, L6_catalog_1280).
 
@@ -190,9 +190,9 @@ Exactly 31 core + 6 HBCU = 37 existing lessons, all unpublished. The suffix rang
 ### Private fixture evidence and cleanup
 
 Normal authenticated QA-admin API, not service-role/SQL bypass, created:
-- Course `4425d00b-86bd-4fbe-ad35-3fa7c21f47ea` (unpublished, draft, enrollment closed).
-- Module `7c3537db-0c1b-4881-afe3-48e4fab50410` (unpublished).
-- Authentic stage copies `faa7d2cc-fe36-4001-9932-4a8b5c05a528` (Game) and `3a832256-7215-4b36-8dde-7e42c179ac18` (HBCU), both unpublished.
+- Course `<earlier-fixture-course-id>` (unpublished, draft, enrollment closed).
+- Module `<earlier-fixture-section-id>` (unpublished).
+- Authentic stage copies `<earlier-fixture-game-lesson-id>` (Game) and `<earlier-fixture-hbcu-lesson-id>` (HBCU), both unpublished.
 
 Independent pre-cleanup SELECT: Game title `QA delayed A`, objective `Disposable QA edit B after reload`, one CAS winner stored; HBCU title `QA B remains independent`; one read checkpoint per copy. Fixture had zero enrollments and zero certificates, so no certificate/email fan-out. Cleanup through the same authenticated API removed exactly two QA progress rows, two lesson copies, one module and one course. Independent post-cleanup SELECT reports all four fixture counts zero. QA learner edit was rejected (no returned row). No existing learner record was touched.
 
@@ -243,10 +243,10 @@ Impacts admin course actions, guided bonus navigation, guided instructor setting
 
 ### Review links (admin account required for unpublished lesson content)
 
-- Admin Courses: https://id-preview-1--6429aca1-fa6f-43b9-a01e-47aa8c8338eb.lovable.app/admin/courses
-- Course 4 showcase: https://id-preview-1--6429aca1-fa6f-43b9-a01e-47aa8c8338eb.lovable.app/courses/a1e55000-0000-4000-8000-0000000000c4/learn/a1e55000-0000-4000-8000-00000000c4a1/a1e55000-0000-4000-8000-00000000c407
-- HBCU course outline: https://id-preview-1--6429aca1-fa6f-43b9-a01e-47aa8c8338eb.lovable.app/courses/a1e55000-0000-4000-8000-0000000000b2/learn
-- Game Lab: https://id-preview-1--6429aca1-fa6f-43b9-a01e-47aa8c8338eb.lovable.app/courses/a17e0000-0000-4000-8000-000000000045/learn
+- Admin Courses: <draft preview>/admin/courses
+- Course 4 showcase: <draft preview>/courses/a1e55000-0000-4000-8000-0000000000c4/learn/a1e55000-0000-4000-8000-00000000c4a1/a1e55000-0000-4000-8000-00000000c407
+- HBCU course outline: <draft preview>/courses/a1e55000-0000-4000-8000-0000000000b2/learn
+- Game Lab: <draft preview>/courses/a17e0000-0000-4000-8000-000000000045/learn
 
 ## Historical first independent QA response (superseded where the retest above differs)
 

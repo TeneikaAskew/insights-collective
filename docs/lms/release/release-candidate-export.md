@@ -6,7 +6,7 @@
 ## Why no PR was opened from the Lovable draft
 
 `TeneikaAskew/insights-collective` is a **public** repository. The Lovable PR tool pushes the draft's branch
-(`thr_funcmb77tetz`) with all of its commits. A scan of every file version in those commits (not only the final tree) found
+with all of its commits. A scan of every file version in those commits (not only the final tree) found
 staff-only material that was removed from the tree later but is still in the history:
 
 | File (in earlier commits only) | What it holds |
@@ -32,6 +32,22 @@ The release goes through the squashed PR below.
 
 It refuses to write anything when a staff-only file name is tracked, when a personal link or key-shaped string is present,
 or when a staff-note passage appears anywhere except as the learner wording a note quotes.
+It also reads every line the patch adds to the base commit and refuses on a project token literal, a QA account address, the
+hosted project address, a draft preview address, a draft branch or draft id, a signed link, or a withheld record ID (matched
+by sha256, so the IDs are not written here).
+
+## What is withheld from the public tree
+
+`docs/lms/release/public-export-exclusions.json` lists it, and the export copies that list into the manifest:
+
+- four one-off QA utilities removed from the source (they were bound to the hosted project and QA accounts, and three could
+  write or delete);
+- docs and tools reworded so they hold no QA account name, private fixture record ID, draft preview link or raw request;
+- what stays on purpose, with the reason (the exact-ID activation manifest, the two required release tools, the local-demo
+  token in two tests, hosted picture pointers).
+
+The originals are kept unchanged in private Files and were compared blob for blob with the commit they came from before
+anything was removed. A removed utility is never run from the archive without the owner's go-ahead.
 The draft already contains everything on `main` up to the base commit (the newest `main` commit was brought in file by
 file), so the patch reverts nothing on `main`.
 

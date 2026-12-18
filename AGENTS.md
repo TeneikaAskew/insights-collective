@@ -22,6 +22,7 @@
 - Course activation SQL is generated from an exact-ID manifest with stored pre-state checks and an audit snapshot; never hand-write a section-wide publication update, since it would publish rows nobody reviewed.
 
 - The GitHub repository is public and this draft's history holds removed staff-only files: source leaves only through `scripts/release/export-release-candidate.mjs` (final tree, privacy-gated), never by pushing the branch.
+- The public tree names no QA account, private fixture record, hosted-project address or draft link, and holds no one-off utility bound to the hosted project: those live in private Files and are listed in `docs/lms/release/public-export-exclusions.json`, which the export enforces on every added line.
 - December migrations are rehearsed with `scripts/release/rehearse-local.sh` on a throwaway loopback server; rehearsal scripts refuse any non-loopback connection.
 
 # Dependencies
