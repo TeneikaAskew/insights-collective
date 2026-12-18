@@ -148,4 +148,31 @@ END
 $member$;
 ROLLBACK;
 
+\echo Local learner progress/checkpoint-backend save, reload and ownership witness
+-- A local E2E member gets access only to the synthetic ready course.
+INSERT INTO public.enrollments (user_id,course_id)
+VALUES ('e2e00000-0000-4000-8000-000000000003',
+        'd1202612-0000-4000-8000-000000000001');
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','e2e00000-0000-4000-8000-000000000003',true);
+INSERT INTO public.content_item_progressions (user_id,content_item_id,workflow_state)
+VALUES ('e2e00000-0000-4000-8000-000000000003',
+        'd1202612-0000-4000-8000-000000000003','unread');
+UPDATE public.content_item_progressions SET workflow_state='completed'
+WHERE user_id='e2e00000-0000-4000-8000-000000000003'
+ AND content_item_id='d1202612-0000-4000-8000-000000000003';
+DO $progress$
+BEGIN
+ IF NOT EXISTS (SELECT 1 FROM public.content_item_progressions
+ WHERE user_id='e2e00000-0000-4000-8000-000000000003'
+ AND content_item_id='d1202612-0000-4000-8000-000000000003'
+ AND workflow_state='completed') THEN
+   RAISE EXCEPTION 'Local learner progress did not persist';
+ END IF;
+END
+$progress$;
+COMMIT;
+-- This is backend progression persistence, not a substitute for guided-lab checkpoint UI testing.
+
 \echo December disposable stack witnesses PASS
