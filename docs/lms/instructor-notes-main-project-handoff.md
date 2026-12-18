@@ -46,7 +46,7 @@ Use the existing production backend and designated private QA fixture, not anoth
 
 ## Rollback and release gates
 
-The proposed rollback revokes authenticated table/RPC access but preserves notes in place; re-grant the reviewed privileges to restore. A destructive uninstall is not supplied. The separate course-readiness enforcement proposal is still required before child activation. This notes migration, live role/conflict QA, independent retest, full real-Git/CI regression validation and historical-asset privacy disposition remain gates; parent publication intent and Nikki’s roster are preserved.
+The proposed rollback revokes authenticated table/RPC access but preserves notes in place; re-grant the reviewed privileges to restore. A destructive uninstall is not supplied. The separate course-readiness enforcement proposal is still required before child activation. This notes migration, live role/conflict QA, independent retest, full real-Git/CI regression validation and historical-asset privacy disposition remain gates; parent publication intent and the approved instructor's roster entries are preserved.
 Prepared private payload SHA-256: `0e5d186c938882e940c50c51e51f6b5c4f5d5d6ace17388e57a7013e66205066`; 42 rows. This is a preparation checksum, not evidence of database import.
 
 ## Dottie safe fixture handoff

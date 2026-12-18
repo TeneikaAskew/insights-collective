@@ -53,7 +53,7 @@
   },
   {
    "path": "docs/lms/instructor-notes-main-project-handoff.md",
-   "reason": "Fixture record IDs and the cleanup command replaced with placeholders.",
+   "reason": "Fixture record IDs and the cleanup command replaced with placeholders. Second pass: owner name removed (prior version: commit 8810a98d05fc blob e29ae1f0dd829ef5230e858d6606d29724c65d56, kept in the 8810a98d05fc private archive).",
    "originalGitBlob": "de36e39302494ef39c3f96a11ce46d63e7916984",
    "originalSha256": "9e59899be1d150b31380c9217af9090b3533f70055c18812164f7932290575a9"
   },
