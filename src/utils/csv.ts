@@ -6,12 +6,14 @@
 // Cells that start with a formula character (after optional whitespace or
 // control characters) are prefixed with an apostrophe so spreadsheet apps
 // treat them as text instead of running them.
+const FORMULA_PREFIXES = new Set(['=', '+', '-', '@']);
+
 export const neutralizeFormula = (s: string): string => {
-  for (let i = 0; i < s.length; i += 1) {
-    if (s.charCodeAt(i) <= 31 || /\s/.test(s[i])) continue;
-    return '=+-@'.includes(s[i]) ? `'${s}` : s;
+  let i = 0;
+  while (i < s.length && (s.charCodeAt(i) <= 0x1f || /\s/.test(s[i]))) {
+    i += 1;
   }
-  return s;
+  return i < s.length && FORMULA_PREFIXES.has(s[i]) ? `'${s}` : s;
 };
 
 const escapeCell = (value: unknown): string => {

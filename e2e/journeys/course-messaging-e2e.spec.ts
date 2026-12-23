@@ -10,35 +10,20 @@
 // open a thread. This one picks up after the thread exists.
 
 import { test, expect } from '../fixtures/page-helpers';
-
-const SUPABASE_URL = 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-const ANON =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdXF2aHNjdWl5Y3ZkcnRpcXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQyMDU0MTUsImV4cCI6MjA1OTc4MTQxNX0.CbAWzKbUfbqYKAZr93jAQm8z8chbNoTe0EnK-E_4u9w';
+import {
+  SUPABASE_URL,
+  supabaseHeaders as authHeaders,
+  getRoleCredentials,
+  signInWithPassword,
+} from '../helpers/supabase-env';
 
 const COURSE_ID = '660e8400-e29b-41d4-a716-446655440001'; // Intro to Data Science
-const INSTRUCTOR_ID = '30609adf-dc50-4b57-a456-1f38201e40de'; // e2e-instructor, teaches COURSE_ID
-const MEMBER_ID = '575f018c-fa13-4e36-959f-7aba223b1e53'; // e2e-member, enrolled in COURSE_ID
-const OTHER_STUDENT_ID = '71629ac8-ec88-4ce8-a859-9b29a664041d'; // david.rodriguez, also enrolled
-const NO_SHARED_COURSE_ID = '891c88ca-cdf5-413c-a0c4-92ee1ef69c87'; // no course role anywhere
 const PROBE_SUBJECT = 'E2E directory DM probe';
 
-function authHeaders(token: string) {
-  return {
-    apikey: ANON,
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json',
-  };
-}
-
-async function passwordSignIn(email: string, password: string): Promise<string> {
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: ANON },
-    body: JSON.stringify({ email, password }),
-  });
-  if (!r.ok) throw new Error(`sign-in failed for ${email}: ${await r.text()}`);
-  return (await r.json()).access_token as string;
-}
+let INSTRUCTOR_ID = '';
+let MEMBER_ID = '';
+let OTHER_STUDENT_ID = '';
+let NO_SHARED_COURSE_ID = '';
 
 async function rpc(token: string, name: string, body: Record<string, unknown>) {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
@@ -67,23 +52,51 @@ async function sendViaEdgeFunction(token: string, conversationId: string, conten
   return { status: res.status, body: await res.text() };
 }
 
-const memberEmail = process.env.E2E_MEMBER_EMAIL || 'e2e-member@insightscollective.org';
-const memberPassword = process.env.E2E_MEMBER_PASSWORD || process.env.E2E_TEST_PASSWORD;
-const instructorEmail = process.env.E2E_INSTRUCTOR_EMAIL || 'e2e-instructor@insightscollective.org';
-const instructorPassword = process.env.E2E_INSTRUCTOR_PASSWORD || process.env.E2E_TEST_PASSWORD;
+const memberCreds = getRoleCredentials('member');
+const instructorCreds = getRoleCredentials('instructor');
+const journeysCreds = getRoleCredentials('journeys');
+const adminCreds = getRoleCredentials('admin');
 
 test.describe('Course messaging — end to end', () => {
   let instructorToken: string;
   let studentToken: string;
 
   test.skip(
-    !memberPassword || !instructorPassword,
+    !memberCreds.password || !instructorCreds.password,
     'needs E2E_MEMBER_PASSWORD and E2E_INSTRUCTOR_PASSWORD (or E2E_TEST_PASSWORD)',
   );
 
   test.beforeAll(async () => {
-    instructorToken = await passwordSignIn(instructorEmail, instructorPassword!);
-    studentToken = await passwordSignIn(memberEmail, memberPassword!);
+    const instructor = await signInWithPassword(instructorCreds.email, instructorCreds.password);
+    instructorToken = instructor.accessToken;
+    INSTRUCTOR_ID = instructor.userId;
+
+    const member = await signInWithPassword(memberCreds.email, memberCreds.password);
+    studentToken = member.accessToken;
+    MEMBER_ID = member.userId;
+
+    // Resolve another enrolled classmate dynamically from course_contacts so this works
+    // identically on both local isolated stacks (e2e-journeys) and hosted DBs.
+    const contactsRes = await rpc(studentToken, 'course_contacts', { p_course_id: COURSE_ID });
+    const contacts = contactsRes.status === 200
+      ? (JSON.parse(contactsRes.body) as Array<{ id: string; role: string }>)
+      : [];
+    const classmate = contacts.find((c) => c.role === 'student' && c.id !== MEMBER_ID);
+    if (classmate) {
+      OTHER_STUDENT_ID = classmate.id;
+    } else if (journeysCreds.password) {
+      OTHER_STUDENT_ID = (await signInWithPassword(journeysCreds.email, journeysCreds.password)).userId;
+    }
+
+    // e2e-admin is not enrolled in COURSE_ID and not its instructor, so open_course_thread
+    // must reject it as an outsider recipient (admins are deliberately excluded as recipients).
+    if (process.env.E2E_OUTSIDER_USER_ID) {
+      NO_SHARED_COURSE_ID = process.env.E2E_OUTSIDER_USER_ID;
+    } else if (adminCreds.password) {
+      NO_SHARED_COURSE_ID = (await signInWithPassword(adminCreds.email, adminCreds.password)).userId;
+    } else {
+      NO_SHARED_COURSE_ID = '00000000-0000-4000-8000-000000000999';
+    }
   });
 
   test('a student and their instructor can hold a conversation, and it is marked read', async () => {

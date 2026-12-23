@@ -37,6 +37,7 @@ import { supabase } from '@/integrations/supabase/client';
 import CanvasContentService from '@/services/canvasContentService';
 import { useCourseProgress } from '@/hooks/useCourseProgress';
 import { LessonViewer } from '@/components/course/learn/LessonViewer';
+import { isGuidedLessonItem } from '@/components/course/learn/guided/guidedLesson';
 import type { ContentItem } from '@/types/canvas';
 import { createLogger } from '@/utils/logger';
 import { cn } from '@/lib/utils';
@@ -313,8 +314,12 @@ const CourseLearn = () => {
 
   const handleMarkDone = useCallback(
     async (id: string, source: CompletionSource = 'view') => {
-      const type = flatItems.find((fi) => fi.item.id === id)?.item.type;
-      if (!canMarkComplete(type, source)) return false;
+      const item = flatItems.find((fi) => fi.item.id === id)?.item;
+      const guided = isGuidedLessonItem(item);
+      // Guided pages have a real learner checkpoint, not a scroll/view completion.
+      // A checkpoint source is meaningless on every other content type.
+      if (guided ? source !== 'checkpoint' : source === 'checkpoint') return false;
+      if (!canMarkComplete(item?.type, source)) return false;
       try {
         // Resolves after the read model has re-read stored progress; no optimistic local checkmark.
         await markItemComplete(id);
@@ -328,12 +333,14 @@ const CourseLearn = () => {
   );
 
   const assessedSelected = isAssessedContentType(selected?.item.type);
+  const guidedSelected = isGuidedLessonItem(selected?.item);
+  const actionRequiredSelected = assessedSelected || guidedSelected;
 
   const handleContinue = useCallback(async () => {
     if (!selected) return;
-    // Next completes informational content only; assessed items stay
-    // incomplete until submitted (handleMarkDone enforces this).
-    if (!isSelectedComplete && !isAssessedContentType(selected.item.type)) {
+    // Next completes ordinary informational content only. Assessments need a submission;
+    // guided lessons need their own confirmed checkpoint (handleMarkDone enforces both).
+    if (!isSelectedComplete && !isAssessedContentType(selected.item.type) && !isGuidedLessonItem(selected.item)) {
       await handleMarkDone(selected.item.id, 'view');
     }
     if (next) {
@@ -669,18 +676,20 @@ const CourseLearn = () => {
                 ? 'Move to the next lesson'
                 : assessedSelected
                   ? 'Go to the next lesson. This does not submit or complete this one.'
-                  : 'Mark this lesson done and continue'
+                  : guidedSelected
+                    ? 'Go to the next lesson. This does not confirm the checkpoint or complete this one.'
+                    : 'Mark this lesson done and continue'
             }
           >
             <button
               data-onboarding="learn-continue"
               type="button"
               onClick={handleContinue}
-              aria-label={!isSelectedComplete && assessedSelected ? 'Continue to the next lesson without completing this one' : undefined}
+              aria-label={!isSelectedComplete && actionRequiredSelected ? 'Continue to the next lesson without completing this one' : undefined}
               className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90"
             >
-              <span className="hidden sm:inline">{isSelectedComplete || assessedSelected ? 'Continue' : 'Complete and Continue'}</span>
-              <span className="sm:hidden">{isSelectedComplete || assessedSelected ? 'Next' : 'Complete'}</span>
+              <span className="hidden sm:inline">{isSelectedComplete || actionRequiredSelected ? 'Continue' : 'Complete and Continue'}</span>
+              <span className="sm:hidden">{isSelectedComplete || actionRequiredSelected ? 'Next' : 'Complete'}</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </Hint>
@@ -801,7 +810,7 @@ const CourseLearn = () => {
                 onClick={handleContinue}
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90"
               >
-                {isSelectedComplete || isAssessedContentType(selected?.item.type) ? 'Continue' : 'Complete and Continue'}
+                {isSelectedComplete || actionRequiredSelected ? 'Continue' : 'Complete and Continue'}
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>

@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act } from '@/test/utils/test-utils';
 import { LessonViewer } from '../LessonViewer';
+import { AI_GAME_LAB_LESSONS } from '@/data/courseTemplates/aiGameLab';
 
 vi.mock('../InlineAssignmentSubmit', () => ({ InlineAssignmentSubmit: () => null }));
 vi.mock('../InlineQuizPlayer', () => ({ InlineQuizPlayer: () => null }));
@@ -39,6 +40,18 @@ describe('LessonViewer scroll completion', () => {
     scrollToBottom();
     expect(onMarkDone).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /Submit to complete/ })).toBeDisabled();
+    vi.useRealTimers();
+  });
+
+  it('scrolling a guided lesson does not complete it without its checkpoint', () => {
+    const onMarkDone = vi.fn();
+    render(
+      <LessonViewer item={{ ...base, id: 'g1', type: 'page', settings: { guidedLesson: AI_GAME_LAB_LESSONS[0] } } as any}
+        isCompleted={false} onMarkDone={onMarkDone} onNavigate={vi.fn()} actionBasePath="/courses/c1" discussionsEnabled={false} watchUserId="learner-1" /> as any,
+    );
+    scrollToBottom();
+    expect(onMarkDone).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Confirm checkpoint to complete/ })).toBeDisabled();
     vi.useRealTimers();
   });
 

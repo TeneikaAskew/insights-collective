@@ -182,21 +182,9 @@ const Dashboard = () => {
 
   const revealTabs = () => setScrollToTabsTick((tick) => tick + 1);
 
-  // Redirect to login if not authenticated.
-  //
-  // Built from the current location rather than hardcoded to "/dashboard": the tab now
-  // lives in the query string, so a hardcoded path silently dropped it and returned a
-  // signed-out user following a ?tab=calendar link to My Courses after logging in.
-  // Encoded because the value itself contains a query string. safeInternalPath on the
-  // Login side preserves search and hash, so the tab survives the round trip.
-  if (!isAuthenticated) {
-    const returnTo = encodeURIComponent(`${location.pathname}${location.search}`);
-    return <Navigate to={`/login?redirect=${returnTo}`} replace />;
-  }
-  
   useEffect(() => {
     const fetchEnrolledCourses = async () => {
-      if (!user) return;
+      if (!isAuthenticated || !user) return;
       
       try {
         setLoading(true);
@@ -308,11 +296,11 @@ const Dashboard = () => {
     };
     
     fetchEnrolledCourses();
-  }, [user, toast]);
+  }, [isAuthenticated, user, toast]);
   
   useEffect(() => {
     const fetchInstructorCourses = async () => {
-      if (!user) return;
+      if (!isAuthenticated || !user) return;
       
       try {
         const { data: assignments, error: assignmentsError } = await supabase
@@ -383,7 +371,7 @@ const Dashboard = () => {
     };
     
     fetchInstructorCourses();
-  }, [user, toast]);
+  }, [isAuthenticated, user, toast]);
   
   const [notifications, setNotifications] = useState<any[]>([]);
   // Counted in the database, not derived from the list. The list is capped at
@@ -396,7 +384,7 @@ const Dashboard = () => {
   // The deadline count comes from the same hook and same filters the Calendar's Upcoming view
   // reads, so the KPI number and the list it links to can never disagree.
   // Calendar events expose their start as `start_date` (see CourseCalendarEvent).
-  const { events: calendarEvents } = useUserCalendar(user?.id, {
+  const { events: calendarEvents } = useUserCalendar(isAuthenticated ? user?.id : undefined, {
     types: ['quiz', 'assignment', 'event', 'announcement'],
   });
   const upcomingDeadlineCount = (calendarEvents ?? []).filter((event: any) => {
@@ -410,7 +398,7 @@ const Dashboard = () => {
   // Fetch real notifications from DB
   useEffect(() => {
     const fetchNotifications = async () => {
-      if (!user) return;
+      if (!isAuthenticated || !user) return;
       try {
         setNotificationsError(null);
         // Read and unread both. Filtering to unread meant the tab emptied itself
@@ -454,7 +442,7 @@ const Dashboard = () => {
       }
     };
     fetchNotifications();
-  }, [user, notificationsReloadKey]);
+  }, [isAuthenticated, user, notificationsReloadKey]);
 
   // Clicking a single notification marks it read. This handler was simply never
   // passed to NotificationItem, so the component's mark-as-read branch could not
@@ -535,6 +523,18 @@ const Dashboard = () => {
   };
 
   
+  // Redirect to login if not authenticated.
+  //
+  // Built from the current location rather than hardcoded to "/dashboard": the tab now
+  // lives in the query string, so a hardcoded path silently dropped it and returned a
+  // signed-out user following a ?tab=calendar link to My Courses after logging in.
+  // Encoded because the value itself contains a query string. safeInternalPath on the
+  // Login side preserves search and hash, so the tab survives the round trip.
+  if (!isAuthenticated) {
+    const returnTo = encodeURIComponent(`${location.pathname}${location.search}`);
+    return <Navigate to={`/login?redirect=${returnTo}`} replace />;
+  }
+
   if (!user) return null;
   
   return (

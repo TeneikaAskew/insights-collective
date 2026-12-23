@@ -31,11 +31,7 @@ import * as path from 'path';
 import type { Page } from '@playwright/test';
 import { test, expect, goto, clickTab } from '../fixtures/page-helpers';
 import { Routes } from '../helpers/route-helpers';
-
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://siuqvhscuiycvdrtiqsh.supabase.co';
-const SUPABASE_ANON_KEY =
-  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpdXF2aHNjdWl5Y3ZkcnRpcXNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDQyMDU0MTUsImV4cCI6MjA1OTc4MTQxNX0.CbAWzKbUfbqYKAZr93jAQm8z8chbNoTe0EnK-E_4u9w';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../helpers/supabase-env';
 const SHOTS = path.join(process.cwd(), 'e2e', 'screenshots', 'mock-interview-booking');
 const SESSIONS_DIR = path.join(process.cwd(), '.playwright-sessions');
 

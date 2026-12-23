@@ -1,7 +1,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { User, Session } from '@supabase/supabase-js';
-import { useNavigate, useLocation, NavigateFunction, Location } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useUserProfile } from './useUserProfile';
 import { useToast } from './use-toast';
@@ -17,27 +17,12 @@ export interface EnrichedUser extends User {
   name?: string;
 }
 
-// Helper to safely get navigation objects outside Router context
-const useSafeNavigation = () => {
-  let navigate: NavigateFunction | undefined;
-  let location: Location | undefined;
-  
-  try {
-    navigate = useNavigate();
-    location = useLocation();
-  } catch (error) {
-    logger.warn('Navigation hooks used outside Router context');
-  }
-  
-  return { navigate, location };
-};
-
 export const useAuthProvider = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const { navigate, location } = useSafeNavigation();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const redirect = useAuthRedirect();
 

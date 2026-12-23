@@ -11,13 +11,25 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 FILE="${1:?file}"; VERSION="${2:?version}"
-[[ "$VERSION" =~ ^[0-9]{14}$ ]] && [[ "$(basename "$FILE")" == "${VERSION}_"* ]] || { echo "APPLY REFUSED [30]: version is not the filename's leading 14 digits"; exit 30; }
+NAME="$(basename "$FILE")"
+[[ "$NAME" =~ ^([0-9]{14}|[0-9]{8})[_-].+\.sql$ ]] && [[ "${BASH_REMATCH[1]}" == "$VERSION" ]] || {
+  echo "APPLY REFUSED [30]: version is not the SQL filename's leading 8 or 14 digits"; exit 30;
+}
 : "${PGURL:?PGURL}"
 node "$HERE/txn-control.mjs" "$FILE"
 # Order: refuse if any LOWER version carried by a file in the same directory is not yet recorded (read-only check).
 # Dispatches are already serialized by the workflow's `concurrency` group; this keeps distinct versions in order too.
 DIR="$(dirname "$FILE")"
-LOWER=$(ls -1 "$DIR" | grep -oE '^[0-9]{14}' | sort -u | awk -v v="$VERSION" '$1 < v')
+export LC_ALL=C
+LOWER=$(
+  for migration in "$DIR"/*.sql; do
+    name="${migration##*/}"
+    if [[ "$name" =~ ^([0-9]{14}|[0-9]{8})[_-].+\.sql$ ]]; then
+      other="${BASH_REMATCH[1]}"
+      if [[ "$other" < "$VERSION" ]]; then printf '%s\n' "$other"; fi
+    fi
+  done | sort -u
+)
 if [ -n "$LOWER" ]; then
   RAW=$(psql "$PGURL" -X -At -v ON_ERROR_STOP=1 -c "begin transaction read only" -c "select version from supabase_migrations.schema_migrations" -c "rollback") || { echo "APPLY REFUSED [34]: ledger not readable"; exit 34; }
   APPLIED=$(printf '%s\n' "$RAW" | { grep -E '^[0-9]+$' || true; } | sort -u)
