@@ -26,6 +26,15 @@ export function CourseCalendarSync({ courseId, courseTitle }: CourseCalendarSync
   useEffect(() => {
     let cancelled = false;
     const loadToken = async () => {
+      // get_my_calendar_feed_token is a SECURITY DEFINER read with EXECUTE revoked from anon
+      // (20260729000100). For a signed-out viewer the call can only fail, so do not make it: the
+      // "available once you are enrolled" hint below already covers that case.
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (cancelled) return;
+      if (!sessionData?.session) {
+        setFeedToken(null);
+        return;
+      }
       const { data, error } = await supabase.rpc('get_my_calendar_feed_token', {
         p_course_id: courseId,
       });
