@@ -275,6 +275,7 @@ export default defineConfig({
         '**/blog/**',
         '**/portfolio/public-portfolio.spec.ts',
         '**/career/career-pathway-public.spec.ts',
+        '**/resources/game-plan-public.spec.ts',
         // Destructive completion journeys — handled by chromium-member-journeys
         // on a separate account. See that project for why.
         '**/journeys/certificate-generation.spec.ts',
@@ -378,6 +379,7 @@ export default defineConfig({
         '**/survey/**',
         '**/blog/**',
         '**/career/career-pathway-public.spec.ts',
+        '**/resources/game-plan-public.spec.ts',
         '**/interview-prep-design/soft-studio-hub.spec.ts',
       ],
     },
