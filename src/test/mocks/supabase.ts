@@ -27,17 +27,29 @@ const KNOWN_RPCS = new Set<string>(DB_FUNCTIONS as string[]);
  * name sits in both lists.
  */
 export const RPCS_AWAITING_INSTALL: readonly string[] = [
-  'catalog_ready_course_ids',
   'read_lesson_instructor_notes',
   'save_lesson_instructor_notes',
 ];
 
-async function defaultRpc(name: string): Promise<{ data: any; error: any }> {
+/**
+ * Installed functions whose default answer has to be a real shape rather than `null`.
+ *
+ * `catalog_ready_course_ids` is installed (20261216050000). Every course list on the site filters through it, and a
+ * `null` answer is "malformed", which hides every course, so a test about category menus or card badges would see an
+ * empty catalog. By default the double reports every requested course as ready; a test about readiness itself stubs
+ * the function with the ids it means to keep.
+ */
+const DEFAULT_RPC_ANSWERS: Record<string, (args: any) => { data: any; error: any }> = {
+  catalog_ready_course_ids: (args) => ({ data: [...(args?.p_course_ids ?? [])], error: null }),
+};
+
+async function defaultRpc(name: string, args?: unknown): Promise<{ data: any; error: any }> {
   if (RPCS_AWAITING_INSTALL.includes(name) && !KNOWN_RPCS.has(name)) {
     return { data: null, error: { code: 'PGRST202', message: `Could not find the function public.${name} in the schema cache` } };
   }
   assertKnownRpc(name);
-  return { data: null, error: null };
+  const answer = DEFAULT_RPC_ANSWERS[name];
+  return answer ? answer(args) : { data: null, error: null };
 }
 
 /** Length of the shared leading substring — a cheap stand-in for "looks alike". */

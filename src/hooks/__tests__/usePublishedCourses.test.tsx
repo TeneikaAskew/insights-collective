@@ -40,8 +40,9 @@ describe('usePublishedCourses', () => {
       if (!tables[table]) tables[table] = makeTableBuilder();
       return tables[table];
     });
-    // Catalog readiness: course-1 has a readable published section.
-    tables.modules = makeTableBuilder({ data: [{ course_id: 'course-1' }], error: null });
+    // Catalog readiness is the installed catalog_ready_course_ids check (20261216050000). The shared double reports
+    // every requested course as ready; the readiness test below stubs it. The pre-install fallback through published
+    // sections is covered in src/test/catalogReadiness.test.ts.
   });
 
   it('returns published courses and asks the database for published only', async () => {
@@ -56,15 +57,15 @@ describe('usePublishedCourses', () => {
     expect(tables.courses.eq).toHaveBeenCalledWith('published', true);
   });
 
-  it('reads courses and their published sections only — no enrollments scan, no role lookup', async () => {
+  it('reads courses and asks the catalog readiness check only — no enrollments scan, no role lookup', async () => {
     tables.courses = makeTableBuilder({ data: [publishedCourse], error: null });
 
     const { result } = renderHook(() => usePublishedCourses());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
     const queried = mockSupabaseClient.from.mock.calls.map((c: any[]) => c[0]);
-    expect(queried).toEqual(['courses', 'modules']);
-    expect(tables.modules.eq).toHaveBeenCalledWith('published', true);
+    expect(queried).toEqual(['courses']);
+    expect(mockSupabaseClient.rpc).toHaveBeenCalledWith('catalog_ready_course_ids', { p_course_ids: ['course-1'] });
     expect(queried).not.toContain('enrollments');
     expect(queried).not.toContain('user_roles');
   });
@@ -84,8 +85,11 @@ describe('usePublishedCourses', () => {
     }
   });
 
-  it('omits a stored-Published course with no published section', async () => {
+  it('omits a stored-Published course that the readiness check does not return', async () => {
     tables.courses = makeTableBuilder({ data: [publishedCourse, { ...publishedCourse, id: 'empty-shell', title: 'Empty shell' }], error: null });
+    // The live check returns only courses with a published lesson in a published section.
+    mockSupabaseClient.rpc.mockImplementation(async (name: string) =>
+      name === 'catalog_ready_course_ids' ? { data: ['course-1'], error: null } : { data: null, error: null });
 
     const { result } = renderHook(() => usePublishedCourses());
     await waitFor(() => expect(result.current.loading).toBe(false));
