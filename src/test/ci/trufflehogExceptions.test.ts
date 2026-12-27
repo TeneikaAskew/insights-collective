@@ -227,8 +227,10 @@ describe('actual security.yml step with a fake docker (no download, no real scan
     // exited and the expanding command is done, so `export X=<(...)` on its own line races the next line (exit 4).
     const script = o.approved ? `TH_EXCEPTIONS=<(printf '%s' "$APPROVED_JSON") ${scan.run}`
       : o.pending ? `TH_EXCEPTIONS=<(printf '%s' "$PENDING_JSON") ${scan.run}` : scan.run;
+    // stdin is closed, not node's default socketpair: a bash built with SSH_SOURCE_BASHRC (NixOS) sources the system
+    // bashrc for socket stdin, which rewrites PATH past the fake-only pathDir.
     const r = spawnSync('bash', ['-c', script], {
-      cwd, encoding: 'utf8',
+      cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
       env: { PATH: pathDir, HOME: tmp, RUNNER_TEMP: rt, BASE: o.base ?? '', HEAD: o.head ?? '', FAKE_LOG: logf,
         FAKE_OUT: out.join('\n'), FAKE_ERR: err.join('\n'), FAKE_RC: String(rc), FAKE_PULL_FAIL: mode === 'pull-fail' ? '1' : '',
         APPROVED_JSON: JSON.stringify(APPROVED_FIXTURE), PENDING_JSON: JSON.stringify(PENDING_FIXTURE) },

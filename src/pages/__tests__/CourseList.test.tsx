@@ -42,9 +42,29 @@ function makeTableBuilder(handlers: TableHandlers) {
   return builder;
 }
 
-function mockTables(tables: Record<string, TableHandlers>) {
+// Catalog readiness reads published sections for the listed course ids. By default every requested course has one;
+// `unready` ids have none, so a stored Published flag alone does not list them.
+function readySectionsBuilder(unready: string[] = []) {
+  const b: any = { ids: [] as string[], eqs: [] as unknown[][] };
+  b.select = vi.fn(() => b);
+  b.eq = vi.fn((...a: unknown[]) => (b.eqs.push(a), b));
+  b.in = vi.fn((_col: string, ids: string[]) => ((b.ids = ids), b));
+  b.then = (ok: any, bad: any) =>
+    Promise.resolve({ data: b.ids.filter((id: string) => !unready.includes(id)).map((id: string) => ({ course_id: id })), error: null }).then(ok, bad);
+  return b;
+}
+
+function mockTables(tables: Record<string, TableHandlers>, unready: string[] = []) {
+  // The installed readiness check (catalog_ready_course_ids) answers the same way: every requested course except the
+  // `unready` ones. Other functions keep the shared double's answer.
+  const rpc = mockSupabaseClient.rpc as ReturnType<typeof vi.fn>;
+  const fallback = rpc.getMockImplementation() as ((...a: unknown[]) => unknown) | undefined;
+  rpc.mockImplementation(async (name: string, args?: { p_course_ids?: string[] }) =>
+    name === 'catalog_ready_course_ids'
+      ? { data: (args?.p_course_ids ?? []).filter((id) => !unready.includes(id)), error: null }
+      : fallback?.(name, args));
   (mockSupabaseClient.from as ReturnType<typeof vi.fn>).mockImplementation(
-    (table: string) => makeTableBuilder(tables[table] ?? {})
+    (table: string) => (table === 'modules' && !tables.modules ? readySectionsBuilder(unready) : makeTableBuilder(tables[table] ?? {}))
   );
   return tables;
 }
@@ -175,6 +195,13 @@ describe('CourseList', () => {
     expect(screen.queryByRole('button', { name: /try again/i })).not.toBeInTheDocument();
   });
 
+  it('hides a stored-Published course that the readiness check does not return', async () => {
+    mockTables(successTables(), ['course-b']);
+    render(<CourseList />);
+    expect(await screen.findByText('Intro to Data Analytics')).toBeInTheDocument();
+    expect(screen.queryByText('Advanced Spreadsheet Sorcery')).not.toBeInTheDocument();
+  });
+
   it('never renders the hardcoded unsplash thumbnail URL', async () => {
     render(<CourseList />);
 
@@ -205,6 +232,7 @@ describe('CourseList catalog filter contract', () => {
   function queryAwareCourses(rows: Record<string, unknown>[]) {
     const log: { select: unknown[]; eq: [string, unknown][]; order: unknown[][]; other: string[] } = { select: [], eq: [], order: [], other: [] };
     (mockSupabaseClient.from as ReturnType<typeof vi.fn>).mockImplementation((table: string) => {
+      if (table === 'modules') return readySectionsBuilder();
       if (table !== 'courses') return makeTableBuilder({});
       const b: any = {};
       b.select = vi.fn((cols: unknown) => (log.select.push(cols), b));

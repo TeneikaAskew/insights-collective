@@ -13,7 +13,7 @@ test('S1 collapsed rail links have computed accessible names (anonymous, real ba
   const rail = page.locator('[data-sidebar="sidebar"]').filter({ visible: true }).first();
   await expect(rail).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.group.peer[data-state="collapsed"][data-collapsible="icon"]')).toBeAttached();
-  const expected = ['Insights Collective', 'Dashboard', 'Resources', 'Courses', 'Events', 'Career Pathway', 'Resume Analyzer'];
+  const expected = ['Insights Collective', 'Dashboard', 'Resources', 'The Game Plan', 'Courses', 'Events', 'Career Pathway', 'Resume Analyzer'];
   const links = rail.getByRole('link');
   await expect(links).toHaveCount(expected.length);
   for (let i = 0; i < expected.length; i++) await expect(links.nth(i)).toHaveAccessibleName(expected[i]);

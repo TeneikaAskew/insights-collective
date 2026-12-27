@@ -12,6 +12,7 @@ import { ESTIMATED_TIME_BUCKETS, formatEstimatedHours, matchesEstimatedTime, typ
 import { ALL_CATEGORIES, categorySlug, disambiguateCategoryMenu, resolveCategoryParam } from '@/lib/catalogCategory';
 import { supabase } from '@/integrations/supabase/client';
 import { PUBLISHED_COLUMN } from '@/utils/coursePublish';
+import { filterCatalogReadyCourses } from '@/utils/catalogReadiness';
 import { Course } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { createLogger } from '@/utils/logger';
@@ -71,7 +72,8 @@ const CourseList = () => {
         .eq(PUBLISHED_COLUMN, true)
         .order('created_at', { ascending: false });
       if (error) throw error;
-      const rows = data || [];
+      // A stored Published flag is not readiness: list only courses with a readable published section.
+      const rows = await filterCatalogReadyCourses((data || []) as any[]);
       // NOTE: no enrollment-count scan here. This page is public — `anon` has
       // no SELECT on `enrollments` by design (see
       // 20260731000800_restore_missing_select_grants.sql), so the cross-course

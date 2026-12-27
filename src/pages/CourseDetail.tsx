@@ -626,7 +626,14 @@ const CourseDetail = () => {
     );
   }
 
+  // Staff can read unpublished sections; only published ones make a course deliverable to learners.
+  const deliverableSectionCount = (modules as any[]).filter((m: any) => m.published === true).length;
+
   const handleEnroll = async () => {
+    if (deliverableSectionCount === 0) {
+      toast({ title: 'Course not available yet', description: 'No published curriculum is available. Enrollment has not been changed.' });
+      return;
+    }
     if (!isAuthenticated) {
       localStorage.setItem('redirectAfterLogin', `/courses/${courseId}`);
       navigate('/login', {
@@ -1024,6 +1031,9 @@ const CourseDetail = () => {
                 <h2 className="text-2xl font-bold">People</h2>
               </div>
               
+              {/* The instructor comes from a profiles embed that RLS may withhold from this viewer; a card with
+                  an empty name and an empty avatar (seen live for signed-out visitors) says nothing. */}
+              {course.instructor?.name && (
               <div className="mb-6">
                 <h3 className="font-semibold mb-3">Instructor</h3>
                 <div className="flex items-center space-x-3 p-3 border rounded-lg">
@@ -1037,6 +1047,7 @@ const CourseDetail = () => {
                   </div>
                 </div>
               </div>
+              )}
               
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -1377,6 +1388,7 @@ const CourseDetail = () => {
                   {course.description}
                 </p>
 
+                {course.instructor?.name && (
                 <div className="flex items-center gap-3 mb-8">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={course.instructor.avatar} />
@@ -1387,6 +1399,7 @@ const CourseDetail = () => {
                     <p className="text-xs text-muted-foreground">Instructor</p>
                   </div>
                 </div>
+                )}
 
                 <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground mb-10 pb-8 border-b border-border">
                   {formatEstimatedHours((course as any).estimated_hours) && (
@@ -1455,10 +1468,10 @@ const CourseDetail = () => {
                   ) : (
                     <Button
                       onClick={handleEnroll}
-                      disabled={enrolling}
+                      disabled={enrolling || deliverableSectionCount === 0}
                       className="w-full h-12 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-base shadow-none"
                     >
-                      {enrolling ? 'Enrolling…' : 'Enroll for free'}
+                      {deliverableSectionCount === 0 ? 'Curriculum not available yet' : enrolling ? 'Enrolling…' : 'Enroll for free'}
                     </Button>
                   )}
                   <Button

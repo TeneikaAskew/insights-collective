@@ -1,0 +1,237 @@
+{
+ "privateArchive": "private Files: private-authoring/public-export-withheld-bcc41b4390a4/originals.tar (sha256 9f44b791a77868dfbd2fa847cd9d23be60c59c903a532e7c69ffc56bdd58f659), verified against commit bcc41b4390a49424eb1fbaf339e7f10d1084b9a6 blob for blob",
+ "withheldRecordIdDigests": [
+  "4b86fe304ee55f82ceb63a6010b24bded995fa09c1d37ea240744d8f72798d97",
+  "a7b377b8d8202b16e57512acb09fb16fdfee6e4d842bb70e1ab659fe0b2fd9d4",
+  "ee2e2ffa8ac07747a21acb28afbf9687a83f8a72e1cf4f9acf873aba3098d7af",
+  "2f75764b8f41a51e5fa5bb21f3932a86abe9db1fcc8eb95ab46271bb1b66d5ce",
+  "d86449cc4655cc54c12fa6a18cd6d1697bc94cbc001cdb56cb78cd500313a963",
+  "4884a44a08a7e3ef815b722f1b5273d7be049bd457b40b29ffba67945d08533f",
+  "7aa4c143ed308c7b129ee7c923a1b6deb43b51e4c9ecc87b2ba7683edb29d458",
+  "9d46f2d76fbea9f214174ea27b48537455d407d31b1b8857baa13a9f13119c2b",
+  "0cb001388c5f5fc5e4644db2165e53fac810e0b43d9f82adc9f076910ba20e5c",
+  "6a49d1fb37eb7d6f0e673c2b62860d868e141347eef6cbe5c5480ce6e65dd5e2"
+ ],
+ "removedFromSource": [
+  {
+   "path": "scripts/qa/round4-fixture-cleanup.mjs",
+   "reason": "One-off utility that deletes a private QA fixture by exact record IDs through a signed-in QA account; holds the hosted project address, its browser key, a QA account name and fixture record IDs.",
+   "originalGitBlob": "ebb32646cd18292245aeb4e9889c41634991334a",
+   "originalSha256": "987a3b6ef19f62319da1a13bbad7e3127fe394a55039fd03a3c8c3ae695d1cd2"
+  },
+  {
+   "path": "scripts/qa/fix.mjs",
+   "reason": "One-off utility that writes lesson settings on the hosted project as the QA admin; holds the hosted project address and a QA account name.",
+   "originalGitBlob": "ab441678e5e225a7e4334f3ab06268fa39b0add9",
+   "originalSha256": "beb878085f43f9720cd86995d0ca8d35c6bbb7626a46834249f8e9847297f923"
+  },
+  {
+   "path": "scripts/qa/cmp.mjs",
+   "reason": "One-off read utility bound to the hosted project and the QA admin account.",
+   "originalGitBlob": "855d60c92ab17ea0b4a9e62455b60b3a7a21ea05",
+   "originalSha256": "c36c608517dacc3b98bc68129894f3318630e423f2e54b9d43e743be10cb0fe6"
+  },
+  {
+   "path": "scripts/qa/sync-lesson-narrative.ts",
+   "reason": "One-off utility that wrote approved narrative changes to stored lessons as the QA admin; the change is already stored and the tool names a QA account.",
+   "originalGitBlob": "897c25bde7a61ca7c0838f25bdfecb03a0a7bbc5",
+   "originalSha256": "8fa0cf74bfee8cac1716c876206804f920554df901bdeb5ad0f882ae8a727838"
+  }
+ ],
+ "reworded": [
+  {
+   "path": "docs/lms/draft-qa-disposition.md",
+   "reason": "Private fixture record IDs (two fixtures and one removed progress row), QA account names, draft preview links, raw request details and the cleanup command replaced with placeholders. Second pass: owner name and profile id fragments removed (prior version in the 8810a98d05fc private archive).",
+   "originalGitBlob": "9aa6df0cdbf2004ef70eaec1150d88073266f83c",
+   "originalSha256": "e1104ba1537e196fe39f3c730d6e358b06dc0859479fc43085d1a7f291c57fcb"
+  },
+  {
+   "path": "docs/lms/release/dottie-390-role-qa.md",
+   "reason": "QA account names replaced with the environment variable that holds each; fixture course ID and other-course counts removed.",
+   "originalGitBlob": "2fc430f9862f49a5c391dd581b40450aa19035bc",
+   "originalSha256": "dadc7a3f689dfc2fa8436e25970bed622138ea244c03e07334f995cafd559cd1"
+  },
+  {
+   "path": "docs/lms/instructor-notes-main-project-handoff.md",
+   "reason": "Fixture record IDs and the cleanup command replaced with placeholders. Second pass: owner name removed (prior version: commit 8810a98d05fc blob e29ae1f0dd829ef5230e858d6606d29724c65d56, kept in the 8810a98d05fc private archive).",
+   "originalGitBlob": "de36e39302494ef39c3f96a11ce46d63e7916984",
+   "originalSha256": "9e59899be1d150b31380c9217af9090b3533f70055c18812164f7932290575a9"
+  },
+  {
+   "path": "docs/lms/round6-current-state.md",
+   "reason": "Draft branch name, a profile ID and the fixture course ID removed. Second pass: owner name and profile id fragments removed (prior version in the 8810a98d05fc private archive).",
+   "originalGitBlob": "eff7b4d51109797a6348085bb6b1e635d861452a",
+   "originalSha256": "650f044d6b4ed9ca0d2c0a3924c172af41f04f62fafe7e5cde569bc92ab3fdd4"
+  },
+  {
+   "path": "docs/lms/dottie-retest-checklist.md",
+   "reason": "Fixture course ID removed. Second pass: owner name and profile id fragments removed (prior version in the 8810a98d05fc private archive).",
+   "originalGitBlob": "b3d6baff01e036cfce17c00d82b91ba74eadcc43",
+   "originalSha256": "5f88e737f54e85c7dfd8de5c53a39e2e0f0115853e48091f4626c83436990858"
+  },
+  {
+   "path": "docs/lms/narrative-correction-evidence.md",
+   "reason": "Reference to the removed sync utility reworded. Second pass: owner name and profile id fragments removed (prior version in the 8810a98d05fc private archive).",
+   "originalGitBlob": "b584d2e32a0e3f272af80bc7c338194cc73f1dc4",
+   "originalSha256": "7e73a5a9486a2382ce7ed2b4e3ed38e7a2b2c8f22b83803fe791dc0e70467c9f"
+  },
+  {
+   "path": "docs/lms/main-project-release-runbook.md",
+   "reason": "States that the importing account comes from the process environment.",
+   "originalGitBlob": "09c5edfdaefa02400844492490cd98a0d3f0758f",
+   "originalSha256": "2ef5e5dafa693e7316909dd7787aba08198f9b5d36b89e4d6a0c5be703aaf65c"
+  },
+  {
+   "path": "docs/lms/release/release-candidate-export.md",
+   "reason": "Draft branch name removed; describes the added-line rules and this list.",
+   "originalGitBlob": "4255d5ddd16671858e165305322f0b1164343756",
+   "originalSha256": "f085334ea8cc37aec9d841b2f3c4b6484ed078415923cfbd377254297029d5af"
+  },
+  {
+   "path": "scripts/qa/import-instructor-notes.mjs",
+   "reason": "The QA admin address is read from E2E_ADMIN_EMAIL instead of being written in the file.",
+   "originalGitBlob": "94424a84184400d9206c09b019d7f3ae2fe771a3",
+   "originalSha256": "c7783a5fa7e9d02b833f88791075d337fc18fb0729234481447ef8b81542a65f"
+  },
+  {
+   "path": "scripts/qa/scan-release-artifacts.mjs",
+   "reason": "The withheld slide 47 picture is matched by the sha256 of its asset ID instead of naming the ID.",
+   "originalGitBlob": "6c9be2f6f06a183a9224aa26bfd88b9917002e85",
+   "originalSha256": "22b8ac893e051b8ac4b4416744968b4d2a5d9539803f265416da898b8cce4363"
+  },
+  {
+   "path": "scripts/release/verify-served-frontend.mjs",
+   "reason": "Same: matched by digest.",
+   "originalGitBlob": "e6cbb303ddb274a1adb050b53e563ec58c3d217c",
+   "originalSha256": "9be570ff74a432cb0df5ae471d48411f8f0592d2a02194a9421e4b7a12cc44b6"
+  },
+  {
+   "path": "src/test/guidedAssetPointers.test.ts",
+   "reason": "Same: matched by digest.",
+   "originalGitBlob": "8b0cc80ea51c290e559e36e78562442b9f755780",
+   "originalSha256": "f0587ce90b1f1e4c5cc13321981b2c1f0d04aa19af8e9599bd847e01f8a736a9"
+  },
+  {
+   "path": "docs/lms/release/activation-manifest.json",
+   "reason": "Owner profile id replaced with a salted commitment.",
+   "originalGitBlob": "68421619fcb265e4fadbe08345e8935c1201791a",
+   "originalSha256": "1a082f967b96549326cd56c5101c9690fcf7ef041e8892b75e8fb59c1b728315",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "scripts/release/emit-course-activation-sql.mjs",
+   "reason": "Generates statements that take the owner identity at run time instead of embedding it.",
+   "originalGitBlob": "89c789503c5d4b01225354ed09032c9263e7eeef",
+   "originalSha256": "f6a17226ef2ca0a1b7992dba6f93ccfd9788b2b382e3bba16c97b65d336adf82",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "scripts/release/rehearse-activation.sh",
+   "reason": "Rehearses with a made-up owner identity; the real profile id removed.",
+   "originalGitBlob": "781233c27f837ba6022c73f78e237942faf81558",
+   "originalSha256": "7a6eddbc1c70a15118e9e7dd2506e8146f25859047901f414fab0ea1d76ecbee",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "docs/lms/round7-owner-decisions.md",
+   "reason": "Owner name and profile id fragment replaced with \"the approved instructor\".",
+   "originalGitBlob": "aa14148dff7189f1b7334a2410fa903adac9b035",
+   "originalSha256": "8d16571ed962ad467dbce0f1dfc707ac048aa8eac7c00bd8cf5f0a39a422ac49",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "docs/lms/round8-release-gates.md",
+   "reason": "Owner name replaced with \"the approved instructor\".",
+   "originalGitBlob": "1c93a4866ec57d192db49382534f1edbed435d53",
+   "originalSha256": "5ac366d0d53873b387e06318c6ccfbdcf38c9848b12fb34f9d5e2e13443ee6fc",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "roadmap.md",
+   "reason": "Owner name replaced with \"approved instructor\".",
+   "originalGitBlob": "6d27bf5a3cfc7d5737a040f014f8f566c918b4c2",
+   "originalSha256": "6948a9bdd1275cedd040114747c2bfea742e378790854b1e6ef960b9424419df",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "src/test/courseReadinessMatrix.test.ts",
+   "reason": "Test double no longer uses a person's name as a user id.",
+   "originalGitBlob": "0d1906dec001613b2d909e2b0b5635def1d33637",
+   "originalSha256": "35ddaab95c56fa4503486a4b7efc915c41b0445a4e551c92b980ef803a8ced18",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "docs/lms/release/activation/01-course-1-activate.sql",
+   "reason": "Regenerated: owner profile id replaced with the run-time identity check.",
+   "originalGitBlob": "4715d30b52b8f9b90844c9a343031f3bd5346d49",
+   "originalSha256": "8d24ad11312818f80241659c337c8e44fa88a3b97237c60d82696a16108ecc0a",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "docs/lms/release/activation/02-course-2-activate.sql",
+   "reason": "Regenerated: owner profile id replaced with the run-time identity check.",
+   "originalGitBlob": "7f4a56016f77c5667022814d6c31e2cfa35d5d68",
+   "originalSha256": "bea437e4ffed7c16f5813b202546dfdf21460a04bed257b5fc896f5cb719e112",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "docs/lms/release/activation/03-course-3-activate.sql",
+   "reason": "Regenerated: owner profile id replaced with the run-time identity check.",
+   "originalGitBlob": "49af9cdf2279e3a2bd55bd8e291554f74e0143ea",
+   "originalSha256": "65218bac51f63a2fc4497e7d503db261e131e5d611403c835ca25fc72ce641dd",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "docs/lms/release/activation/04-course-5-activate.sql",
+   "reason": "Regenerated: owner profile id replaced with the run-time identity check.",
+   "originalGitBlob": "440ba6cd997f3bd11499bb73b53bc7598d7bab2c",
+   "originalSha256": "ffbc69f73d05ffbbf11531a54e6d57581beb03538cc6678a3efe5ffd130ea45a",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "docs/lms/release/activation/05-hbcu-horizons-activate.sql",
+   "reason": "Regenerated: owner profile id replaced with the run-time identity check.",
+   "originalGitBlob": "170a8e934e5acbc2a34f705787d10b409aa58c94",
+   "originalSha256": "3885b5da1cacc1f831b15ec42f2f57fc08635392bd706b324f15b1cc2d932de0",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  },
+  {
+   "path": "docs/lms/release/activation/06-course-4-activate.sql",
+   "reason": "Regenerated: owner profile id replaced with the run-time identity check.",
+   "originalGitBlob": "61b4c5fd9f8e42f497cc9f7f66bdb9619eb7bf47",
+   "originalSha256": "097365af441200379c346f338dbcecb85a32df60db3cc831114790e987d23faa",
+   "originalCommit": "8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b"
+  }
+ ],
+ "retainedOnPurpose": [
+  {
+   "item": "docs/lms/release/activation-manifest.json, docs/lms/release/activation/*.sql, scripts/release/activation-manifest-readback.sql",
+   "reason": "Exact-ID activation and rollback need the six course, six section and 37 lesson IDs; course IDs appear in public course links. They hold no person identity: only a salted commitment whose salt is private."
+  },
+  {
+   "item": "scripts/qa/import-instructor-notes.mjs, scripts/qa/learner-release-check.py",
+   "reason": "Required release tools. Project address, browser key, account and password all come from the process environment; no note text."
+  },
+  {
+   "item": "src/test/ci/checkBuilderAuthoringJob.test.ts, src/test/ci/gbJobHolds.test.ts token-shaped strings",
+   "reason": "The Supabase local-development demo browser key (issuer supabase-demo, role anon), identical on main; this export adds no line containing it. It is signed with the published local-development secret, not this project's."
+  },
+  {
+   "item": "src/assets/**/*.asset.json",
+   "reason": "Pointers to hosted learner pictures and the slide 94 recording: asset ID, project ID and path only."
+  },
+  {
+   "item": "00000000-0000-4000-8000-\u2026 IDs in scripts/release/rehearse-*.sh",
+   "reason": "Made-up IDs for the throwaway local rehearsal database."
+  },
+  {
+   "item": "scripts/import-x-archive.ts",
+   "reason": "Already on main and not changed by this export; it holds a profile id with no link to these courses."
+  }
+ ],
+ "ownerIdentity": {
+  "rule": "No public file holds the approved owner's profile id, a fragment of it, or the owner's name next to the courses. Activation reads the identity from a transaction-local setting supplied by scripts/release/prepare-course-activation.mjs and refuses unless sha256(salt:profileId) equals the commitment in the activation manifest and that profile is the course owner and on its roster as instructor.",
+  "privateRecord": "private Files: private-authoring/activation-owner-approval/ (owner-approval.json: profile id, salt, commitment, sha256 of the manifest it approves; private-identities.json: terms the export refuses; production-bound-8810a98d05fc/: the superseded manifest and 12 SQL files that named the id). Not in the repository, not an app asset, not in any shared collection.",
+  "privateArchive": "private Files: private-authoring/public-export-withheld-8810a98d05fc/originals.tar (sha256 0e8ba6259444da1c612a6a5b912c98ff07495e23de76883fe2307e62b6f36370), 28 files verified against commit 8810a98d05fc66e3e1018b5ec7f7d7a9c95d031b blob for blob"
+ }
+}

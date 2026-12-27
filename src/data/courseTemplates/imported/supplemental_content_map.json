@@ -1,0 +1,135 @@
+{
+  "instructional_sources": [
+    {
+      "filename": "Google_AI_Essentials_2026_Interactive_Refresh.pptx",
+      "slide_count": 31,
+      "usage": "supplemental / teaching updates, not original media",
+      "relevant_slides": {
+        "design": 29,
+        "build": 30,
+        "reflection": 31,
+        "consumer debates": [
+          7,
+          9,
+          27,
+          28
+        ]
+      }
+    },
+    {
+      "filename": "Google_AI_Essentials_Week_2_Gemini_AI_Studio.pptx",
+      "slide_count": 35,
+      "usage": "supplemental prompting and verification lessons",
+      "relevant_slides": {
+        "context_instruct_refine": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "system_instructions": 17,
+        "grounding": 18,
+        "test_results": 21
+      }
+    }
+  ],
+  "chat_created_enrichment": [
+    {
+      "title": "Personal AI Digital Twin",
+      "suggested_course": "Course 4 bonus lab",
+      "description": "Use user-provided photos and personality/communication preferences to conceptualize a digital twin, then design a useful assistant dashboard. Be transparent that a photorealistic avatar is not itself a functioning assistant.",
+      "stage_sequence": [
+        "Describe personality and boundaries",
+        "Choose a specific helpful use case",
+        "Design avatar and dashboard",
+        "Build assistant interaction",
+        "Test identity and privacy safeguards"
+      ],
+      "example_prompt": "I am designing an assistant that reflects the user’s preferred working and communication style. Ask me about goals, decision habits, boundaries, privacy preferences, and tasks it should decline. Create a feature spec and clearly distinguish visual avatar from actual assistant abilities."
+    },
+    {
+      "title": "Responsible Student Opportunity / HBCU Fit Advisor",
+      "suggested_course": "Course 3 applied exercise / Course 4 capstone alternative",
+      "description": "Build a college guidance experience supporting Black students without stereotyping or equating PWIs with success. Surface HBCU alternatives based on interests, academic fit, affordability, support and school-specific data; avoid assumed admissions outcomes.",
+      "stage_sequence": [
+        "Describe learner needs and agency",
+        "Specify admissions/fit evidence and sources",
+        "Compare schools fairly",
+        "Design affirming recommendations",
+        "Audit for bias and unsupported claims"
+      ],
+      "example_prompt": "Design a student-centered college exploration experience that highlights HBCUs alongside other options when appropriate. Ask about academic interests, GPA range, budget, geographic constraints, campus preferences, and support needs. Provide explainable recommendations with source and date for each claim, without promising admissions."
+    },
+    {
+      "title": "Reusable AI Agents and Skills",
+      "suggested_course": "Course 5 optional lab",
+      "description": "Differentiate a reusable assistant/skill, scheduled task, and autonomous action. Specify inputs, authorizations, checks, human approval, and evaluation before claiming automation.",
+      "stage_sequence": [
+        "Identify a recurring task",
+        "Define instruction and memory boundaries",
+        "Select read versus write permissions",
+        "Set success and failure checks",
+        "Test and document limitations"
+      ],
+      "example_prompt": "Help me design a bounded AI assistant for [TASK]. Specify purpose, user inputs, data access, actions it may take, approval points, privacy boundaries, failure states and ten realistic test cases. Do not assume it can access outside accounts without explicit connection."
+    },
+    {
+      "title": "Student Game Design Workshop",
+      "suggested_course": "Course 4 optional independent bonus lab (linked at end)",
+      "description": "Separate optional Game Lab; not core product-building content, hosted in bonus-game-lab.html."
+    }
+  ],
+  "refreshed_slide_exercises": [
+    {
+      "deck": "Google_AI_Essentials_2026_Interactive_Refresh.pptx",
+      "slides": [
+        29,
+        30,
+        31
+      ],
+      "course4_lesson_ids": [
+        "stitch",
+        "prototype",
+        "showcase"
+      ],
+      "transfer": "Audience debate → prompt in Stitch → working AI Studio Build app → evaluate harm; use as alternative student challenge."
+    },
+    {
+      "deck": "Google_AI_Essentials_Week_2_Gemini_AI_Studio.pptx",
+      "slides": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "course4_lesson_ids": [
+        "ideate",
+        "features"
+      ],
+      "transfer": "Use Context → Instruct → Refine; contrast weak and improved prompts and evaluate voice/authenticity."
+    },
+    {
+      "deck": "Google_AI_Essentials_Week_2_Gemini_AI_Studio.pptx",
+      "slides": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "course4_lesson_ids": [
+        "prototype",
+        "test"
+      ],
+      "transfer": "Separate system instructions, grounding, controls and structured results; verify model claims and avoid hallucinations."
+    }
+  ],
+  "course4_bonus_labs": [
+    "bonus-game-lab.html",
+    "bonus-college-discovery.html"
+  ]
+}

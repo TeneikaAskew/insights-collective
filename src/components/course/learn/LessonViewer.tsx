@@ -52,6 +52,8 @@ export interface LessonViewerProps {
    * reports (video_analytics). Omitted or null: videos play untracked.
    */
   watchUserId?: string | null;
+  /** Only the authorized editing outline may link readable unpublished bonus courses. */
+  allowDraftBonus?: boolean;
 }
 
 export function LessonViewer({
@@ -65,6 +67,7 @@ export function LessonViewer({
   hideFooter = false,
   discussionsEnabled = true,
   watchUserId = null,
+  allowDraftBonus = false,
 }: LessonViewerProps) {
   const navigate = useNavigate();
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -166,6 +169,7 @@ export function LessonViewer({
             isCompleted={isCompleted}
             userId={watchUserId}
             onMarkDone={onMarkDone}
+            allowDraftBonus={allowDraftBonus}
           />
         )}
 
@@ -226,7 +230,7 @@ export function LessonViewer({
         */}
         {discussionsEnabled && item.type !== 'quiz' && (
           <div className="pt-6 border-t">
-            <InlineDiscussionWidget contentItemId={item.id} />
+            <InlineDiscussionWidget key={item.id} contentItemId={item.id} />
           </div>
         )}
 

@@ -29,10 +29,12 @@ const course = ([id, title, category]: readonly [string, string, string]) =>
 const ALL_TITLES = ROWS.map((r) => r[1]).sort();
 
 function serve(rows: ReturnType<typeof course>[]) {
-  (mockSupabaseClient.from as ReturnType<typeof vi.fn>).mockImplementation(() => {
+  (mockSupabaseClient.from as ReturnType<typeof vi.fn>).mockImplementation((table: string) => {
     const b: any = {};
     for (const m of ['select', 'eq', 'order']) b[m] = vi.fn(() => b);
-    b.then = (ok: any, bad: any) => Promise.resolve({ data: rows, error: null }).then(ok, bad);
+    // Catalog readiness: every listed course has a readable published section.
+    b.in = vi.fn((_col: string, ids: string[]) => ((b.ids = ids), b));
+    b.then = (ok: any, bad: any) => Promise.resolve({ data: table === 'modules' ? (b.ids ?? []).map((id: string) => ({ course_id: id })) : rows, error: null }).then(ok, bad);
     return b;
   });
 }

@@ -236,6 +236,16 @@ describe('CourseDetail', () => {
     expect(screen.queryByText('0 lessons')).not.toBeInTheDocument();
   });
 
+  it('hides the instructor card when the instructor profile is withheld from this viewer (no blank card)', async () => {
+    // The profiles embed is subject to RLS; for a signed-out visitor it came back null and the page rendered an
+    // avatar with no image and an empty name under the "Instructor" label (owner live audit, 2026-10-31).
+    mockTables({ ...successTables(), courses: { select: () => ({ data: { ...courseRow, instructor: null }, error: null }) } });
+    render(<CourseDetail />);
+    expect((await screen.findAllByText('Intro to Data Analytics')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Course Instructor')).not.toBeInTheDocument();
+    expect(screen.queryByText('Instructor')).not.toBeInTheDocument();
+  });
+
   it('does not mark the client as enrolled when the enrollment insert fails', async () => {
     vi.mocked(useAuth).mockReturnValue(
       createMockAuthProvider({ user: authedUser, isAuthenticated: true }) as any
@@ -263,6 +273,29 @@ describe('CourseDetail', () => {
     expect(vi.mocked(addEnrolledCourse)).not.toHaveBeenCalled();
     expect(screen.queryByText('Continue learning')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /enroll for free/i })).toBeInTheDocument();
+  });
+
+  it('offers no enrollment when only unpublished sections are readable (staff view of an empty published shell)', async () => {
+    vi.mocked(useAuth).mockReturnValue(
+      createMockAuthProvider({ user: authedUser, isAuthenticated: true }) as any
+    );
+    const insert = vi.fn(() => ({ data: null, error: null }));
+    mockTables({
+      ...successTables(),
+      modules: { select: () => ({ data: [{ ...moduleRow, published: false }], error: null }) },
+      enrollments: {
+        select: (_cols?: string, opts?: { head?: boolean }) =>
+          opts?.head ? { count: 0, data: null, error: null } : { data: null, error: null },
+        insert,
+      },
+    });
+
+    render(<CourseDetail />);
+
+    const button = await screen.findByRole('button', { name: 'Curriculum not available yet' });
+    expect(button).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /enroll for free/i })).not.toBeInTheDocument();
+    expect(insert).not.toHaveBeenCalled();
   });
 
   it('marks the client enrolled only after the insert succeeds', async () => {

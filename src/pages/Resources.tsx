@@ -296,7 +296,22 @@ const Resources = () => {
           <ArrowRight className="h-5 w-5 text-primary shrink-0" />
         </Link>
 
-        
+        {/* Entry point into The Game Plan, a section by section conference
+            networking guide with its own overview and PDF download. */}
+        <Link
+          to="/resources/game-plan"
+          className="flex items-center justify-between gap-4 rounded-lg border bg-card p-4 hover:border-primary transition-colors"
+        >
+          <span>
+            <span className="block font-semibold">The Game Plan: conference networking guide</span>
+            <span className="block text-sm text-muted-foreground">
+              Connect, cultivate, compete. Work through it section by section, or download the PDF.
+            </span>
+          </span>
+          <ArrowRight className="h-5 w-5 text-primary shrink-0" />
+        </Link>
+
+
         <Tabs defaultValue="resources" className="space-y-8 w-full">
           <TabsList>
             <TabsTrigger value="resources">Resource Directory</TabsTrigger>

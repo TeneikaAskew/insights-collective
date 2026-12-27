@@ -47,6 +47,8 @@ const IMG = `sha256:${'b'.repeat(64)}`, CIDV = 'c'.repeat(64);
 const UID = 1001, GID = 118;
 const PROFILE_RAW = readFileSync(path.join(ROOT, SECCOMP_PROFILE_REL));
 const git = (...a: string[]) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' });
+// Same id `git hash-object <path>` prints for an unfiltered working-tree file, computed in-process from its bytes (read-only).
+const fileBlobSha = (abs: string) => { const b = readFileSync(abs); return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex'); };
 const blobSha = (t: string) => createHash('sha1').update(`blob ${Buffer.byteLength(t)}\0`).update(t).digest('hex');
 const dataUrl = (src: string) => `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`;
 const fileUrl = (rel: string) => pathToFileURL(path.join(ROOT, rel)).href;
@@ -63,7 +65,7 @@ function baseModuleUrl(rel: string, map: Record<string, string>) {
 }
 /** Unchanged dependencies are imported from the working tree only after proving each equals its BASE blob. */
 function unchanged(rel: string) {
-  expect(git('hash-object', path.join(ROOT, rel)).trim(), rel).toBe(git('rev-parse', `${BASE}:${rel}`).trim());
+  expect(fileBlobSha(path.join(ROOT, rel)), rel).toBe(git('rev-parse', `${BASE}:${rel}`).trim());
   return fileUrl(rel);
 }
 async function baseModules() {
@@ -808,9 +810,9 @@ describe('sandboxed-test.ts: only the worker browser is overridden; observer, Ap
     expect(spec).toContain("import { test, expect } from './sandboxed-test';");
     expect(spec).toContain("from './wp09a-decide';");
     expect(spec.match(/^\s*test\('/gm)?.length).toBe(8);
-    expect(git('hash-object', SPEC_ABS).trim()).toBe('18dd6d719dca0329288ced648d8ae6a6f833bdac');
-    expect(git('hash-object', path.join(ROOT, 'e2e/stubbed/wp09a-decide.ts')).trim()).toBe('1ddec193eac05ce6deceeba27fbf317dc4208232');
-    expect(git('hash-object', path.join(ROOT, 'src/test/ci/wp09aDecide.test.ts')).trim()).toBe('0d6ca4c034daa3ac13f68e78029591a6b7278ae6');
+    expect(fileBlobSha(SPEC_ABS)).toBe('18dd6d719dca0329288ced648d8ae6a6f833bdac');
+    expect(fileBlobSha(path.join(ROOT, 'e2e/stubbed/wp09a-decide.ts'))).toBe('1ddec193eac05ce6deceeba27fbf317dc4208232');
+    expect(fileBlobSha(path.join(ROOT, 'src/test/ci/wp09aDecide.test.ts'))).toBe('0d6ca4c034daa3ac13f68e78029591a6b7278ae6');
   });
 });
 
@@ -1184,6 +1186,6 @@ describe('P4(a): no sealed-video dispatch route in this tree', () => {
     expect(wf.on.workflow_dispatch.inputs.specs.options).not.toContain('sealed-video');
     expect(Object.keys(wf.jobs)).not.toContain('sealed-video');
     expect(text).not.toMatch(/sealed-video|video-lane\.mjs|video-build\.mjs|playwright\.sealed-video/);
-    expect(git('hash-object', path.join(ROOT, '.github/workflows/e2e.yml')).trim()).toBe('752bec907cb2ed754e4e0cd0bbba349a28f3f4f2');
+    expect(fileBlobSha(path.join(ROOT, '.github/workflows/e2e.yml'))).toBe('752bec907cb2ed754e4e0cd0bbba349a28f3f4f2');
   });
 });

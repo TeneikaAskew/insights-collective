@@ -8,6 +8,7 @@ import { useCoursePermissions } from '@/hooks/useCoursePermissions';
 import CanvasContentService from '@/services/canvasContentService';
 import { mockSupabaseClient } from '@/test/mocks/supabase';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const toastSpy = vi.hoisted(() => vi.fn());
 
@@ -268,6 +269,7 @@ function LocationProbe() {
 
 function renderBuilder(url: string) {
   return render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <TooltipProvider>
       <MemoryRouter initialEntries={[url]}>
         <Routes>
@@ -276,7 +278,8 @@ function renderBuilder(url: string) {
         </Routes>
         <LocationProbe />
       </MemoryRouter>
-    </TooltipProvider>,
+    </TooltipProvider>
+    </QueryClientProvider>,
   );
 }
 

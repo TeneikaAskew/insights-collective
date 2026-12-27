@@ -1,0 +1,10 @@
+lesson_id,lesson_name,source_slides,slide_picture_asset,source_category,checkpoint
+problem,Find a Problem Worth Solving,"65,66,67,68",slide068_picture01.png,full source deck,I can explain who I am helping and why the problem matters.
+ideate,Turn Your Idea into a Product Concept,"67,68,69",slide068_picture01.png,full source deck,"I have a product name, a one-sentence pitch, and a defined audience."
+features,Define the Features and Inputs,"69,70,71,72",slide070_picture04.png,full source deck,My MVP includes at most three testable features and identifies required data.
+stitch,Design the Experience in Google Stitch,"73,74,75,77,78,79,82",slide079_picture01.png,full source deck,"I can identify the main input, primary action, output, and at least one improvement to the design."
+prototype,Build a Working Prototype,"80,81,83,84,85,86,87,88,89,90,91,92",slide088_picture01.png,full source deck,I can demonstrate a working input-to-output interaction and name any simulated behavior.
+test,"Test, Improve, and Consider Harm","76,80,90,91,92",slide090_picture01.png,full source deck,I have recorded at least one actual test result and one responsible-AI safeguard.
+showcase,Showcase Your Product,"67,69,71,79,91",slide091_picture01.png,full source deck,I have a shareable summary that accurately describes the working prototype.
+bonus-game,Bonus Lab: Build Your First AI Game,,,chat extension – optional,Not part of core progress
+bonus-college,Bonus Lab: Build a College Discovery App,,,chat extension – optional,Not part of core progress

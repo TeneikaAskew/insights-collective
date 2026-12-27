@@ -259,6 +259,8 @@ export const AI_GAME_LAB_STAGES = stages;
 
 export const AI_GAME_LAB_LESSONS: GuidedLessonConfig[] = stages.map((stage) => ({
   ...shared,
+  optional: true,
+  stageOrder: stages.map(({ id, title }) => ({ id, title })),
   stage,
 }));
 

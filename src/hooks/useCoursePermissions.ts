@@ -17,6 +17,11 @@ export function useCoursePermissions(courseId?: string) {
   const [error, setError] = useState<string | null>(null);
   
   useEffect(() => {
+    let cancelled = false;
+    setCanEdit(false);
+    setIsAdmin(false);
+    setIsInstructor(false);
+    setError(null);
     logger.log('useCoursePermissions effect triggered - user:', user?.id, 'courseId:', courseId);
     
     if (!user || !courseId) {
@@ -79,6 +84,12 @@ export function useCoursePermissions(courseId?: string) {
           logger.error('Error checking instructor access:', instructorError);
           throw instructorError;
         }
+        // The live legacy helper checks course_assignments, not the builder's course_instructors roster.
+        const roster = !isCourseInstructor ? await supabase.from('course_instructors').select('id')
+          .eq('course_id', courseId).eq('user_id', user.id).eq('role', 'instructor').limit(1).maybeSingle() : null;
+        if (roster?.error) throw roster.error;
+        const assignedInstructor = isCourseInstructor || !!roster?.data;
+        if (cancelled) return;
         
         // Fallback check using profile data directly
         const isAdminFromProfile = userProfile?.roles?.includes('admin');
@@ -88,8 +99,8 @@ export function useCoursePermissions(courseId?: string) {
         logger.log('About to set state - canEdit will be:', finalAdminAccess || isCourseInstructor);
         
         setIsAdmin(finalAdminAccess);
-        setIsInstructor(isCourseInstructor || false);
-        setCanEdit(finalAdminAccess || isCourseInstructor);
+        setIsInstructor(assignedInstructor);
+        setCanEdit(finalAdminAccess || assignedInstructor);
         
         // Log security event for tracking (non-fatal telemetry — warn on failure)
         if (hasAdminAccess || isCourseInstructor) {
@@ -107,6 +118,7 @@ export function useCoursePermissions(courseId?: string) {
         }
         
       } catch (error: any) {
+        if (cancelled) return;
         logger.error('Error checking course permissions:', error);
         setError(error.message || 'Error checking course permissions');
         setCanEdit(false);
@@ -124,11 +136,12 @@ export function useCoursePermissions(courseId?: string) {
         });
         if (securityLogError) logger.warn('Failed to write course_access_denied security event:', securityLogError);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     
-    checkPermissions();
+    void checkPermissions();
+    return () => { cancelled = true; };
   }, [user, courseId]);
   
   return { canEdit, loading, isAdmin, isInstructor, error };

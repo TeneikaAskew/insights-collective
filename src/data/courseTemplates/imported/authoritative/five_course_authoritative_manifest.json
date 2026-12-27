@@ -1,0 +1,211 @@
+{
+  "source_deck": "Google AI Essentials v3 compressed.pptx",
+  "verified_slide_count": 110,
+  "status": "DRAFT",
+  "source_boundary_note": "Slides 65-66 are product-discovery transition. Course 3 primary slides 60-64; Course 4 starts at slide 65. Slide 76 includes Harm & Bias in the context of product prototyping and is reused as a cross-cutting review in Course 4. Earlier course package cites slides 65-68 accordingly.",
+  "courses": [
+    {
+      "order": 1,
+      "title": "Understanding AI & Machine Learning",
+      "source_slides": "1-31",
+      "status": "DRAFT",
+      "lessons": [
+        {
+          "title": "Welcome and AI in Everyday Life",
+          "source_slides": "1-9",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "AI Versus Automation: Interactive Cases",
+          "source_slides": "10-20",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "What Is AI?",
+          "source_slides": "21-22",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Three Types of Machine Learning",
+          "source_slides": "23",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Large Language Models and Hybrid Systems",
+          "source_slides": "24-25",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Google Search and Predictive Systems",
+          "source_slides": "26-31",
+          "status": "source-topic-mapped; content conversion review pending"
+        }
+      ],
+      "optional_labs": []
+    },
+    {
+      "order": 2,
+      "title": "Prompt Engineering with Gemini & AI Studio",
+      "source_slides": "32-59",
+      "status": "DRAFT",
+      "lessons": [
+        {
+          "title": "AI and Authenticity: Dating and AI Responses",
+          "source_slides": "32-36",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Context, Instruct, Refine",
+          "source_slides": "37",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Everyday Tasks and Time-Saving Challenges",
+          "source_slides": "38-40",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Personal Branding with AI",
+          "source_slides": "41-42",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Grounding and Structured Output",
+          "source_slides": "43",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "AI Studio Generation Controls",
+          "source_slides": "44-50",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Prompting Practice, Hallucinations, and Refinement",
+          "source_slides": "51-59",
+          "status": "source-topic-mapped; content conversion review pending"
+        }
+      ],
+      "optional_labs": []
+    },
+    {
+      "order": 3,
+      "title": "Responsible AI: Bias, Trust & Human Judgment",
+      "source_slides": "60-64",
+      "status": "DRAFT",
+      "lessons": [
+        {
+          "title": "Bias and Harm: Introduction",
+          "source_slides": "60",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Deepfakes, Authenticity, and Trust",
+          "source_slides": "61",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Hallucinations and Real-World Consequences",
+          "source_slides": "62-63",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Reducing Bias and Harm in Products",
+          "source_slides": "64",
+          "status": "source-topic-mapped; content conversion review pending"
+        }
+      ],
+      "optional_labs": []
+    },
+    {
+      "order": 4,
+      "title": "Build Your First AI Product",
+      "source_slides": "65-94",
+      "status": "DRAFT",
+      "lessons": [
+        {
+          "title": "Find a Problem Worth Solving",
+          "source_slides": "65-66",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Turn Your Idea into a Product Concept",
+          "source_slides": "67-68",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Define Features and Inputs",
+          "source_slides": "69-70",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Design the Experience in Google Stitch",
+          "source_slides": "71-80",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Build a Working Prototype",
+          "source_slides": "81-92",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Test, Improve, and Consider Harm",
+          "source_slides": "76-94",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Showcase Your Product",
+          "source_slides": "91-94",
+          "status": "source-topic-mapped; content conversion review pending"
+        }
+      ],
+      "optional_labs": [
+        "Build Your First AI Game",
+        "HBCU Horizons: Build a College Discovery App"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "AI, Automation & Intelligent Workflows",
+      "source_slides": "95-110",
+      "status": "DRAFT",
+      "lessons": [
+        {
+          "title": "What Is Automation?",
+          "source_slides": "95-97",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Automation in Job Applications",
+          "source_slides": "98-99",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Understand the Workflow Before Automating",
+          "source_slides": "100-101",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Applicant Tracking Systems and Rule-Based Filtering",
+          "source_slides": "102",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Why Combine AI and Automation?",
+          "source_slides": "103-106",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Map and Improve an Automation",
+          "source_slides": "107-108",
+          "status": "source-topic-mapped; content conversion review pending"
+        },
+        {
+          "title": "Practice Prompts and Reflection",
+          "source_slides": "109-110",
+          "status": "source-topic-mapped; content conversion review pending"
+        }
+      ],
+      "optional_labs": []
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "manifestVersion": 2,
+  "capturedAt": "2026-12-16T23:09:01Z",
+  "capturedFrom": "read-only readback of the hosted database (scripts/release/activation-manifest-readback.sql)",
+  "ownerApproval": {
+    "commitment": "4106e5eba7d05493743fb7bdc16fa3066ad879399be3a977215e11a18461d953",
+    "scheme": "sha256(salt:profileId), salt and profile id held only in the private approval record"
+  },
+  "courses": [
+    {
+      "key": "course-1",
+      "order": 1,
+      "courseId": "a1e55000-0000-4000-8000-0000000000c1",
+      "title": "Understanding AI & Machine Learning",
+      "moduleId": "a1e55000-0000-4000-8000-00000000c1a1",
+      "moduleTitle": "Understanding AI & Machine Learning",
+      "lessons": [
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c101",
+          "position": 0,
+          "title": "Welcome and AI in Everyday Life",
+          "settingsMd5": "32b2dd5cf5d9c241ae0e176100996b3e",
+          "updatedAt": "2026-12-14T17:34:05.645941Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c102",
+          "position": 1,
+          "title": "AI Versus Automation: Interactive Cases",
+          "settingsMd5": "de92a34309c254da6b7ada201e478668",
+          "updatedAt": "2026-12-15T07:12:07.351678Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c103",
+          "position": 2,
+          "title": "What Is AI?",
+          "settingsMd5": "5ed9b42f6343a64f055074b58c497fd3",
+          "updatedAt": "2026-12-16T02:14:04.356068Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c104",
+          "position": 3,
+          "title": "Three Types of Machine Learning",
+          "settingsMd5": "baa1b47cf2775fcad64a1e4abf5a4b60",
+          "updatedAt": "2026-12-16T02:14:04.633112Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c105",
+          "position": 4,
+          "title": "Large Language Models and Hybrid Systems",
+          "settingsMd5": "cbcece2abb42ccc0d15e4b6cc8332a0b",
+          "updatedAt": "2026-12-16T04:33:52.895630Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c106",
+          "position": 5,
+          "title": "Google Search and Predictive Systems",
+          "settingsMd5": "9fbadce779c39b0d05aaea65935804db",
+          "updatedAt": "2026-12-15T07:12:08.241865Z"
+        }
+      ]
+    },
+    {
+      "key": "course-2",
+      "order": 2,
+      "courseId": "a1e55000-0000-4000-8000-0000000000c2",
+      "title": "Prompt Engineering with Gemini & AI Studio",
+      "moduleId": "a1e55000-0000-4000-8000-00000000c2a1",
+      "moduleTitle": "Prompt Engineering with Gemini & AI Studio",
+      "lessons": [
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c201",
+          "position": 0,
+          "title": "AI and Authenticity: Dating and AI Responses",
+          "settingsMd5": "d6b0c7695aaa0000a4f262a8ccdbbf9b",
+          "updatedAt": "2026-12-15T07:12:08.529078Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c202",
+          "position": 1,
+          "title": "Context, Instruct, Refine",
+          "settingsMd5": "a76455e86c04d6cd7324351bcd69defa",
+          "updatedAt": "2026-12-16T02:14:05.148695Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c203",
+          "position": 2,
+          "title": "Everyday Tasks and Time-Saving Challenges",
+          "settingsMd5": "7c7f0953539bc06ea760d74bbfc9738d",
+          "updatedAt": "2026-12-15T07:12:08.774007Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c204",
+          "position": 3,
+          "title": "Personal Branding with AI",
+          "settingsMd5": "c2264f5867f3ce275255f9f2e56009f9",
+          "updatedAt": "2026-12-15T07:12:09.030101Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c205",
+          "position": 4,
+          "title": "Grounding and Structured Output",
+          "settingsMd5": "2a26d93b24b3a5b8139e0c546d1bc2d6",
+          "updatedAt": "2026-12-16T02:14:05.387826Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c206",
+          "position": 5,
+          "title": "AI Studio Generation Controls",
+          "settingsMd5": "f87d92647283fbb83a7b591773541b0b",
+          "updatedAt": "2026-12-15T07:12:09.573980Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c207",
+          "position": 6,
+          "title": "Prompting Practice, Hallucinations, and Refinement",
+          "settingsMd5": "4d2553240202ecab61d2b2bc03ac8b08",
+          "updatedAt": "2026-12-15T07:12:09.849591Z"
+        }
+      ]
+    },
+    {
+      "key": "course-3",
+      "order": 3,
+      "courseId": "a1e55000-0000-4000-8000-0000000000c3",
+      "title": "Responsible AI: Bias, Trust & Human Judgment",
+      "moduleId": "a1e55000-0000-4000-8000-00000000c3a1",
+      "moduleTitle": "Responsible AI: Bias, Trust & Human Judgment",
+      "lessons": [
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c301",
+          "position": 0,
+          "title": "Bias and Harm: Introduction",
+          "settingsMd5": "f8ea22de41f741806ea3f092454454c2",
+          "updatedAt": "2026-12-15T07:12:10.118769Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c302",
+          "position": 1,
+          "title": "Deepfakes, Authenticity, and Trust",
+          "settingsMd5": "bfa7b2efee170d5842ceecaa3c07a609",
+          "updatedAt": "2026-12-16T02:14:05.650282Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c303",
+          "position": 2,
+          "title": "Hallucinations and Real-World Consequences",
+          "settingsMd5": "44135fabc1554f097cf27a4973124bb5",
+          "updatedAt": "2026-12-16T02:14:05.876843Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c304",
+          "position": 3,
+          "title": "Reducing Bias and Harm in Products",
+          "settingsMd5": "069e5ca31570b3ea909a3db0d6608b21",
+          "updatedAt": "2026-12-16T02:14:06.126296Z"
+        }
+      ]
+    },
+    {
+      "key": "course-5",
+      "order": 4,
+      "courseId": "a1e55000-0000-4000-8000-0000000000c5",
+      "title": "AI, Automation & Intelligent Workflows",
+      "moduleId": "a1e55000-0000-4000-8000-00000000c5a1",
+      "moduleTitle": "AI, Automation & Intelligent Workflows",
+      "lessons": [
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c501",
+          "position": 0,
+          "title": "What Is Automation?",
+          "settingsMd5": "f1399160fe9bc9b576912e10d16044b3",
+          "updatedAt": "2026-12-16T02:14:06.371054Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c502",
+          "position": 1,
+          "title": "Automation in Job Applications",
+          "settingsMd5": "107dce2b1ded4f3c6d23dd54eebfd751",
+          "updatedAt": "2026-12-15T07:12:11.102859Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c503",
+          "position": 2,
+          "title": "Understand the Workflow Before Automating",
+          "settingsMd5": "b790e5e804c810173e35cad68571dbfb",
+          "updatedAt": "2026-12-15T07:12:11.373065Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c504",
+          "position": 3,
+          "title": "Applicant Tracking Systems and Rule-Based Filtering",
+          "settingsMd5": "99fe28d04294df31910910776af51386",
+          "updatedAt": "2026-12-16T02:14:06.608729Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c505",
+          "position": 4,
+          "title": "Why Combine AI and Automation?",
+          "settingsMd5": "dab1c845cde47e986b251e4d48c28839",
+          "updatedAt": "2026-12-16T02:55:40.820412Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c506",
+          "position": 5,
+          "title": "Map and Improve an Automation",
+          "settingsMd5": "1efa66928c90b2d38711687a5eda6574",
+          "updatedAt": "2026-12-14T17:34:07.197706Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c507",
+          "position": 6,
+          "title": "Practice Prompts and Reflection",
+          "settingsMd5": "875c110c830138a6aaef47c1f2c955e8",
+          "updatedAt": "2026-12-14T17:34:07.197706Z"
+        }
+      ]
+    },
+    {
+      "key": "hbcu-horizons",
+      "order": 5,
+      "courseId": "a1e55000-0000-4000-8000-0000000000b2",
+      "title": "HBCU Horizons: Build a College Discovery App",
+      "moduleId": "a1e55000-0000-4000-8000-00000000b2a1",
+      "moduleTitle": "HBCU Horizons Lab",
+      "lessons": [
+        {
+          "id": "a1e55000-0000-4000-8000-00000000b201",
+          "position": 0,
+          "title": "Start with the mission",
+          "settingsMd5": "3b4dd1fa059d2cf84b0e6f95e8e63e68",
+          "updatedAt": "2026-12-14T17:34:08.027819Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000b202",
+          "position": 1,
+          "title": "Map the student journey",
+          "settingsMd5": "967de5fb39151ae7356355ce779a984b",
+          "updatedAt": "2026-12-14T17:34:08.027819Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000b203",
+          "position": 2,
+          "title": "Create the cultural design system",
+          "settingsMd5": "64e6d5a586efc2bc923d91bda935feb2",
+          "updatedAt": "2026-12-14T17:34:08.027819Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000b204",
+          "position": 3,
+          "title": "Refine the matching and mentor screens",
+          "settingsMd5": "a13e9f40a825bcf3c1c4b0b8b51b2c4d",
+          "updatedAt": "2026-12-14T17:34:08.027819Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000b205",
+          "position": 4,
+          "title": "Build a connected prototype",
+          "settingsMd5": "235e16c850c28ed808094deddd59d5ea",
+          "updatedAt": "2026-12-14T17:34:08.027819Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000b206",
+          "position": 5,
+          "title": "Test, reflect, and showcase",
+          "settingsMd5": "777919a8f39aa42c0c662990e2859bfb",
+          "updatedAt": "2026-12-14T17:34:08.027819Z"
+        }
+      ]
+    },
+    {
+      "key": "course-4",
+      "order": 6,
+      "courseId": "a1e55000-0000-4000-8000-0000000000c4",
+      "title": "Build Your First AI Product",
+      "moduleId": "a1e55000-0000-4000-8000-00000000c4a1",
+      "moduleTitle": "Build Your First AI Product",
+      "lessons": [
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c401",
+          "position": 0,
+          "title": "Find a Problem Worth Solving",
+          "settingsMd5": "9efdfc870214f780b5214874ea702a68",
+          "updatedAt": "2026-12-14T17:34:07.640348Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c402",
+          "position": 1,
+          "title": "Turn Your Idea into a Product Concept",
+          "settingsMd5": "09f5dea45a7acbecaf9bf9069e3732ca",
+          "updatedAt": "2026-12-14T17:34:07.640348Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c403",
+          "position": 2,
+          "title": "Define Features and Inputs",
+          "settingsMd5": "06c160437c11a33c193df2320faa5cfa",
+          "updatedAt": "2026-12-14T17:34:07.640348Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c404",
+          "position": 3,
+          "title": "Design the Experience in Google Stitch",
+          "settingsMd5": "90c3f8b1bb04134740ef990307a0b34b",
+          "updatedAt": "2026-12-14T17:34:07.640348Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c405",
+          "position": 4,
+          "title": "Build a Working Prototype",
+          "settingsMd5": "3fcac72892a5de7f5f9064b4afb36206",
+          "updatedAt": "2026-12-14T17:34:07.640348Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c406",
+          "position": 5,
+          "title": "Test, Improve, and Consider Harm",
+          "settingsMd5": "01c636c92fc94c4d985c999900d613e6",
+          "updatedAt": "2026-12-14T17:34:07.640348Z"
+        },
+        {
+          "id": "a1e55000-0000-4000-8000-00000000c407",
+          "position": 6,
+          "title": "Showcase Your Product",
+          "settingsMd5": "d65d983f370b85c6111aec0fb798910a",
+          "updatedAt": "2026-12-14T21:32:30.809167Z"
+        }
+      ]
+    }
+  ]
+}

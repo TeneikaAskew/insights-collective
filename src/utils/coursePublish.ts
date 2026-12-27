@@ -14,6 +14,54 @@ export function publishPatch(next: boolean): { published: boolean; status: 'publ
   return { published: next, status: next ? 'published' : 'draft' };
 }
 
+export const INSTRUCTOR_REQUIRED = 'Assign an instructor before publishing this course.';
+export const CURRICULUM_REQUIRED = 'Publish at least one lesson inside a published section before publishing this course.';
+
+/** Uses only readable rows; an error is not evidence of delivery readiness. */
+export async function hasPublishedCurriculum(courseId: string): Promise<boolean> {
+  const sections = await supabase.from('modules').select('id').eq('course_id', courseId).eq('published', true);
+  if (sections.error) throw new Error(sections.error.message);
+  if (!sections.data?.length) return false;
+  const lessons = await supabase.from('content_items').select('id').eq('course_id', courseId)
+    .in('module_id', sections.data.map(m => m.id)).eq('published', true).limit(1);
+  if (lessons.error) throw new Error(lessons.error.message);
+  return Boolean(lessons.data?.length);
+}
+
+export async function requireCoursePublication(courseId?: string, instructorId?: string | null): Promise<void> {
+  await requireCourseInstructor(courseId, instructorId);
+  if (!courseId || !(await hasPublishedCurriculum(courseId))) throw new Error(CURRICULUM_REQUIRED);
+}
+
+/** Check persisted assignments, not a potentially stale course-list entry. */
+export async function requireCourseInstructor(courseId?: string, instructorId?: string | null): Promise<void> {
+  if (instructorId?.trim()) return;
+  if (!courseId) throw new Error(INSTRUCTOR_REQUIRED);
+
+  // Undefined means preserve the stored owner; null means the owner is being removed.
+  if (instructorId === undefined) {
+    const { data, error } = await supabase.from('courses').select('instructor_id').eq('id', courseId).single();
+    if (error) throw new Error(error.message);
+    if (data?.instructor_id) return;
+  }
+  const { data, error } = await supabase.from('course_instructors').select('user_id').eq('course_id', courseId).limit(1);
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error(INSTRUCTOR_REQUIRED);
+}
+
+/** Publication from the admin list and builder shares the same assignment check. */
+export async function publishAssignedCourse<T = Record<string, unknown>>(
+  courseId: string,
+  patch: Record<string, unknown> = {},
+): Promise<CourseUpdateResult<T>> {
+  try {
+    await requireCoursePublication(courseId, patch.instructor_id as string | null | undefined);
+    return await updateCourse<T>(courseId, { ...patch, ...publishPatch(true) });
+  } catch (err: any) {
+    return { ok: false, error: err?.message || 'Could not verify the course instructor. Try again.' };
+  }
+}
+
 interface ReadinessItem { published?: boolean | null }
 interface ReadinessModule { unassigned?: boolean; published?: boolean | null; items?: ReadinessItem[] }
 interface ReadinessCourse { title?: string | null }
@@ -37,7 +85,7 @@ export function publishReadinessIssues(course: ReadinessCourse, modules: Readine
     return issues;
   }
   const visible = assignedModules.some(
-    (m) => m.published !== false && (m.items || []).some((i) => i.published === true),
+    (m) => m.published === true && (m.items || []).some((i) => i.published === true),
   );
   if (!visible) {
     issues.push('Publish at least one lesson inside a published section, otherwise students would see an empty course.');

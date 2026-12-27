@@ -1,0 +1,120 @@
+{
+  "id": "hbcu-horizons-bonus-lab",
+  "title": "Bonus Lab: HBCU Horizons — Build a College Discovery App",
+  "subtitle": "You belong somewhere great",
+  "required": false,
+  "minutes": 80,
+  "audience": "Student-friendly guided product design workshop",
+  "source": "User-supplied product prompt and three screenshots; instructional activities adapted from this conversation",
+  "stages": [
+    {
+      "id": "mission",
+      "title": "Start with the mission",
+      "minutes": 10,
+      "tool": "Gemini",
+      "url": "https://gemini.google.com",
+      "icon": "target",
+      "objective": "Define whom the app serves, the real challenge it addresses, and how students should feel.",
+      "instructions": "Open Gemini. Describe a college exploration experience that celebrates Black students’ abilities, aspirations, identities, and choices. Write the problem, audience, value promise, and ethical boundaries before picking features.",
+      "deliverable": "A product brief: problem statement, audience, tagline, desired emotional experience, and success criteria.",
+      "checkpoint": "I can explain the student problem and the promise “You belong somewhere great” without framing HBCUs as alternatives of lesser value.",
+      "prompt": "Act as a supportive product strategist. Help me define a mobile-first HBCU discovery and mentorship product called HBCU Horizons / Legacy & Light. Vision: “You belong somewhere great.” Audience: Black high school students with diverse academic backgrounds, interests, finances, family structures and goals. The product must build confidence and help users find HBCUs that fit their interests, academic preparation, programs, affordability, location, culture and support needs. Ask me up to five focused questions, one at a time. Then write: (1) problem statement, (2) who this helps and whose needs might be overlooked, (3) value proposition, (4) emotional promise, (5) measurable success criteria, (6) risks and safeguards. Never use deficit-based language or treat rejection from a PWI as proof of failure."
+    },
+    {
+      "id": "experience",
+      "title": "Map the student journey",
+      "minutes": 12,
+      "tool": "Gemini",
+      "url": "https://gemini.google.com",
+      "icon": "route",
+      "objective": "Turn the vision into a connected first-time student experience.",
+      "instructions": "Use your product brief to map a realistic student journey. Define what the student does at each step, where Coach Nia appears, and which information can be explored anonymously before creating an account.",
+      "deliverable": "A mobile sitemap and flow: Welcome → Discover My Potential → HBCU Fits → School Profile/Compare → Coach Nia → My Journey.",
+      "checkpoint": "I have a student journey, an MVP screen list, and clear reasons for collecting each piece of information.",
+      "prompt": "Using my HBCU Horizons product brief, design a mobile-first student journey. Include Welcome & Coach Nia, Discover My Potential, Find My HBCU Fit, School Discovery & Comparison, My Future Path, Confidence Corner, Application Coaching, My College Journey, optional Family/Mentor Hub, and Profile & Preferences. For each major screen give student goal, key action, data needed, next screen, emotional tone, accessibility requirement and privacy consideration. Keep onboarding conversational rather than resembling an admissions application. Let students skip sensitive questions and revise preferences. Group screens into an achievable MVP versus later releases. Do not promise admissions or invented school matches."
+    },
+    {
+      "id": "brand",
+      "title": "Create the cultural design system",
+      "minutes": 12,
+      "tool": "Stitch",
+      "url": "https://stitch.withgoogle.com",
+      "icon": "palette",
+      "objective": "Give the product a distinctive identity grounded in belonging, aspiration, and authentic visual storytelling.",
+      "instructions": "In Google Stitch, start with the written product brief. Use the supplied screenshots as references: the Regal Radiance style board, Discover screen, North Carolina A&T profile, and Coach Nia. Preserve an original visual identity; do not reproduce black-ish branding or characters.",
+      "deliverable": "One design system plus interconnected mobile screens for onboarding and school exploration.",
+      "checkpoint": "Typography, colors, images, components, and navigation are consistent across screens.",
+      "prompt": "Design a premium, mobile-first interactive prototype for “Legacy & Light — HBCU Horizons.” Brand promise: “You belong somewhere great.” Create an ORIGINAL visual identity inspired by warmth, humor, family, cultural pride and authentic storytelling, without copying any television-show assets or characters. Use regal purple, warm gold, cream, contemporary readable typography, restrained icons, and authentic licensed imagery of Black students and HBCU campus life. Screens: welcome with Coach Nia, Discover My Potential conversational onboarding, HBCU recommendations with clear why-it-fits explanations, detailed school profile with Academics / Cost & Aid / The Yard / Voices tabs, compare and save schools, AI mentor, and My College Journey. Include accessible focus states, clear mobile navigation, legible type, and empty/error states. Do not invent factual scholarship or admission figures; use labeled placeholders until verified data is integrated."
+    },
+    {
+      "id": "screens",
+      "title": "Refine the matching and mentor screens",
+      "minutes": 12,
+      "tool": "Stitch",
+      "url": "https://stitch.withgoogle.com",
+      "icon": "panels-top-left",
+      "objective": "Improve the two experiences students will rely on most: school fit and supportive mentorship.",
+      "instructions": "Refine the recommendation explanation, school profile, and Coach Nia interactions. Compare multiple design iterations. Use the A&T and Coach Nia screenshots to discuss hierarchy, badge sizing, tabs, navigation, and supporting copy.",
+      "deliverable": "Revised school profile, match explanation, and Coach Nia coaching screen with clear reasoning.",
+      "checkpoint": "School matches are explainable, student-adjustable, non-stigmatizing, and visibly distinguish sample values from verified facts.",
+      "prompt": "Review the current HBCU Horizons mobile designs. Refine: (1) a Discover screen that asks about interests, strengths, extracurriculars, college environment and optional academic/financial preferences; (2) the North Carolina A&T school profile with Academics, Cost & Aid, The Yard and Voices tabs; and (3) Coach Nia’s AI mentor panel with encouraging, practical follow-up suggestions. Improve legibility, badge sizes, tab behavior, clear why-this-school-matches explanations, and transparent source/status labels. Do NOT say “98% admission chance,” invent current tuition/scholarships, or make unsupported match percentages. If a match indicator is shown, label it illustrative until the scoring method is validated. Keep a respectful, original cultural voice."
+    },
+    {
+      "id": "prototype",
+      "title": "Build a connected prototype",
+      "minutes": 20,
+      "tool": "AI Studio",
+      "url": "https://aistudio.google.com/apps",
+      "icon": "code-2",
+      "objective": "Turn static designs into a usable application with functioning navigation and state.",
+      "instructions": "Bring the screen descriptions or supported design export into AI Studio Build mode. Keep the experience safe with fictional student profile data and clearly labeled sample school data. Do not create a real youth-data backend or claim a live Gemini mentor.",
+      "deliverable": "A functional prototype supporting onboarding, saved schools, school comparison, and a scripted Coach Nia demonstration.",
+      "checkpoint": "I tested navigation, preference changes, school comparison, saving schools, and error or missing-data states.",
+      "prompt": "Build a mobile-first React + TypeScript prototype for HBCU Horizons / Legacy & Light based on the approved Stitch screens. Implement working navigation and local-only sample state for: Welcome with Coach Nia, Discover My Potential, explainable HBCU fit cards with adjustable preferences, school profile tabs, saved schools, compare view, My Journey, and mentor chat MOCK responses. All school data and student profiles must be conspicuously labeled SAMPLE / NOT VERIFIED. Do not hard-code fabricated live tuition, scholarships, admissions probabilities, or real minors’ personal data. Do not imply actual Gemini API integration; provide a clearly separated future interface/service adapter. Include accessible controls, empty states, privacy-by-default, and no login or backend for this classroom prototype. Test the main flows; identify what genuinely works versus what remains a mock."
+    },
+    {
+      "id": "trust",
+      "title": "Test, reflect, and showcase",
+      "minutes": 14,
+      "tool": "Review",
+      "url": "",
+      "icon": "shield-check",
+      "objective": "Evaluate whether the prototype is usable, fair, truthful, and supportive.",
+      "instructions": "Walk through the app as students with different priorities. Check whether recommendations change when goals change, whether unknown institutional facts are correctly marked, and whether the mentor supports student agency rather than writing fabricated applications.",
+      "deliverable": "A short presentation: problem, target learner, design decisions, three working interactions, three risks, and next steps.",
+      "checkpoint": "I recorded what was actually tested, named missing data or integrations, and explained how students stay in control.",
+      "prompt": "Review my HBCU Horizons prototype as a youth-centered product tester. Audit a first-time student journey, optional-data choices, recommendation transparency, screen-reader and keyboard access, different interests/budgets/academic profiles, privacy for users under 18, supportive rejection messaging, and data provenance. Check for fabricated tuition, scholarships, program offerings or admissions odds. Distinguish demonstrated functionality from scripted placeholder behavior. Produce a test matrix with expected/actual result, defects, evidence and severity; then draft a concise showcase that includes the student problem, how the prototype helps, design iteration evidence, what I tested and what remains unverified. Do not invent test results."
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "image.webp",
+      "title": "Concept board and early screens",
+      "caption": "Original class screenshot showing HBCU Horizons, black-ish mood references, Regal Radiance design board and early discovery/profile screens.",
+      "stages": [
+        "mission",
+        "brand"
+      ]
+    },
+    {
+      "file": "image(1).webp",
+      "title": "Discover and North Carolina A&T profile",
+      "caption": "Original class screenshot showing iterative screen generation and refinement of discovery and school profile screens.",
+      "stages": [
+        "experience",
+        "screens"
+      ]
+    },
+    {
+      "file": "image(2).webp",
+      "title": "Coach Nia, full prototype and refinements",
+      "caption": "Original class screenshot showing Coach Nia, prototype composition, and typography/badge refinements.",
+      "stages": [
+        "screens",
+        "prototype",
+        "trust"
+      ]
+    }
+  ],
+  "safety_note": "Classroom prototype only; any real minors’ data or production recommender requires design, legal, privacy and verified institution-data review."
+}
