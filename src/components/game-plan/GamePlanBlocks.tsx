@@ -94,7 +94,13 @@ export const GamePlanBlockView: React.FC<{ block: GamePlanBlock }> = ({ block })
               <InlineText text={block.caption} />
             </p>
           )}
-          <div className="overflow-x-auto rounded-lg border" tabIndex={0} role="region" aria-label="Scrollable table">
+          <div
+            className="overflow-x-auto rounded-lg border"
+            tabIndex={0}
+            role="region"
+            aria-label="Scrollable table"
+            data-arrow-scroll
+          >
             <table className="w-full text-sm border-collapse">
               <thead>
                 <tr className={TABLE_HEAD}>

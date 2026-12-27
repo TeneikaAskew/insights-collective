@@ -104,6 +104,25 @@ describe('GamePlan page', () => {
     expect(location()).toBe(`/resources/game-plan/${first.id}`);
   });
 
+  it('leaves the arrow keys to a focused table so its hidden columns can be scrolled', async () => {
+    const user = userEvent.setup();
+    renderAt('/resources/game-plan/company-research-template');
+
+    const region = screen.getByRole('region', { name: 'Scrollable table' });
+    region.focus();
+    expect(region).toHaveFocus();
+    // One key at a time: Right then Left would leave and come straight back.
+    await user.keyboard('{ArrowRight}');
+    expect(location()).toBe('/resources/game-plan/company-research-template');
+    await user.keyboard('{ArrowLeft}');
+    expect(location()).toBe('/resources/game-plan/company-research-template');
+
+    // Away from the table the shortcut works again.
+    region.blur();
+    await user.keyboard('{ArrowRight}');
+    expect(location()).toBe('/resources/game-plan/how-to-research');
+  });
+
   it('jumps straight to a section from the contents', async () => {
     const user = userEvent.setup();
     renderAt('/resources/game-plan');

@@ -45,10 +45,16 @@ const chapterNumber = (chapterId: string) => gamePlanChapters.findIndex((chapter
 
 type ProgressApi = ReturnType<typeof useGamePlanProgress>;
 
-/** Typing in a field must not flip pages. */
-const isTypingTarget = (target: EventTarget | null) =>
+/**
+ * Arrow keys flip pages only when nothing else wants them: not while typing in a
+ * field, and not inside a focusable scroll region (the wide tables), where Left
+ * and Right scroll the hidden columns into view.
+ */
+const ownsArrowKeys = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+  (target.isContentEditable ||
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+    target.closest('[data-arrow-scroll]') !== null);
 
 const DownloadActions: React.FC<{ compact?: boolean }> = ({ compact }) => (
   <div className="flex flex-wrap gap-2">
@@ -258,7 +264,7 @@ const SectionView: React.FC<{ section: GamePlanSection; progress: ProgressApi }>
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || ownsArrowKeys(event.target)) return;
       if (event.key === 'ArrowRight' && next) navigate(gamePlanSectionPath(next.id));
       if (event.key === 'ArrowLeft' && prev) navigate(gamePlanSectionPath(prev.id));
     };
