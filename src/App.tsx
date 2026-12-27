@@ -99,6 +99,7 @@ const BlogPost = lazy(() => import('@/pages/BlogPost'));
 // Resources & Tools Pages
 const Resources = lazy(() => import('@/pages/Resources'));
 const SalaryGuide = lazy(() => import('@/pages/SalaryGuide'));
+const GamePlan = lazy(() => import('@/pages/GamePlan'));
 const TeneikaLinkedIn = lazy(() => import('@/pages/TeneikaLinkedIn'));
 const TeneikaTweets = lazy(() => import('@/pages/TeneikaTweets'));
 
@@ -449,6 +450,10 @@ function App() {
                     {/* Resources & Tools Routes */}
                     <Route path="/resources" element={<Resources />} />
                     <Route path="/resources/salary-guide" element={<SalaryGuide />} />
+                    {/* One route serves the overview and every section: the section id is
+                        optional, so /resources/game-plan and /resources/game-plan/:id share
+                        a component and the reader's progress survives moving between them. */}
+                    <Route path="/resources/game-plan/:sectionId?" element={<GamePlan />} />
                     <Route path="/teneika-linkedin" element={<TeneikaLinkedIn />} />
                     <Route path="/teneika-tweets" element={<TeneikaTweets />} />
 

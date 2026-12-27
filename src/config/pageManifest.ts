@@ -70,7 +70,10 @@ export const PAGE_MANIFEST: ManifestPage[] = [
   {
     path: '/resources',
     name: 'Resources',
-    children: [{ path: '/resources/salary-guide', name: 'Data & AI Salary Guide' }],
+    children: [
+      { path: '/resources/salary-guide', name: 'Data & AI Salary Guide' },
+      { path: '/resources/game-plan', name: 'The Game Plan' },
+    ],
   },
   { path: '/teneika-linkedin', name: 'Teneika LinkedIn' },
   { path: '/teneika-tweets', name: 'Teneika Tweets' },
