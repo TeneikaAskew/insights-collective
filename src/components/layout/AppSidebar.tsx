@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Home, UserCircle, GraduationCap, Calendar, Bell, FileText, Briefcase, Award, Bot, MessageSquare, FileUp, FileCheck, LayoutDashboard, Newspaper, Lightbulb, Twitter } from 'lucide-react';
+import { BookOpen, Home, UserCircle, GraduationCap, Calendar, Bell, FileText, Briefcase, Award, Bot, MessageSquare, FileUp, FileCheck, LayoutDashboard, Newspaper, Lightbulb, Twitter, Trophy } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLocation, Link } from 'react-router-dom';
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarHeader, SidebarFooter, SidebarRail, useSidebar } from '@/components/ui/sidebar';
@@ -42,7 +42,23 @@ const AppSidebar = () => {
     highlight?: boolean;
     /** Indented as a child of the entry above it. */
     nested?: boolean;
+    /**
+     * Signed-out browse list only: honour the page-visibility toggle for this
+     * entry. That list is otherwise unfiltered, so a page an admin hides would
+     * leave a link to the "unavailable" screen behind.
+     */
+    gated?: boolean;
   }
+
+  // The Game Plan guide is a child of Resources and public, so both lists carry it.
+  const gamePlanItem: SidebarNavItem = {
+    title: "The Game Plan",
+    url: "/resources/game-plan",
+    icon: Trophy,
+    active: location.pathname.startsWith('/resources/game-plan'),
+    nested: true,
+    gated: true
+  };
 
   // Define public menu items with corrected routes
   const publicMenuItems: SidebarNavItem[] = [{
@@ -56,6 +72,7 @@ const AppSidebar = () => {
     icon: FileText,
     active: location.pathname === '/resources'
   },
+  gamePlanItem,
   // The two social archives belong to Resources — they are reading material,
   // not destinations of their own — so they sit directly beneath it and are
   // indented to say so. They used to sit between Messages and Notifications,
@@ -148,7 +165,7 @@ const AppSidebar = () => {
     url: "/resources",
     icon: FileText,
     active: location.pathname === '/resources'
-  }, {
+  }, gamePlanItem, {
     title: "Courses",
     url: "/courses",
     icon: BookOpen,
@@ -199,7 +216,8 @@ const AppSidebar = () => {
     : [];
 
   // Anonymous users get a slim browse list; authenticated users get the full nav
-  const menuItems = isAuthenticated ? [...visiblePublicMenuItems] : browseMenuItems;
+  const visibleBrowseMenuItems = browseMenuItems.filter(item => !item.gated || isPageVisible(item.url));
+  const menuItems = isAuthenticated ? [...visiblePublicMenuItems] : visibleBrowseMenuItems;
 
   const menuItemVariants = {
     hidden: {
