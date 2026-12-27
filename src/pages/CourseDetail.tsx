@@ -1031,6 +1031,9 @@ const CourseDetail = () => {
                 <h2 className="text-2xl font-bold">People</h2>
               </div>
               
+              {/* The instructor comes from a profiles embed that RLS may withhold from this viewer; a card with
+                  an empty name and an empty avatar (seen live for signed-out visitors) says nothing. */}
+              {course.instructor?.name && (
               <div className="mb-6">
                 <h3 className="font-semibold mb-3">Instructor</h3>
                 <div className="flex items-center space-x-3 p-3 border rounded-lg">
@@ -1044,6 +1047,7 @@ const CourseDetail = () => {
                   </div>
                 </div>
               </div>
+              )}
               
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -1384,6 +1388,7 @@ const CourseDetail = () => {
                   {course.description}
                 </p>
 
+                {course.instructor?.name && (
                 <div className="flex items-center gap-3 mb-8">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={course.instructor.avatar} />
@@ -1394,6 +1399,7 @@ const CourseDetail = () => {
                     <p className="text-xs text-muted-foreground">Instructor</p>
                   </div>
                 </div>
+                )}
 
                 <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground mb-10 pb-8 border-b border-border">
                   {formatEstimatedHours((course as any).estimated_hours) && (
