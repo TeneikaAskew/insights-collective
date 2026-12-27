@@ -37,7 +37,8 @@ function mount(open: boolean, path = '/course-management') {
 const links = () => screen.getAllByRole('link').map((a) => ({ href: a.getAttribute('href'), name: computeAccessibleName(a) }));
 
 const PUBLIC = [
-  ['/dashboard', 'Dashboard'], ['/resources', 'Resources'], ['/teneika-linkedin', "Teneika's LinkedIn"],
+  ['/dashboard', 'Dashboard'], ['/resources', 'Resources'], ['/resources/game-plan', 'The Game Plan'],
+  ['/teneika-linkedin', "Teneika's LinkedIn"],
   ['/teneika-tweets', "Teneika's Tweets"], ['/courses', 'Courses'], ['/resume', 'Resume Analyzer'],
   ['/interview-prep', 'Interview Prep'], ['/career-pathway', 'Career Pathway'], ['/portfolio-explorer', 'Portfolio Explorer'],
   ['/survey', 'AI & Automation Fellowship'], ['/events', 'Events'], ['/assistants', 'Assistants'],
@@ -45,8 +46,8 @@ const PUBLIC = [
 ] as const;
 const HIGHLIGHT = new Set(['/resume', '/interview-prep', '/career-pathway', '/portfolio-explorer']);
 const BROWSE = [
-  ['/dashboard', 'Dashboard'], ['/resources', 'Resources'], ['/courses', 'Courses'], ['/events', 'Events'],
-  ['/career-pathway', 'Career Pathway'], ['/resume', 'Resume Analyzer'],
+  ['/dashboard', 'Dashboard'], ['/resources', 'Resources'], ['/resources/game-plan', 'The Game Plan'],
+  ['/courses', 'Courses'], ['/events', 'Events'], ['/career-pathway', 'Career Pathway'], ['/resume', 'Resume Analyzer'],
 ] as const;
 const HOME = { href: '/', name: 'Insights Collective' };
 const set = (rows: readonly (readonly [string, string])[], expanded: boolean) =>
@@ -102,6 +103,19 @@ describe('AppSidebar computed accessible names (T-42)', () => {
         : [];
       const footer = open ? [{ href: '/login', name: 'Sign In' }, { href: '/register', name: 'Create Account' }] : [];
       expect(links()).toEqual([HOME, ...auth, ...set(BROWSE, open), ...footer]);
+    });
+    it(`${label}, signed-out visitor with /resources/game-plan hidden: the Game Plan link is gone, the rest unchanged`, () => {
+      as(null);
+      vis.fn = (p) => p !== '/resources/game-plan';
+      mount(open);
+      const browse = links().filter((l) => !['/', '/login', '/register'].includes(l.href ?? ''));
+      expect(browse).toEqual(set(BROWSE, open).filter((l) => l.href !== '/resources/game-plan'));
+    });
+    it(`${label}, member with /resources/game-plan hidden: the Game Plan link is gone, the rest unchanged`, () => {
+      as(member);
+      vis.fn = (p) => p !== '/resources/game-plan';
+      mount(open);
+      expect(links()).toEqual([HOME, ...set(PUBLIC, open).filter((l) => l.href !== '/resources/game-plan')]);
     });
     it(`${label}: every link has a non-empty computed name (toHaveAccessibleName)`, () => {
       for (const who of [admin, instructor, member, null]) {

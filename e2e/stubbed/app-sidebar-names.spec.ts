@@ -28,8 +28,8 @@ test.describe('AppSidebar collapsed rail names (network stubbed)', () => {
     await page.screenshot({ path: test.info().outputPath('collapsed-rail.png') });
 
     // Computed accessible names from Chromium's accessibility tree (role=link), never aria-label/title/textContent.
-    // Signed-out viewer, collapsed: home plus the six browse links, in this order, each with exactly this name.
-    const expected = ['Insights Collective', 'Dashboard', 'Resources', 'Courses', 'Events', 'Career Pathway', 'Resume Analyzer'];
+    // Signed-out viewer, collapsed: home plus the seven browse links, in this order, each with exactly this name.
+    const expected = ['Insights Collective', 'Dashboard', 'Resources', 'The Game Plan', 'Courses', 'Events', 'Career Pathway', 'Resume Analyzer'];
     const roleLinks = rail.getByRole('link');
     await expect(roleLinks).toHaveCount(expected.length);
     for (let i = 0; i < expected.length; i++) await expect(roleLinks.nth(i)).toHaveAccessibleName(expected[i]);

@@ -25,7 +25,7 @@ test.describe('LinkedIn archive links to its source profile', () => {
     await expect(link).toHaveAttribute('rel', /noreferrer/);
   });
 
-  test('both social archives sit directly under Resources in the sidebar', async ({ page }) => {
+  test('the Game Plan and both social archives sit directly under Resources in the sidebar', async ({ page }) => {
     // Admin, because /teneika-linkedin is hidden from every other role and the
     // sidebar filters on the same visibility, so only an admin sees both.
     await page.goto(`${BASE}/dashboard`, { waitUntil: 'domcontentloaded' });
@@ -42,16 +42,20 @@ test.describe('LinkedIn archive links to its source profile', () => {
     );
 
     const resources = hrefs.indexOf('/resources');
+    const gamePlan = hrefs.indexOf('/resources/game-plan');
     const linkedIn = hrefs.indexOf('/teneika-linkedin');
     const tweets = hrefs.indexOf('/teneika-tweets');
 
     expect(resources, `Resources missing from sidebar: ${hrefs.join(' | ')}`).toBeGreaterThan(-1);
+    expect(gamePlan, `Game Plan missing from sidebar: ${hrefs.join(' | ')}`).toBeGreaterThan(-1);
     expect(linkedIn, `LinkedIn archive missing from sidebar: ${hrefs.join(' | ')}`).toBeGreaterThan(-1);
     expect(tweets, `Tweets archive missing from sidebar: ${hrefs.join(' | ')}`).toBeGreaterThan(-1);
 
-    // Immediately after Resources, in that order — they used to sit far down
-    // the list between Messages and Notifications.
-    expect(linkedIn, `sidebar order: ${hrefs.join(' | ')}`).toBe(resources + 1);
-    expect(tweets, `sidebar order: ${hrefs.join(' | ')}`).toBe(resources + 2);
+    // Immediately after Resources, in that order: the Game Plan guide first,
+    // then the two archives, which used to sit far down the list between
+    // Messages and Notifications.
+    expect(gamePlan, `sidebar order: ${hrefs.join(' | ')}`).toBe(resources + 1);
+    expect(linkedIn, `sidebar order: ${hrefs.join(' | ')}`).toBe(resources + 2);
+    expect(tweets, `sidebar order: ${hrefs.join(' | ')}`).toBe(resources + 3);
   });
 });
