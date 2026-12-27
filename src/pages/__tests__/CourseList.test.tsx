@@ -55,6 +55,14 @@ function readySectionsBuilder(unready: string[] = []) {
 }
 
 function mockTables(tables: Record<string, TableHandlers>, unready: string[] = []) {
+  // The installed readiness check (catalog_ready_course_ids) answers the same way: every requested course except the
+  // `unready` ones. Other functions keep the shared double's answer.
+  const rpc = mockSupabaseClient.rpc as ReturnType<typeof vi.fn>;
+  const fallback = rpc.getMockImplementation() as ((...a: unknown[]) => unknown) | undefined;
+  rpc.mockImplementation(async (name: string, args?: { p_course_ids?: string[] }) =>
+    name === 'catalog_ready_course_ids'
+      ? { data: (args?.p_course_ids ?? []).filter((id) => !unready.includes(id)), error: null }
+      : fallback?.(name, args));
   (mockSupabaseClient.from as ReturnType<typeof vi.fn>).mockImplementation(
     (table: string) => (table === 'modules' && !tables.modules ? readySectionsBuilder(unready) : makeTableBuilder(tables[table] ?? {}))
   );
@@ -187,7 +195,7 @@ describe('CourseList', () => {
     expect(screen.queryByRole('button', { name: /try again/i })).not.toBeInTheDocument();
   });
 
-  it('hides a stored-Published course that has no published section', async () => {
+  it('hides a stored-Published course that the readiness check does not return', async () => {
     mockTables(successTables(), ['course-b']);
     render(<CourseList />);
     expect(await screen.findByText('Intro to Data Analytics')).toBeInTheDocument();

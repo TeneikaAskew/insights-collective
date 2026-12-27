@@ -22,6 +22,8 @@ The order is fixed. Lessons are never made public before the reviewed applicatio
 
 Every step stops the release when its check fails. Nothing in steps 1–5 changes what a student can see.
 
+**Update 2026-12-27, step 1 (readiness only):** `20261216050000_course_readiness_enforcement.sql` was applied through `db-migrate.yml` on `main` at `a7fd570` (run 52124631263) after the read-only preflight matched every expected value (new objects absent, helpers present, the only non-deliverable published courses were the six imported ones with 0 enrollments, ledger ended at `20261214073132`). Verified live: ledger row `20261216050000` present once, both triggers present, `course_has_deliverable_lesson` not executable by `anon` or `authenticated`, `catalog_ready_course_ids` executable by `anon` and returning exactly the six courses with a published lesson, and the query-5 snapshot unchanged (34 enrollments, 12 published courses, 25 published sections, 64 published lessons, 7 roster rows). Step 4's code half for readiness (types, `db-functions.json`, `RPCS_AWAITING_INSTALL`) landed with it. The instructor-notes migration `20261216050100` is still not applied, and steps 2 to 7 are unchanged.
+
 ## 1. Database changes (main project only)
 
 Source of truth: the two migration files in PR #219 at `f54f780d`. Do not copy the files from `docs/lms/proposals/` into `supabase/migrations/` a second time.

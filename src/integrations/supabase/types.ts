@@ -6232,6 +6232,10 @@ export type Database = {
         Args: { profile_id: string; viewer_id: string }
         Returns: boolean
       }
+      catalog_ready_course_ids: {
+        Args: { p_course_ids: string[] }
+        Returns: string[]
+      }
       check_course_completion: {
         Args: { p_course_id: string; p_student_id: string }
         Returns: boolean
@@ -6249,6 +6253,14 @@ export type Database = {
           last_name: string
           role: string
         }[]
+      }
+      course_has_deliverable_lesson: {
+        Args: { p_course_id: string }
+        Returns: boolean
+      }
+      course_has_instructor: {
+        Args: { p_course_id: string; p_owner: string }
+        Returns: boolean
       }
       course_roster_stats: {
         Args: Record<PropertyKey, never>
