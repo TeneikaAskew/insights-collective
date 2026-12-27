@@ -236,6 +236,16 @@ describe('CourseDetail', () => {
     expect(screen.queryByText('0 lessons')).not.toBeInTheDocument();
   });
 
+  it('hides the instructor card when the instructor profile is withheld from this viewer (no blank card)', async () => {
+    // The profiles embed is subject to RLS; for a signed-out visitor it came back null and the page rendered an
+    // avatar with no image and an empty name under the "Instructor" label (owner live audit, 2026-10-31).
+    mockTables({ ...successTables(), courses: { select: () => ({ data: { ...courseRow, instructor: null }, error: null }) } });
+    render(<CourseDetail />);
+    expect((await screen.findAllByText('Intro to Data Analytics')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Course Instructor')).not.toBeInTheDocument();
+    expect(screen.queryByText('Instructor')).not.toBeInTheDocument();
+  });
+
   it('does not mark the client as enrolled when the enrollment insert fails', async () => {
     vi.mocked(useAuth).mockReturnValue(
       createMockAuthProvider({ user: authedUser, isAuthenticated: true }) as any
