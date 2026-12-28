@@ -25,7 +25,7 @@ Stop on any failed or missing gate. Installing the notes schema/importing staff 
 
 Reconcile release candidates with current main, including merged #219 (SQL), #221 (dependencies/Router 7), #222 (atomic apply), #224/#225 (Game Plan/navigation), #226/#228 (UI fixes/tracker), #227 (installed readiness) and #217 (CSV coverage). Do not restore older source or repeat obsolete statements that #219/#221 are awaiting merge or catalog RPC is uninstalled. Merged source does not prove any future app tree is served.
 
-## 1. Database gates (main project only)
+## 1. Database changes (main project only)
 
 Source of truth: the existing committed `supabase/migrations/20261216050000_course_readiness_enforcement.sql` and `20261216050100_lesson_instructor_notes.sql`. The proposal copies are reference material, not additional migrations. Keep applied SQL history unchanged.
 
@@ -45,7 +45,7 @@ Absent schema disables note editing. There is no fallback to learner settings or
 
 Seed ordering remains important after readiness installation: new parents start Draft, children are inserted, then the parent may publish when ready. Reruns preserve stored publication flags. Never manually rerun the earlier published-parent-first Game Lab migration `20261214072115` or reseed the existing Game Lab.
 
-## 2. Permission tests and exact-tree CI
+## 2. Permission tests and CI
 
 Execute the [authorization/concurrency matrix](instructor-notes-release-checks.md) on disposable synthetic data first. Resolve/review #223 against current main, retain loopback/no-secrets policy guards, obtain normal exact-head checks and a registered, guarded `lms-courses-december` dispatch (or reviewed equivalent), then retain migration hashes, schema/role witnesses, browser/gradebook results and teardown evidence. Do not dispatch a choice absent from main.
 
