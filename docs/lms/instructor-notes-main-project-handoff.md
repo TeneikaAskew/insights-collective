@@ -10,20 +10,24 @@
 - Account/course/lesson keys isolate drafts and query results. After first opening notes, inactive tabs stay mounted (native hidden), so consulting notes does not discard guided-stage edits. Revisions and conflicts are explicit; a failed/uncertain save never reports success or blindly retries.
 - The existing builder permission check now recognizes the caller’s own exact `course_instructors` roster assignment in addition to the legacy helper. This does not grant server permissions. Notes are independently authorized by the proposed RPC/RLS.
 
-## Exact required main-project step (not executable in this draft)
+## Current release status (2026-12-27)
 
-1. Review `docs/lms/proposals/lesson-instructor-notes.sql` and its preservation-first rollback. The draft cannot create tables, policies, functions or migration files, so no schema change was applied here.
-2. In the **main project**, turn this reviewed proposal into a uniquely versioned migration through the supported migration authoring workflow. Run the migration-version check and the existing `db-migrate.yml` workflow on the ref containing that migration (not a ref lacking it). Record the matching migration ledger and query the live objects after application. Do not copy a migration into this draft or run DDL here.
+Readiness `20261216050000` is installed and verified in [PR #227](https://github.com/TeneikaAskew/insights-collective/pull/227); notes `20261216050100` remains uninstalled. PR #219's two migrations, #221's dependency remediation and #222's atomic runner have merged. Do not repeat readiness, create another notes migration or infer notes persistence from the catalog smoke check. [The release checks](instructor-notes-release-checks.md) and [main runbook](main-project-release-runbook.md) give the corrected read-only SQL, expected results, real-role/concurrency matrix and remaining gates. No hosted write or import is authorized by this update.
+
+## Remaining main-project schema gate (separately authorized)
+
+1. Review `docs/lms/proposals/lesson-instructor-notes.sql` against the existing committed `supabase/migrations/20261216050100_lesson_instructor_notes.sql` and its preservation-first rollback. Record the reviewed ref and full file SHA-256. The proposal and migration match at the reviewed December 27 baseline; no notes schema change was applied by this update.
+2. Run read-only `proposals/main-project-preflight.sql`: readiness objects/version present; notes objects/version absent. Compare lower versions and fresh held-state snapshots. Only after review, qualifying disposable December evidence, migration-version checks and explicit owner approval may the operator select the existing notes filename in `db-migrate.yml` on the reviewed ref. Use #222's ledger-first atomic runner, never ALL/RECONCILE/RECORD or a second migration. After installation run read-only `proposals/instructor-notes-postflight.sql` and verify actual schema, grants and ledger together.
 3. Confirm table grants: authenticated SELECT only, service-role ALL, no anonymous grants, no authenticated direct writes. RPC execution is revoked from PUBLIC/anon. Both RPCs authenticate `auth.uid()`, validate exact course/lesson ownership and check protected admin role, canonical ownership or exact instructor roster assignment. Global instructor status alone is not access.
 4. Confirm RLS and recursion: the read policy calls a fixed-search-path security-definer helper that reads only courses/content_items/course_instructors/user_roles, never the notes table. The validation trigger returns the row and does not write recursively. Read and save RPCs authorize before accessing notes. The immutable identity validation and FK prevent cross-course misassociation.
-5. Regenerate managed database types using the supported platform workflow; do not hand-edit generated types. The draft deliberately uses the narrow RPC boundary until those types exist.
+5. After actual notes installation, regenerate managed types using the supported workflow, refresh `db-functions.json` and remove the two installed notes read/save names from `RPCS_AWAITING_INSTALL` in the same reviewed change. #227 already completed the readiness half; do not remove pending names before installation or assume a third pending RPC.
 
 ## Private import, no reseed
 
 - Original ZIP and verbatim master/review are retained byte-for-byte under private Files metadata. The redacted master/review remain in private Files. None is imported by application code or committed as a teaching-notes payload.
 - Prepared sanitized teaching notes cover **42 exact existing lessons**: C1 6, C2 7, C3 4, C4 7, C5 7, HBCU 6, Game 5. These notes have **not been imported**.
 - Main-project import command, after schema and role QA: `bun scripts/qa/import-instructor-notes.mjs --file=/mnt/documents/.lovable/private-authoring/instructor-notes-prepared.json` (dry-run); then the same command with `--apply`. The designated admin password comes only from the process’s QA secret, never logs/chat.
-- The script validates the reviewed source hash, all 42 authorized course/lesson pairs and field lengths. It requires revision 0 and stops rather than overwriting an instructor’s existing notes. Each write uses the protected save RPC and readback. A partial failure stops; preserve completed rows, reconcile exact IDs, and do not blindly restart/import over them.
+- Independently verify the prepared-file SHA-256 below; the script checks the embedded source-master digest, not the prepared-file checksum. It validates all 42 exact course/lesson pairs and fields. Revision-0 targets are pending; revision-1 rows with all five fields exactly matching the payload are skipped on rerun; any other state aborts before writes. Every pending save requires revision 0 and readback. The batch is not atomic across all 42: on partial/uncertain failure preserve completed rows and privately reconcile exact IDs before any approved rerun. Never reset revisions or overwrite staff edits.
 - Source-era incorrect claims are quoted only in staff source notes with correction warnings. Slide 106’s 15/20/40/25 figures are the owner-confirmed instructor/team example (Communications 15, Coding/Debugging 20, Documentation 40, Alerts/Monitoring 25), labelled as such with no methodology claimed. Raw private addresses and personal source links are retained only in the authoritative archive, not the sanitized teaching-note payload.
 
 ## Required real-role verification after application
@@ -33,12 +37,14 @@ Use the existing production backend and designated private QA fixture, not anoth
 | Actor | UI/API expected result |
 |---|---|
 | Actual admin | Read/save exact fixture notes; persisted readback; plain-text display |
+| Canonical course owner (independent of admin/global instructor) | Read/save the exact fixture lesson; persisted readback |
 | Exact course-roster instructor | Read/save same lesson, without adding any role |
 | Unrelated global instructor | Denied RPC read/save; direct table returns no private rows |
 | Ordinary student | No staff UI access; denied RPCs; no table rows or notes in lesson responses |
-| Anonymous | No staff UI; no table/RPC grants; no notes exposure |
+| Anonymous | No staff UI; no table/RPC grants; table permission denied rather than authenticated RLS-empty; no notes exposure |
+| Assignment-only/non-instructor roster actor, with no qualifying owner/admin/roster-instructor access | Denied RPCs; no fixture rows |
 
-- Test mismatched course/lesson IDs, changed roster membership and account switches; all fail closed.
+- Test mismatched/nonexistent course/lesson IDs (even for admin), changed roster membership and account switches; all fail closed. Actual admin means `has_role(admin)`, not simply `has_admin_access`. Legacy course assignments/global instructor status are insufficient. A service-role grant does not bypass the RPC's non-NULL `auth.uid()` staff check; never use a service key as an end-user test.
 - Two simultaneous revision-0 creates: exactly one winner and one `40001`. Two updates from the same revision: exactly one winner, one conflict, one increment. Check delayed A/B lesson saves independently.
 - Test notes at 1280×1800 and exactly 390 CSS px; switching tabs preserves drafts, loading saved notes is an explicit discard, errors retain the draft, reload returns persisted text.
 - Scan real learner responses and production artifacts for notes. No notes payload should be in content_items/settings or browser assets.
@@ -46,7 +52,7 @@ Use the existing production backend and designated private QA fixture, not anoth
 
 ## Rollback and release gates
 
-The proposed rollback revokes authenticated table/RPC access but preserves notes in place; re-grant the reviewed privileges to restore. A destructive uninstall is not supplied. The separate course-readiness enforcement proposal is still required before child activation. This notes migration, live role/conflict QA, independent retest, full real-Git/CI regression validation and historical-asset privacy disposition remain gates; parent publication intent and the approved instructor's roster entries are preserved.
+The proposed rollback revokes authenticated table/RPC access but preserves notes in place; re-grant the reviewed privileges to restore. The ledger and stored notes remain intact; verify the access hold with real sessions and private readback before restoring only the reviewed grants. A destructive uninstall or lesson/course cascade delete is not supplied. Readiness enforcement is already installed and must remain intact before child activation; a notes failure does not justify removing its protections. This notes migration, live role/conflict QA, independent retest, full real-Git/CI regression validation and historical-asset privacy disposition remain gates; parent publication intent and the approved instructor's roster entries are preserved.
 Prepared private payload SHA-256: `0e5d186c938882e940c50c51e51f6b5c4f5d5d6ace17388e57a7013e66205066`; 42 rows. This is a preparation checksum, not evidence of database import.
 
 ## Dottie safe fixture handoff

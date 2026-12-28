@@ -1,112 +1,105 @@
-<!-- ABOUTME: Ordered main-project steps for the two prepared database changes (course readiness, instructor notes), the private notes import and the exact-ID course activation. -->
-<!-- ABOUTME: Nothing here has been applied from the draft; each step lists its check, its stop condition and its rollback. -->
+<!-- ABOUTME: Ordered main-project release gates after readiness installation on 2026-12-27. -->
+<!-- ABOUTME: Notes installation, fixture writes, import, publication and rollback each require separate authorization. -->
 # Main-project release runbook (Google AI Essentials integration)
 
-Scope: the six imported courses, their six sections and 37 lessons, the existing Game Lab instructor assignment and the reviewed application changes. Existing production backend only. A draft cannot change the database schema, so step 1 runs from the main project. No step deletes learner data, changes a quiz permission or publishes a course parent.
+Scope: the six imported courses, six sections and 37 lessons; the existing Game Lab instructor assignment and five Game Lab notes; the reviewed application. Use the existing main-project backend. Instructor notes are required and remain private, in their own protected table through the authorized read/save RPCs. No release step deletes learner work, changes quiz permissions or republishes a course parent.
 
-Instructor notes are a required part of this release (owner, confirmed 2026-12-17): an instructor-only tab on each lesson in the course builder, stored in its own protected table and reached only through two protected functions. Until step 1 is applied the tab says notes are unavailable and stores nothing anywhere; the 42 prepared notes stay in private Files and are imported only in step 4.
+**Current state, December 27:** readiness migration `20261216050000` is applied and verified in [PR #227](https://github.com/TeneikaAskew/insights-collective/pull/227). Instructor-notes migration `20261216050100` remains unapplied. The 42 notes remain a private prepared payload, not an import. This update performs no hosted SQL, migration, note import or production-record change.
+
+Detailed expectations, role/conflict test cases, evidence sources and safeguards are in [instructor-notes-release-checks.md](instructor-notes-release-checks.md). Use that document with the SQL, not the historical migration comments as a production status report.
 
 ## 0. Order and gates
 
-The order is fixed. Lessons are never made public before the reviewed application is verified as served: the published site today does not carry the fail-closed course code (checked read-only on 2026-12-16 with `scripts/release/verify-served-frontend.mjs`; all release markers missing), so an activation now would put new lessons in front of an application that was not reviewed with them.
-
-| Step | Gate | State on 2026-12-17 |
+| Step | Gate | State on 2026-12-27 |
 |---|---|---|
-| 1 | Both database changes applied from the main project and verified live | Not applied (live ledger still ends at `20261214073132`). Draft PR #219, head `35b737de7ba43a6a47940a12d24183b5f0294d21`; rehearsed on a throwaway local database with `scripts/release/rehearse-local.sh` (49 + 56 checks, 0 failures), two files; both are byte-identical to the reference copies in `docs/lms/proposals/` |
-| 2 | Real-role permission tests on the hosted project, and CI on the exact application tree | Not done. PR #219's dependency scan fails on advisories that also fail on `main` (`release/dependency-advisories.md`); the application tree has not run in GitHub CI: it leaves the draft only as the history-free export in `release/release-candidate-export.md`, because the repository is public and the draft's earlier commits hold staff-only files |
-| 3 | Independent QA on the exact commit and preview | HOLD (Dottie, 2026-12-16, on historical `23aa405d`); fresh retest needed (`dottie-retest-checklist.md`) |
-| 4 | Private notes imported and verified | Waits on steps 1–3 |
-| 5 | Approved application served, students still held | Not released |
-| 6 | Exact-ID activation, one course at a time | Not run |
-| 7 | Same-build learner tests, rollback on failure | Not run |
+| 1a | Readiness installed and verified | Completed per #227: ledger once, both enabled triggers, restricted helpers, catalog RPC and unchanged snapshot |
+| 1b | Notes-only preflight, separately approved installation and live postflight | HOLD; notes absent. Do not repeat 1a |
+| 2 | December disposable-stack evidence, hosted real-role tests and exact-application CI/security | Outstanding. #223 is an open/conflicting draft at `39f77dbde14c53942dae11a5be389982d3ec9099`; main has no December dispatch option. #221 dependency remediation and #222 atomic runner are merged |
+| 3 | Independent QA of exact application commit/preview | Outstanding; historical admin-only QA is not learner/notes sign-off |
+| 4 | Private 42-note import/readback/privacy verification | Waits on 1b–3 and separate import approval |
+| 5 | Approved complete application served; six sections/37 lessons still held | Fresh exact-build verification required. #227 proves catalog readiness only; #226 rail fix still requires served verification per #228 |
+| 6 | Exact-ID activation, one course at a time | Not authorized by this runbook update; waits on 1–5 |
+| 7 | Same-build learner tests and drift-aware rollback | Required immediately after each separately approved activation |
 
-Every step stops the release when its check fails. Nothing in steps 1–5 changes what a student can see.
+Stop on any failed or missing gate. Installing the notes schema/importing staff notes does not publish the held children. The six parent courses retain the owner's existing Published intent.
 
-**Update 2026-12-27, step 1 (readiness only):** `20261216050000_course_readiness_enforcement.sql` was applied through `db-migrate.yml` on `main` at `a7fd570` (run 52124631263) after the read-only preflight matched every expected value (new objects absent, helpers present, the only non-deliverable published courses were the six imported ones with 0 enrollments, ledger ended at `20261214073132`). Verified live: ledger row `20261216050000` present once, both triggers present, `course_has_deliverable_lesson` not executable by `anon` or `authenticated`, `catalog_ready_course_ids` executable by `anon` and returning exactly the six courses with a published lesson, and the query-5 snapshot unchanged (34 enrollments, 12 published courses, 25 published sections, 64 published lessons, 7 roster rows). Step 4's code half for readiness (types, `db-functions.json`, `RPCS_AWAITING_INSTALL`) landed with it. The instructor-notes migration `20261216050100` is still not applied, and steps 2 to 7 are unchanged.
+Reconcile release candidates with current main, including merged #219 (SQL), #221 (dependencies/Router 7), #222 (atomic apply), #224/#225 (Game Plan/navigation), #226/#228 (UI fixes/tracker), #227 (installed readiness) and #217 (CSV coverage). Do not restore older source or repeat obsolete statements that #219/#221 are awaiting merge or catalog RPC is uninstalled. Merged source does not prove any future app tree is served.
 
-## 1. Database changes (main project only)
+## 1. Database gates (main project only)
 
-Source of truth: the two migration files in PR #219 at `f54f780d`. Do not copy the files from `docs/lms/proposals/` into `supabase/migrations/` a second time.
+Source of truth: the existing committed `supabase/migrations/20261216050000_course_readiness_enforcement.sql` and `20261216050100_lesson_instructor_notes.sql`. The proposal copies are reference material, not additional migrations. Keep applied SQL history unchanged.
 
-Preflight, read-only: `docs/lms/proposals/main-project-preflight.sql`. Recorded from this draft: new objects absent; called helper signatures exist; twelve published courses, of which the six imported ones are the only ones without a published lesson in a published section, each with 0 enrollments; latest ledger version `20261214073132`. Stop if any other published course is listed as not deliverable.
+**Completed readiness evidence:** #227 records the manual workflow on main `a7fd570`, [run 52124631263](https://github.com/TeneikaAskew/insights-collective/actions/runs/52124631263). Ledger `20261216050000` existed once; publication/enrollment triggers existed; deliverability helper denied anon/authenticated; catalog allowed anon and returned only the six ready courses. Query-5 snapshot remained 34 enrollments, 12 published courses, 25 published sections, 64 published lessons, 7 roster rows. Its [signed-out served check](https://github.com/TeneikaAskew/insights-collective/pull/227#issuecomment-8123856153) returned RPC 200 and the six ready courses without page errors. These are attributed December 27 results, not a fresh database check by this update.
 
-1. `npm run check:migrations` on the PR branch, then dispatch `db-migrate.yml` on that branch for `20261216050000_course_readiness_enforcement.sql` (`confirm: apply`, `verify_table: enrollments`).
-2. Verify live, not from the green check:
-   ```sql
-   select count(*) from supabase_migrations.schema_migrations where version = '20261216050000';        -- 1
-   select tgname from pg_trigger where tgname in ('enforce_course_publication_readiness','enforce_enrollment_readiness'); -- 2 rows
-   select has_function_privilege('anon', 'public.course_has_deliverable_lesson(uuid)', 'execute');     -- false
-   select has_function_privilege('authenticated', 'public.course_has_deliverable_lesson(uuid)', 'execute'); -- false
-   select has_function_privilege('anon', 'public.catalog_ready_course_ids(uuid[])', 'execute');        -- true
-   ```
-   Re-run preflight query 5: counts identical to before.
-3. Dispatch `db-migrate.yml` for `20261216050100_lesson_instructor_notes.sql` (`verify_table: lesson_instructor_notes`). Verify live:
-   ```sql
-   select count(*) from supabase_migrations.schema_migrations where version = '20261216050100';                 -- 1
-   select relrowsecurity from pg_class where oid = 'public.lesson_instructor_notes'::regclass;                  -- true
-   select count(*), min(cmd) from pg_policies where tablename = 'lesson_instructor_notes';                      -- 1, SELECT
-   select has_table_privilege('anon', 'public.lesson_instructor_notes', 'select');                              -- false
-   select has_table_privilege('authenticated', 'public.lesson_instructor_notes', 'insert');                     -- false
-   select has_table_privilege('authenticated', 'public.lesson_instructor_notes', 'truncate');                   -- false
-   select has_function_privilege('anon', 'public.read_lesson_instructor_notes(uuid, uuid)', 'execute');         -- false
-   select has_function_privilege('anon', 'public.save_lesson_instructor_notes(uuid, uuid, integer, jsonb)', 'execute'); -- false
-   select has_function_privilege('authenticated', 'public.validate_lesson_instructor_notes()', 'execute');      -- false
-   select count(*) from public.lesson_instructor_notes;                                                         -- 0
-   ```
-4. Regenerate the managed database types, refresh `src/test/fixtures/db-functions.json` (`node scripts/audit/refresh-db-functions.mjs`) and, in the same change, remove the three installed names from `RPCS_AWAITING_INSTALL` in `src/test/mocks/supabase.ts` (a test fails while a name is in both lists). No application change is needed: the catalog and the notes tab already call these functions and use them as soon as they answer.
+For the **remaining notes-only gate**:
 
-Rollback: readiness, the commented block at the end of its file (two triggers and five functions, no row touched); the catalog then falls back to the published-section check by itself. Notes, `docs/lms/proposals/lesson-instructor-notes-rollback.sql` (removes access, keeps every stored note); the tab then reports notes as unavailable again.
+1. Run read-only [main-project-preflight.sql](proposals/main-project-preflight.sql). Readiness objects and ledger row must exist; all notes objects/version must be absent. Follow the per-query expectations in the release checks. Capture a fresh snapshot and exact-ID activation readback. Investigate changes from the historical baseline without resetting records.
+2. Record reviewed ref and migration SHA-256 identities; require `npm run check:migrations`, complete lower-version ledger comparison, reviewed transaction controls and qualifying December disposable evidence. Stop on any partial schema, duplicate/collision, missing lower version or unexpected later version.
+3. Only after explicit owner approval for this single notes file may an operator dispatch the existing manual `db-migrate.yml` on the reviewed ref: migration `20261216050100_lesson_instructor_notes.sql`, confirm `apply`, verify_table `lesson_instructor_notes`. This is a future gate, not authorization to dispatch now. Use #222's ledger-first atomic runner; do not use ALL, RECONCILE, RECORD, blanket db push or hand-run DDL.
+4. Verify live effects with read-only [instructor-notes-postflight.sql](proposals/instructor-notes-postflight.sql): notes ledger once; exact table/RLS/policy/trigger/FKs/index; restricted grants; all four notes function definitions/owners/search paths; zero notes before fixture QA. Compare unchanged fresh counts and readiness/hold invariants. A workflow success is insufficient.
+5. Regenerate managed types through the supported workflow and refresh `src/test/fixtures/db-functions.json` from the actually installed schema. In the same reviewed change remove only the two currently pending app RPC names, `read_lesson_instructor_notes` and `save_lesson_instructor_notes`, from `RPCS_AWAITING_INSTALL`. #227 already installed/removed catalog readiness; do not repeat it or assume three pending names.
 
-Catalog before and after this step, for anonymous and signed-in visitors alike (`src/utils/catalogReadiness.ts`): before, the function is absent and a Published course is listed only with a readable published section; after, only with a published lesson in a published section. A denied, failed or malformed answer hides the courses and never falls back to the weaker check.
+Absent schema disables note editing. There is no fallback to learner settings or device storage. Catalog's installed RPC remains the authoritative lesson-level readiness path; denied, failed or malformed answers hide courses.
 
-Seed ordering once readiness is live: a published course parent can no longer be inserted before its children. `scripts/emit-ai-game-lab-seed.ts` and `buildGuidedCourseSeedSql` now insert the parent as a draft, then the section and lessons, and publish the parent last only when it has an instructor and a published lesson; a rerun never changes the publication flags of rows that already exist. The applied Game Lab migration `20261214072115` (published parent first) stays as history: it sorts before `20261216050000`, so a replay in version order still runs it before the rule exists. Do not re-run that file by hand after step 1, and do not reseed the existing Game Lab.
+**Rollback:** preserve readiness independently. A notes failure is not a reason to remove enrollment/publication protection. The notes [access-hold SQL](proposals/lesson-instructor-notes-rollback.sql) separately revokes authenticated read/save/table-read access while retaining all notes and ledger entries. See the release checks before any approved rollback/restoration. No destructive uninstall or cascade cleanup is supplied.
 
-## 2. Permission tests and CI
+Seed ordering remains important after readiness installation: new parents start Draft, children are inserted, then the parent may publish when ready. Reruns preserve stored publication flags. Never manually rerun the earlier published-parent-first Game Lab migration `20261214072115` or reseed the existing Game Lab.
 
-Real roles on the hosted project, designated QA accounts and the private fixture course only:
-- Readiness: an ordinary QA learner's direct enrollment request into the unpublished fixture and into each of the six held courses is refused; the same learner's existing Game Lab enrollment still reads and saves; admin publish of the empty fixture is refused; unpublish and edits of a published course are not blocked.
-- Notes (see `instructor-notes-main-project-handoff.md`), on the private fixture course only: QA admin and the roster instructor read and save, and a reload returns the saved text; unrelated instructor, ordinary learner and anonymous are refused on both functions and read no row from the table (`scripts/qa/learner-release-check.py` proves the three refusals for the six courses without storing anything); two simultaneous saves from one revision give exactly one winner and one conflict, and the loser's draft stays on screen; a direct table insert, update or delete as an authenticated user is refused.
-- Catalog: `select * from catalog_ready_course_ids(array[<the twelve published ids>])` as anonymous and as the learner returns exactly the six courses that have a published lesson, never one of the six held courses.
-- Quiz answers stay refused for the learner and the unrelated instructor.
+## 2. Permission tests and exact-tree CI
 
-CI: the exact application tree must run `test.yml`, `pr-checks.yml`, `security.yml` and `e2e.yml` on a branch targeting `main`, with full history. The 18 failures seen in the draft sandbox (17 secret-scan tests that need `git init`, and one history check each for commits `882e76d` and `a283f1c3`) must pass there; matching the sandbox baseline is not a pass. The dependency scan must be green. The patches that make the production audit clean are in this draft's tree (`release/dependency-advisories.md`), including the move to React Router 7; the scan stays red on `main` and on PR #219 until they are merged there, and the end-to-end suite must pass on them first.
+Execute the [authorization/concurrency matrix](instructor-notes-release-checks.md) on disposable synthetic data first. Resolve/review #223 against current main, retain loopback/no-secrets policy guards, obtain normal exact-head checks and a registered, guarded `lms-courses-december` dispatch (or reviewed equivalent), then retain migration hashes, schema/role witnesses, browser/gradebook results and teardown evidence. Do not dispatch a choice absent from main.
+
+#223 currently covers a **sequential stale-revision** rejection, not simultaneous writers, every negative save/table mutation or guided checkpoint UI persistence. A November-only 60-pass run cannot qualify December SQL. Backend progression readback is not checkpoint UI acceptance.
+
+After separately authorized notes installation, use real designated admin, canonical owner and roster-only instructor identities on the retained private fixture. Positive read/save/reload must pass. Unrelated instructor, ordinary learner, assignment-only/nonqualifying roster actor and anon must not read notes or save; check exact SQLSTATE/API result, direct-table grants/RLS, malformed/mismatched identities and access removal. Test two concurrent creates and two updates from one revision; one success, one 40001, no overwrite and preserved losing draft. Do not use service-role access as an end-user pass. Fixture writes require separate approval and cannot touch original 42-note targets or existing learner work.
+
+Keep readiness regressions: held/unpublished new enrollment denied, empty publish denied, designated existing Game Lab QA flow retained, six ready catalog IDs returned through anon/learner, quiz answers denied. Preserve all other learners.
+
+Require exact-application `test.yml`, `pr-checks.yml`, `security.yml` and manual `e2e.yml` evidence with full history and lockfile-consistent dependencies. #221 merged the dependency fixes; obtain current scan results instead of perpetuating the December 17 red-main claim. Sandbox baseline failures, source reviews, merged PR checks and mocked tests do not replace exact-application checks.
 
 ## 3. Independent QA
 
-Real accounts, roles and the 390 px steps: `release/dottie-390-role-qa.md` (one fixture, a roster-only instructor, is still missing).
+Use [dottie-retest-checklist.md](dottie-retest-checklist.md), the private fixture/QA record and [instructor-notes-main-project-handoff.md](instructor-notes-main-project-handoff.md). A roster-only identity must actually exist and be verified; do not silently upgrade a role for a passing test.
 
-`docs/lms/dottie-retest-checklist.md`, on the exact commit and preview of the application branch from step 2. The preview and every build answer `/revision.json` with the commit they were made from, and `scripts/qa/learner-release-check.py` refuses to pass on any other commit. Findings come back before anything below. The 2026-12-16 report covered 37 lessons and 5 stages as an admin on desktop at a historical commit; it is not a learner sign-off.
+Record exact commit and preview, verify `/revision.json`, and repeat staff authorization, note persistence/concurrent revisions, tab draft retention, learner privacy and 390 CSS px checks independently. Historical admin desktop review of 37 lessons is not this sign-off. Keep the fixture until independent QA completes; cleanup needs its own exact-ID authorization. No new Dottie message/session is authorized or arranged by this update.
+
+For any unpublished draft with private material in its history, continue to use the privacy-gated history-free export described in `release/release-candidate-export.md`; never push the draft history. Integrate the final exported application with current main and record the resulting tested tree. Historical CI on #219 or #221 alone is not the application's CI.
 
 ## 4. Private notes import
 
-Only after steps 1–3 pass. The 42 prepared notes are in private Files (`instructor-notes-prepared.json`, sha256 `0e5d186c…5066`, checked 2026-12-17: 42 rows, 42 distinct lessons across the six courses and Game Lab). They are never committed, bundled or placed in lesson settings.
+Only after 1b–3 pass and explicit import approval. Verify the private prepared file's full SHA-256:
+`0e5d186c938882e940c50c51e51f6b5c4f5d5d6ace17388e57a7013e66205066`.
+It contains 42 distinct exact lesson pairs across the six courses and Game Lab (6+7+4+7+7+6+5). Keep it in private Files, never Git, seeds, settings, bundles or public assets.
+
+The following are future operator commands, not executed by this update:
 
 ```bash
-bun scripts/qa/import-instructor-notes.mjs --file=/mnt/documents/.lovable/private-authoring/instructor-notes-prepared.json           # dry run
+bun scripts/qa/import-instructor-notes.mjs --file=/mnt/documents/.lovable/private-authoring/instructor-notes-prepared.json
 bun scripts/qa/import-instructor-notes.mjs --file=/mnt/documents/.lovable/private-authoring/instructor-notes-prepared.json --apply
 ```
 
-The script signs in as the QA admin (`E2E_ADMIN_EMAIL` and `E2E_ADMIN_PASSWORD` from the process environment; neither is in the repository), writes only through the protected save function, requires revision 0 on every lesson and stops rather than overwrite a note someone has written. It touches no lesson, enrollment or progress row. Afterwards: read back 42 rows as an admin, repeat the learner, unrelated-instructor and anonymous refusals, and run `node scripts/qa/scan-release-artifacts.mjs dist --notes=<the private file>` to prove no note text is in the build.
+Verify the connected project privately first. The script reads .env configuration and the designated admin credentials only from process environment for sign-in. It validates the embedded source-master digest, exact IDs and five string fields; it does not compute the prepared-file digest itself, so the independent file checksum is mandatory.
+
+First dry-run expects Pending=42, prior imports=0. Actual rerun behavior: revision 0 becomes pending; revision 1 with all five exact matching fields is skipped; any other existing state aborts before writes. Every pending save uses revision 0. The import is not atomic across all 42 rows. On an uncertain save, partial failure or 40001, stop, privately read back every target and reconcile without deleting/replacing staff edits. Matching revision-1 contents is the skip criterion, not proof of import provenance.
+
+Read back all five fields for exactly 42 authorized target pairs/revisions; do not rely on a whole-table count that includes QA notes. Repeat real negative-role and learner-response checks, then `node scripts/qa/scan-release-artifacts.mjs dist --notes=<private prepared file>`. Record only redacted evidence. Compare unchanged lesson/module/course/enrollment/progression state, including Game Lab. Importing notes does not activate lessons.
 
 ## 5. Serve the approved release (students still held)
 
-1. Release the reviewed tree as one squashed change through the normal main-project publish. Squashing keeps old links out of main's history; it does not revoke copies that were already hosted or shared.
-2. Confirm the six sections and 37 lessons are still unpublished.
-3. Verify what is actually served, read-only:
+1. Serve the exact reviewed/tested current-main integration through the normal release process, preserving the privacy-gated history-free handling where applicable.
+2. Verify the six sections and 37 lessons remain unpublished; Game Lab is unchanged.
+3. Build and verify the exact artifact/commit, read-only against the served site:
+
    ```bash
    npm run build
-   node scripts/release/verify-served-frontend.mjs https://insightscollective.org --compare-dir dist --expect-commit <approved 40-character commit>
-   node scripts/qa/scan-release-artifacts.mjs dist
+   node scripts/release/verify-served-frontend.mjs https://insightscollective.org --compare-dir dist --expect-commit <approved-40-character-commit>
+   node scripts/qa/scan-release-artifacts.mjs dist --notes=<private-prepared-file>
    ```
-   The first command must end with `SERVED RELEASE VERIFIED`. Record the commit it was built from; step 6 refuses to run without it.
-4. On the served site, as the ordinary QA learner and then as the unrelated QA instructor, at 1280 px and 390 px (the script proves the account's stored role and the served commit first, and only reads):
-   ```bash
-   QA_ACCOUNT_EMAIL=… QA_ACCOUNT_PASSWORD=… python3 scripts/qa/learner-release-check.py --origin https://insightscollective.org \
-     --expect-commit <approved commit> --role student --expect held
-   ```
-   It must report 0 failed: the six courses are not in the catalog, their direct links offer no enrollment, none of their sections or lessons can be read. By hand: Game Lab still plays.
 
-Stop here on any failure. Rolling back is the normal publish of the previous version; no student-facing data changed.
+   Require `SERVED RELEASE VERIFIED` and the exact `revision.json` identity. #227's catalog smoke pass alone does not establish this gate.
+4. Repeat held-state learner and unrelated-instructor checks at 1280 px and exactly 390 CSS px using `learner-release-check.py --expect held --expect-commit <approved-commit>` with private designated credentials. Six held courses stay out of catalog; their children are unreadable; enrollment unavailable; Game Lab still plays. Verify #226 rail/navigation behavior in the served build and the current notes UI/response privacy.
+
+Any failure stops activation. A frontend rollback uses the previous approved build and must leave all notes and learner data in place; separately use the notes access hold if exposure is suspected. Do not roll back readiness as a shortcut.
 
 ## 6. Exact-ID activation (one course at a time)
 
@@ -128,6 +121,7 @@ which checks the record against this exact manifest and writes `NN-<course>-acti
 | 6 | Build Your First AI Product | `…0000000000c4` | `…00000000c4a1` | 7 |
 
 Each activation file is one statement inside the prepared transaction, so it is atomic wherever it is run. It:
+
 - refuses to run until `v_served_release` (the 40-character commit verified in step 5) and `v_independent_qa` (the step 3 sign-off reference) are filled in, and until readiness enforcement is live;
 - refuses, before any lock, an owner identity that was not supplied or does not match the approval commitment;
 - locks the course's rows, then requires the stored pre-state: parent published and owned by the supplied approved owner, who is also on its roster as instructor, exactly one unpublished section with the stored title, no lesson outside the allowlist, and every allowlisted lesson unpublished with the recorded position, title, content checksum and last-written timestamp; no enrollment yet;
@@ -141,6 +135,7 @@ If a lesson is edited after the manifest was captured, activation is refused. Re
 Immediately after each course, on the served site verified in step 5, as the ordinary QA learner at 1280 px and 390 px (`learner-release-check.py --expect released` covers the commit, the role, the catalog and the direct link once all six are active; the rest is by hand): the catalog lists it, enrollment succeeds, every lesson opens, the reflection and checkpoint save and read back after reload, quiz answers stay refused, no staff notes appear in any response. Unrelated instructor: no builder access. Course 4's bonus link opens HBCU. Game Lab unchanged. Any failure: stop, roll that course back, do not continue to the next one.
 
 Rollback file, per course:
+
 - `strict` (default) reads the audit snapshot and compares every row with what the activation left. If nothing was written since, it restores exactly the recorded flags (section first). If any lesson or the section was written to in between, it stops and changes nothing, so a legitimate edit is never overridden.
 - `hide_section_only` is the emergency hold for that case: it sets only the section back to unpublished, which hides every lesson from learners, leaves the lesson rows as they are and records which rows had drifted. Review those edits before any further change.
 - Neither mode deletes anything or touches the course parent, enrollments or progress; the counts kept are written to the rollback's audit row. A learner who enrolled in between keeps the enrollment and sees "not available".
