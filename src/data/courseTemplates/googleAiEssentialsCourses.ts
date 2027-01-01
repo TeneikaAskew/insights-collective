@@ -6,6 +6,7 @@ import content from './imported/authoritative/remaining_courses_student.json';
 import { GOOGLE_AI_ESSENTIALS_PATHWAY, SOURCE_DECK } from './googleAiEssentials';
 import type { GuidedCourseTemplate } from './guidedCourseSeed';
 import { GAE_ASSETS, GAE_SUPPLEMENTARY_MEDIA } from './googleAiEssentialsAssets';
+import { withWebsiteDesignResources } from './websiteDesignResources';
 
 const assetUrl = (file: string) => GAE_ASSETS[file]?.url;
 
@@ -90,7 +91,7 @@ function toStage(lesson: PackageLesson, courseNumber: number): GuidedStage {
 function toTemplate(courseNumber: 1 | 2 | 3 | 5): GuidedCourseTemplate {
   const pathway = GOOGLE_AI_ESSENTIALS_PATHWAY.courses[courseNumber - 1];
   const source = content.courses.find((c) => c.course_number === courseNumber)!;
-  const stages = source.lessons.map((l) => toStage(l, courseNumber));
+  const stages = source.lessons.map((l) => withWebsiteDesignResources(toStage(l, courseNumber)));
   const total = stages.reduce((sum, s) => sum + s.durationMinutes, 0);
   const lessons: GuidedLessonConfig[] = stages.map((stage) => ({
     version: 1,

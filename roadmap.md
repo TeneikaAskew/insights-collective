@@ -17,3 +17,5 @@
 - GitHub merges in order #221, #222, #219 and the migration dispatch: no GitHub API connection in this workspace; steps in docs/lms/release/github-handoff.md.
 - Draft release-candidate PR on GitHub: must be created from the export by someone with repository write access; never by pushing or accepting this draft while the repository is public.
 - Roster-only QA instructor fixture (one account, one roster row on the private fixture) — needs a main-project write.
+
+- [x] Add eight website design resources to Course 2 Personal Branding; stored guide verified (8 correctly aligned links), visibility and checkpoint unchanged; 21 targeted tests passed. Learner walkthrough remains behind existing unpublished section/lesson gates.
