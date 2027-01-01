@@ -22,6 +22,7 @@ import hbcuDiscoverProfile from '@/assets/guided-labs/hbcu_discover_profile.webp
 import hbcuCoachNia from '@/assets/guided-labs/hbcu_coach_nia_prototype.webp.asset.json';
 import { AI_GAME_LAB_COURSE_ID } from './aiGameLab';
 import type { GuidedCourseTemplate } from './guidedCourseSeed';
+import { withWebsiteDesignResources } from './websiteDesignResources';
 
 export const SOURCE_DECK = 'Google AI Essentials deck';
 export const SOURCE_DECK_SLIDE_COUNT = 110;
@@ -135,7 +136,7 @@ const C4_EVIDENCE: Record<string, string> = {
 const course4Stages: GuidedStage[] = course4Manifest.lessons.map((lesson) => {
   const [tool, toolUrl] = C4_TOOLS[lesson.id];
   const prompt = mapC4Prompt(lesson.prompt);
-  return {
+  return withWebsiteDesignResources({
     id: lesson.id,
     // The pathway brief names this lesson without "the"; the package wording is otherwise kept verbatim.
     title: lesson.id === 'features' ? 'Define Features and Inputs' : lesson.title,
@@ -163,7 +164,7 @@ const course4Stages: GuidedStage[] = course4Manifest.lessons.map((lesson) => {
       imageUrl: C4_IMAGES[lesson.image]?.url,
       sourceLabel: `${C4_SOURCE}, ${lesson.image}`,
     },
-  };
+  });
 });
 
 const HBCU_COURSE_ID = uuid('b2');

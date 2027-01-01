@@ -19,3 +19,5 @@
 - Roster-only QA instructor fixture (one account, one roster row on the private fixture) — needs a main-project write.
 
 - [x] Add eight website design resources to Course 2 Personal Branding; stored guide verified (8 correctly aligned links), visibility and checkpoint unchanged; 21 targeted tests passed. Learner walkthrough remains behind existing unpublished section/lesson gates.
+
+- [x] Move all twenty resources to Course 4 Build a Working Prototype; Course 2 restored to two original instructions. Stored links aligned 20/20; 31 targeted tests passed; existing-admin browser verified both lessons. Sections and lessons remain unpublished.

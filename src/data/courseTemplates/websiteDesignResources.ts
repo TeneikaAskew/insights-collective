@@ -1,4 +1,4 @@
-// ABOUTME: Student-safe website design resources for the Prompt Engineering course.
+// ABOUTME: Student-safe website design resources for the AI Product prototype lesson.
 // ABOUTME: Adds an optional practice guide without changing source-slide claims or completion requirements.
 
 import type { GuidedStage } from '@/components/course/learn/guided/guidedLesson';
@@ -38,27 +38,82 @@ export const WEBSITE_DESIGN_RESOURCES = [
     name: '21st.dev Magic Chat / Canvas', url: 'https://21st.dev/magic-chat',
     description: 'The supplied Magic Chat link now opens 21st Canvas, where a connected coding agent creates interface directions for you to compare and comment on. Use it to make design feedback specific before implementing a chosen direction. Setup or an account may be needed; a canvas design is not evidence that the website runs correctly.',
   },
+  {
+    name: 'Trickle UI Kit', url: 'https://github.com/akaieuan/trickle-UI-kit',
+    description: 'React text-animation components driven by CSS keyframes rather than an animation engine. Use a small text reveal to guide attention without unnecessary runtime dependencies. Some components still use client state; check the React and Tailwind requirements and reduced-motion behavior before copying.',
+  },
+  {
+    name: 'Cursify', url: 'https://github.com/ui-layouts/cursify',
+    description: 'Cursor-animation examples for React and Next.js. Use pointer effects as optional feedback in a creative prototype, not as the only way to discover or activate a control. Preserve keyboard focus, normal click behavior and a usable touch-device experience.',
+  },
+  {
+    name: 'Motion Primitives', url: 'https://github.com/ibelick/motion-primitives',
+    description: 'Open-source animated interface components built with Motion and Tailwind CSS. Use them to study clear transitions between interface states instead of inventing every interaction. The project describes itself as beta; check dependencies and test keyboard access and reduced motion in the component you choose.',
+  },
+  {
+    name: 'Hyperiux Components', url: 'https://github.com/Hyperiux-Immersion-Labs/hyperiux-components',
+    description: 'Animation and interaction effects for Next.js, installed as source code through a CLI. Use a selected effect to support a prototype’s visual direction after its core workflow works. Its documentation requires sign-in even for free installs and distinguishes free MPL-2.0 effects from paid Pro effects; check compatibility and license terms first.',
+  },
+  {
+    name: 'UI Layouts', url: 'https://github.com/ui-layouts/uilayouts',
+    description: 'An open-source collection of creative interface components, layouts and effects. Use its examples to turn a screen design into reusable sections and controls. Check each example’s Tailwind, Motion and other dependencies rather than importing an entire collection or assuming every effect fits your project.',
+  },
+  {
+    name: 'UI Icons', url: 'https://github.com/ui-layouts/ui-icons',
+    description: 'A searchable icon-art gallery with multiple visual styles and PNG or SVG downloads, plus a shadcn-compatible registry. Use it to choose consistent artwork for a prototype. Many SVG downloads embed raster PNG artwork rather than editable vector paths; inspect the format, credits and license, and label functional icons for accessibility.',
+  },
+  {
+    name: 'Paper Shaders', url: 'https://github.com/paper-design/shaders',
+    description: 'Customizable canvas shaders with vanilla JavaScript and React packages, also configurable visually in Paper. Use a texture or background to support the product’s identity without replacing readable content. The documentation advises pinning versions because early releases may break compatibility; test device performance and provide a static fallback.',
+  },
+  {
+    name: 'Canvas UI', url: 'https://github.com/DavidHDev/canvas-ui',
+    description: 'Creative canvas effects and scenes for multiple frameworks, using WebGL or WebGPU and, for some effects, live HTML capture. Use it for optional visual experimentation after the real HTML workflow works. Browser support varies, so test fallbacks, interaction, legibility and performance. Its MIT plus Commons Clause terms need review before commercial reuse.',
+  },
+  {
+    name: 'Better Design', url: 'https://github.com/marvkr/better-design',
+    description: 'An MCP service, agent skill and shadcn-compatible design-system registry offering tokens, UI/UX guidance, icons and review rules to compatible coding agents. Use it to give an agent consistent constraints rather than a vague request to make a screen attractive. Setup and a key may be needed; do not assume ordinary Gemini or AI Studio chat can connect to MCP, or that generated code is automatically accessible.',
+  },
+  {
+    name: 'Design Taste', url: 'https://github.com/madebymustafa/design-taste',
+    description: 'A collection of agent skills covering visual genres, typography, color, motion and accessibility. Study one direction and translate its relevant rules into a precise prototype brief. These are instructions for compatible coding agents, not a React component library or a guarantee of quality; review them rather than loading conflicting style packs together.',
+  },
+  {
+    name: 'Design Systems Repo', url: 'https://designsystemsrepo.com/design-systems/',
+    description: 'A curated directory of design systems, style guides and pattern libraries. Use it to find a credible reference for consistent spacing, typography, controls and navigation. Follow through to the original system’s documentation and license; the directory is inspiration, not a single installable library or permission to copy a brand.',
+  },
+  {
+    name: 'Superdesign', url: 'https://github.com/superdesigndev/superdesign',
+    description: 'The supplied repository preserves the original AI design-agent IDE extension and explicitly says it is no longer actively maintained. Its README points to the current Superdesign web app and a separate agent skill. Use it to understand prompt-driven design exploration, but check the current product’s setup and access before relying on it; a generated mockup is not a working prototype.',
+  },
 ] as const;
 
-export const WEBSITE_DESIGN_PRACTICE = 'Optional practice: In Gemini, write a website brief naming your audience, page goal, sections and one primary action. Choose one design reference above. Then ask Google AI Studio: "Build a responsive website for [AUDIENCE] to [GOAL]. Include [SECTIONS] and [PRIMARY ACTION]. Use [REFERENCE URL] only as a design reference and preserve this project’s existing framework and styling approach. Do not invent testimonials, metrics or working integrations. Explain dependencies and any simulated features. Provide checks for mobile layout, keyboard navigation, links and forms." Review the code and run the website. Record what you actually tested and what remains unfinished; opening a tool or generating a design does not complete a build.';
+export const WEBSITE_DESIGN_PRACTICE = 'Optional practice: Start with your product concept and the screens designed in Google Stitch. Choose one core interface reference and, only if useful, one motion or visual effect. Ask Google AI Studio: "Turn my product concept and screen design into a working browser prototype for [AUDIENCE]. Implement [INPUT] → [ACTION] → [RESULT], including validation, empty and error states, clear feedback and reset. Use [REFERENCE URL] as a reference while preserving my existing framework and styling system. Explain dependencies and license or account requirements before adding anything. Do not invent testimonials, metrics or working integrations; label simulated behavior. Include checks for mobile layout, keyboard navigation, reduced motion, links, forms and the input-to-output workflow." Run the prototype and record the exact interaction tested, its result and anything still simulated. Opening a tool, generating a design or adding an effect does not complete the build or replace the existing lesson checkpoint.';
+
+const RESOURCE_GROUPS = [
+  { title: 'Design systems, tokens and AI guidance', names: ['Design Systems Repo', 'Better Design', 'Design Taste'] },
+  { title: 'Core components and reusable layouts', names: ['shadcn/ui', 'shadcn.io', 'HeroUI Pro', 'UI Layouts'] },
+  { title: 'Optional text, motion and icon polish', names: ['Trickle UI Kit', 'Motion Primitives', 'Cursify', 'Hyperiux Components', 'Magic UI', 'UI Icons'] },
+  { title: 'Advanced canvas and shader effects', names: ['Paper Shaders', 'Canvas UI'] },
+  { title: 'Design exploration and alternative styling', names: ['InstaLanding.ai', '21st.dev Magic Chat / Canvas', 'Superdesign', 'styled-components', 'Rebass'] },
+];
 
 export function withWebsiteDesignResources(stage: GuidedStage): GuidedStage {
-  if (stage.id !== 'gae-c2-l04' || stage.instructions.includes(WEBSITE_RESOURCE_GUIDE_TITLE)) return stage;
-  const start = stage.instructions.length + 1;
+  if (stage.id !== 'prototype' || stage.instructions.includes(WEBSITE_RESOURCE_GUIDE_TITLE)) return stage;
+  const instructions = [...stage.instructions, WEBSITE_RESOURCE_GUIDE_TITLE];
+  const citations = [...(stage.citations ?? [])];
+  for (const group of RESOURCE_GROUPS) {
+    instructions.push(group.title);
+    for (const name of group.names) {
+      const resource = WEBSITE_DESIGN_RESOURCES.find((entry) => entry.name === name)!;
+      citations.push({ instructionIndex: instructions.length, label: `Explore ${resource.name}`, url: resource.url });
+      instructions.push(`${resource.name}: ${resource.description}`);
+    }
+  }
+  instructions.push(WEBSITE_DESIGN_PRACTICE, 'Build the input-to-output workflow first, choose one compatible component system, and add polish only when it helps the user. Do not install all twenty resources or pay for a tool to complete this optional guide. These references are additional course material, not part of the original source slides, and do not change the lesson checkpoint or estimated course time.');
   return {
     ...stage,
-    instructions: [
-      ...stage.instructions,
-      WEBSITE_RESOURCE_GUIDE_TITLE,
-      ...WEBSITE_DESIGN_RESOURCES.map((resource) => `${resource.name}: ${resource.description}`),
-      WEBSITE_DESIGN_PRACTICE,
-      'Choose resources by purpose: page references first (InstaLanding), core interface components next (shadcn/ui or HeroUI Pro), then optional discovery and polish (shadcn.io, Magic UI or 21st). styled-components and Rebass are alternative architecture examples. Do not install all eight, copy incompatible code, or pay for a tool just to complete this guide. This optional guide is additional course material, not part of the original source slides, and does not change the lesson checkpoint or estimated course time.',
-    ],
-    citations: [
-      ...(stage.citations ?? []),
-      ...WEBSITE_DESIGN_RESOURCES.map((resource, index) => ({
-        instructionIndex: start + index, label: `Explore ${resource.name}`, url: resource.url,
-      })),
-    ],
+    instructions,
+    citations,
   };
 }

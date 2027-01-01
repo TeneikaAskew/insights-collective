@@ -78,7 +78,7 @@ describe('guided course seed', () => {
     expect(sql.match(/INSERT INTO public\.content_items/g)).toHaveLength(7);
     expect(sql.match(/ON CONFLICT \(id\) DO UPDATE/g)).toHaveLength(9);
     expect(sql).toContain("NULL, false, 'draft', 'open'");
-    expect(sql).not.toMatch(/ALTER|GRANT|POLICY|DROP/i);
+    expect(sql).not.toMatch(/\b(?:ALTER|GRANT|POLICY|DROP)\b/i);
   });
 
   it('refuses to publish a template whose content is pending import', () => {
